@@ -1,620 +1,1214 @@
-<!DOCTYPE html>
+ㅣ<!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>도량형 연대기: 유척의 비밀</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Nanum+Myeongjo:wght@700&display=swap');
-        
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            background-color: #1a1a2e;
-            color: #ffffff;
-            margin: 0;
-            overflow: hidden;
-            touch-action: none;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>도량형 연대기: 유척의 비밀과 SI 단위 표준화 (1-1-2)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Nanum+Myeongjo:wght@700;800&display=swap');
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0;
+      background-color: #0b1120;
+      color: #f1f5f9;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+    .myeongjo { font-family: 'Nanum Myeongjo', Georgia, serif; }
 
-        .myeongjo { font-family: 'Nanum Myeongjo', serif; }
-        
-        .glass-panel {
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            border-radius: 1.5rem;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-        }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
 
-        #ui-layer {
-            position: absolute;
-            inset: 0;
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            z-index: 50;
-        }
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 0.85rem;
+      border: 1px solid #334155;
+      touch-action: none;
+    }
 
-        .pointer-events-auto { pointer-events: auto; }
+    .step-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .step-pill.active {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #0f172a;
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+    }
+    .step-pill.done {
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
 
-        .brass-gradient {
-            background: linear-gradient(135deg, #e5c07b 0%, #d4a017 50%, #8b6d13 100%);
-            border: 2px solid #5d4a11;
-        }
+    .choice-card {
+      border: 1.5px solid #334155;
+      background: #0f172a;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+    }
+    .choice-card:hover { border-color: #fbbf24; background: #1e1b18; }
+    .choice-card.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.18); }
+    .choice-card.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.16); }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-5px); }
-            75% { transform: translateX(5px); }
-        }
-        .error-shake { animation: shake 0.2s ease-in-out 0s 2; }
-    </style>
+    .lablog-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 8px #10b981; display: inline-block; animation: blink 1.6s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .toast-box {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 200; padding: 11px 22px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+    }
+    .toast-box.show { display: block; animation: fadeDrop 0.25s ease; }
+    @keyframes fadeDrop { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  </style>
 </head>
-<body>
+<body class="p-3 sm:p-5">
 
-    <canvas id="mainCanvas"></canvas>
+  <div id="toastBox" class="toast-box bg-emerald-700 text-white border border-emerald-400"></div>
 
-    <div id="ui-layer">
-        <!-- 상단 네비게이션 및 대화창 통합 배치 -->
-        <div class="w-full max-w-4xl flex flex-col gap-4 pointer-events-auto">
-            <div class="flex justify-between items-center">
-                <button id="prev-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-sm transition-all border border-white/20 text-white shadow-lg">← 이전</button>
-                <div class="flex flex-col items-center">
-                    <h1 id="stage-title" class="text-xl font-bold text-yellow-400 drop-shadow-md">Step 1: 측정의 혼돈</h1>
-                    <p id="stage-desc" class="text-[10px] text-gray-300">과학적 표준의 필요성을 알아봅시다.</p>
-                </div>
-                <div class="glass-panel px-4 py-2 text-right">
-                    <span class="text-[10px] uppercase text-gray-400">현재 단위</span>
-                    <div id="unit-tag" class="text-sm font-bold text-white">뼘 (Span)</div>
-                </div>
-            </div>
-
-            <!-- 중앙 상단 대화창 -->
-            <div id="dialog-box" class="glass-panel p-5 border border-yellow-500/40 shadow-2xl">
-                <p id="dialog-text" class="text-center text-lg leading-relaxed text-white font-medium">캐릭터를 클릭하여 비단 길이를 재보세요.</p>
-                <div class="flex justify-center mt-3">
-                    <button id="action-btn" class="px-12 py-3 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-full transition-all shadow-xl shadow-yellow-500/30 transform hover:scale-105 active:scale-95">다음 단계로</button>
-                </div>
-            </div>
+  <div class="max-w-6xl mx-auto flex flex-col gap-3.5">
+    <!-- 상단 통합 헤더 -->
+    <header class="glass-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-amber-900/80 text-amber-300 border border-amber-600">1-1-2 측정 표준화와 SI 단위</span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-600/50">
+            <span class="lablog-dot"></span>
+            LabLog 연동 중 · 기록 <strong id="logCountNum">0</strong>건
+          </span>
         </div>
-    </div>
+        <h1 id="mainTitle" class="text-xl sm:text-2xl font-black text-amber-300 mt-1">
+          📏 1단계: 측정의 혼돈 — 비표준 신체 단위(뼘)의 한계
+        </h1>
+      </div>
 
-    <!-- Intro Modal (Step 3) -->
-    <div id="info-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center hidden z-[300] p-6">
-        <div class="bg-[#fdfbf7] text-gray-900 w-full max-w-lg p-8 rounded-2xl shadow-2xl border-t-8 border-yellow-600 pointer-events-auto">
-            <h2 class="text-2xl font-bold text-center myeongjo mb-4 text-yellow-900">암행어사의 비밀 무기: 유척(鍮尺)</h2>
-            <div class="text-md leading-relaxed mb-8 space-y-4">
-                <p>조선의 탐관오리들은 세금을 더 걷기 위해 <b>'눈금이 긴 가짜 자'</b>를 사용하여 실제보다 더 많은 양을 걷었고,</p>
-                <p><b>'부피가 큰 그릇(되)'</b>을 사용하여 표준 양지에 옮겨 담은 뒤 남는 쌀들을 몰래 횡령했습니다.</p>
-                <p>이제 국왕이 하사한 <b>표준 유척</b>을 사용하여 탐관오리가 백성들의 고혈을 얼마나 빨아먹었는지 증명하십시오!</p>
-            </div>
-            <button id="close-info" class="w-full py-4 bg-yellow-600 text-white font-bold rounded-xl hover:bg-yellow-700 transition-all shadow-lg">수사 시작하기</button>
+      <nav class="flex items-center gap-1.5 flex-wrap">
+        <button class="step-pill active" id="nav-step-1" onclick="goToStage(1)">1. 신체 단위 오차</button>
+        <button class="step-pill" id="nav-step-2" onclick="goToStage(2)">2. 화성 탐사선 사고</button>
+        <button class="step-pill" id="nav-step-3" onclick="goToStage(3)">3. 암행어사 유척 수사</button>
+        <button class="step-pill" id="nav-step-4" onclick="goToStage(4)">4. SI 단위 · 논증서</button>
+      </nav>
+    </header>
+
+    <!-- ==================== STAGE 1: 비표준 신체 단위 측정 비교 ==================== -->
+    <section id="stage-1" class="flex flex-col gap-3.5">
+      <div class="glass-card p-3.5 flex flex-wrap items-center justify-between gap-2 bg-amber-950/25 border-amber-700/50">
+        <p class="text-xs sm:text-sm text-amber-100 m-0">
+          🎯 <strong>탐구 미션:</strong> 화면 속 <strong>세 인물(어린이 · 성인 · 거인)</strong>을 모두 클릭해 동일한 붉은 비단(실제 길이 <strong>60 cm</strong>)을 각자의 '뼘'으로 측정하고 데이터를 비교하세요.
+        </p>
+        <span class="text-xs font-bold px-2.5 py-1 rounded bg-slate-800 text-amber-300" id="s1MeasureCount">측정 완료: 0 / 3명</span>
+      </div>
+
+      <div class="glass-card p-3">
+        <canvas id="canvasStage1" width="960" height="360"></canvas>
+      </div>
+
+      <!-- 실시간 측정 데이터 비교표 -->
+      <div class="glass-card p-4">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+          <h3 class="text-sm font-extrabold text-amber-300 m-0">📊 동일 비단(60 cm)에 대한 측정자별 데이터 기록표</h3>
+          <span class="text-xs text-slate-400" id="s1RatioBadge">세 인물을 모두 클릭하면 오차 배율이 계산됩니다</span>
         </div>
-    </div>
-
-    <!-- Final Report Modal -->
-    <div id="report-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center hidden z-[200] p-4">
-        <div id="report-container" class="bg-[#f4ece1] text-gray-900 w-full max-w-md p-8 rounded-lg shadow-2xl border-4 border-yellow-800 pointer-events-auto">
-            <h2 class="text-2xl font-bold text-center myeongjo border-b-2 border-gray-400 pb-2 mb-6 text-yellow-900">암행어사 수사 최종 보고서</h2>
-            <div class="space-y-4 mb-6">
-                <div class="flex justify-between">
-                    <span>수사 대상:</span>
-                    <span class="font-bold">악덕 사또의 도량형</span>
-                </div>
-                <div class="flex justify-between items-center">
-                    <span>횡령 비단 길이(m):</span>
-                    <input id="input-m" type="number" step="0.1" class="w-32 border-b-2 border-yellow-800 bg-transparent text-right outline-none font-bold" placeholder="0.0">
-                </div>
-                <div class="flex justify-between items-center">
-                    <span>횡령 쌀 무게(kg):</span>
-                    <input id="input-kg" type="number" step="0.1" class="w-32 border-b-2 border-yellow-800 bg-transparent text-right outline-none font-bold" placeholder="0.0">
-                </div>
-                
-                <p id="report-error" class="hidden text-red-600 text-xs font-bold text-center bg-red-50 p-2 rounded border border-red-200"></p>
-
-                <p class="text-[11px] text-gray-600 text-center leading-tight bg-yellow-50 p-2 rounded">
-                    * 힌트: 비단 1.5자 횡령 (현대 기준 1자 = 0.3m) <br> 
-                    * 힌트: 쌀 5되 횡령 (현대 기준 1되 = 1.8kg)
-                </p>
-            </div>
-            <button id="submit-report" class="w-full py-4 brass-gradient text-white font-bold rounded shadow-lg hover:brightness-110 transition-all">보고서 제출 (마패 출두)</button>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-slate-200">
+                <th class="p-2 border border-slate-700">측정자</th>
+                <th class="p-2 border border-slate-700">1뼘의 실제 기준 길이</th>
+                <th class="p-2 border border-slate-700">측정 결과 (뼘 수)</th>
+                <th class="p-2 border border-slate-700">표준 기준 환산값</th>
+              </tr>
+            </thead>
+            <tbody id="s1TableBody">
+              <tr class="bg-slate-900/60">
+                <td class="p-2 border border-slate-700 font-bold">👶 어린이</td>
+                <td class="p-2 border border-slate-700 font-mono" id="t1-span-0">미측정</td>
+                <td class="p-2 border border-slate-700 font-mono text-amber-300 font-bold" id="t1-cnt-0">-</td>
+                <td class="p-2 border border-slate-700 font-mono" id="t1-real-0">-</td>
+              </tr>
+              <tr class="bg-slate-900/60">
+                <td class="p-2 border border-slate-700 font-bold">👨 성인</td>
+                <td class="p-2 border border-slate-700 font-mono" id="t1-span-1">미측정</td>
+                <td class="p-2 border border-slate-700 font-mono text-amber-300 font-bold" id="t1-cnt-1">-</td>
+                <td class="p-2 border border-slate-700 font-mono" id="t1-real-1">-</td>
+              </tr>
+              <tr class="bg-slate-900/60">
+                <td class="p-2 border border-slate-700 font-bold">👹 거인</td>
+                <td class="p-2 border border-slate-700 font-mono" id="t1-span-2">미측정</td>
+                <td class="p-2 border border-slate-700 font-mono text-amber-300 font-bold" id="t1-cnt-2">-</td>
+                <td class="p-2 border border-slate-700 font-mono" id="t1-real-2">-</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-    </div>
 
-    <script>
-        /**
-         * 도량형 연대기: 유척의 비밀
-         * 과학탐구실험 연계 원리:
-         * 1. 비표준 신체 단위(뼘)의 한계와 측정값의 불일치
-         * 2. 단위 혼용(미터 vs 야드)이 초래하는 정밀 과학·공학 프로젝트 실패
-         * 3. 표준 도량형(유척, 양지)을 통한 부정 측정 적발 및 SI 단위 변환
-         */
-        const canvas = document.getElementById('mainCanvas');
-        const ctx = canvas.getContext('2d');
-        const stageTitle = document.getElementById('stage-title');
-        const stageDesc = document.getElementById('stage-desc');
-        const dialogText = document.getElementById('dialog-text');
-        const actionBtn = document.getElementById('action-btn');
-        const prevBtn = document.getElementById('prev-btn');
-        const unitTag = document.getElementById('unit-tag');
-        const reportModal = document.getElementById('report-modal');
-        const infoModal = document.getElementById('info-modal');
-        const closeInfo = document.getElementById('close-info');
-        const reportError = document.getElementById('report-error');
-        const reportContainer = document.getElementById('report-container');
+        <!-- 3명 측정 완료 후 원인 판별 문항 -->
+        <div id="s1QuizPanel" class="hidden mt-4 pt-3.5 border-t border-slate-700">
+          <h4 class="text-sm font-extrabold text-sky-300 mb-2">
+            🧪 데이터 해석: 같은 비단을 쟀는데 '15뼘'에서 '4뼘'까지 최대 3.75배 차이가 발생한 근본 원인은?
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5" id="s1QuizGrid">
+            <button type="button" class="choice-card text-xs sm:text-sm" onclick="answerStage1Quiz('wrong1', this)">
+              <strong class="text-amber-300 block mb-1">① 비단이 늘어났다 줄어들었다 해서</strong>
+              <span class="text-slate-400">온도와 습도에 의해 천의 실제 길이가 변했기 때문</span>
+            </button>
+            <button type="button" class="choice-card text-xs sm:text-sm" onclick="answerStage1Quiz('correct', this)">
+              <strong class="text-amber-300 block mb-1">② 측정 기준(1뼘)이 사람마다 달라 객관적 표준이 없어서</strong>
+              <span class="text-slate-400">기준 단위가 일정하지 않으면 측정값의 재현성과 비교가 불가능함</span>
+            </button>
+            <button type="button" class="choice-card text-xs sm:text-sm" onclick="answerStage1Quiz('wrong2', this)">
+              <strong class="text-amber-300 block mb-1">③ 나눗셈 계산을 잘못했기 때문에</strong>
+              <span class="text-slate-400">같은 자를 사용했지만 눈금을 잘못 읽었기 때문</span>
+            </button>
+          </div>
+          <div id="s1Feedback" class="hidden mt-2.5 p-3 rounded-lg text-xs sm:text-sm"></div>
+        </div>
 
-        let width, height;
-        let step = 1;
-        let subStep = 0;
-        let particles = [];
-        let mouse = { x: 0, y: 0, isDown: false };
-        let launchTime = 0;
+        <div class="flex justify-end mt-4">
+          <button id="btnGoStage2" onclick="goToStage(2)" disabled class="bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition">
+            🚀 2단계: 화성 탐사선 단위 불일치 실험 →
+          </button>
+        </div>
+      </div>
+    </section>
 
-        // 1단계 캐릭터 및 뼘 데이터
-        const characters = [
-            { id: 0, name: '어린이', emoji: '👶', span: 40, x: 0, y: 0, text: "내가 재면 15뼘이나 된다구!" },
-            { id: 1, name: '성인', emoji: '👨', span: 80, x: 0, y: 0, text: "나는 딱 7.5뼘이야!" },
-            { id: 2, name: '거인', emoji: '👹', span: 150, x: 0, y: 0, text: "난 4뼘이면 충분하지." }
-        ];
-        let selectedChar = null;
+    <!-- ==================== STAGE 2: 화성 탐사선 단위 불일치 실험 (POE) ==================== -->
+    <section id="stage-2" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-3.5 bg-sky-950/30 border-sky-700/50 flex flex-wrap justify-between items-center gap-2">
+        <p class="text-xs sm:text-sm text-sky-100 m-0">
+          🛰️ <strong>1999년 NASA 화성 기후 궤도선 실화 재현:</strong> 목표 진입 고도는 <strong>1,000 m</strong>입니다. 그러나 연구팀 A는 <strong>미터(m)</strong>로, 연구팀 B는 <strong>야드(yd)</strong>로 추력 데이터를 입력했습니다!
+        </p>
+        <span class="text-xs font-mono bg-slate-900 border border-slate-700 px-2.5 py-1 rounded text-amber-300">환산 기준: 1 yd = 0.9144 m</span>
+      </div>
 
-        // 2단계 화성 탐사선 대화 시퀀스
-        const marsDialogs = [
-            { side: 'L', text: "화성 탐사를 위해 길이를 1000으로 맞춰줘!" },
-            { side: 'R', text: "알겠어, 완벽하게 다 만들었어. 그럼 발사한다!" },
-            { side: 'A', text: "LAUNCH" }, 
-            { side: 'L', text: "아니! 왜 화성에 가기도 전에 공중분해 된 거야?!" },
-            { side: 'R', text: "난 '야드'로 만들었는데? 넌 '미터'였어?!" },
-            { side: 'L', text: "단위 하나 틀린 거로 수많은 시간과 노력, 돈이 다 날아갔네..." }
-        ];
+      <div class="glass-card p-3">
+        <canvas id="canvasStage2" width="960" height="360"></canvas>
+      </div>
 
-        // 3단계 자 및 되(그릇) 상태
-        let rulers = {
-            standard: { x: 0, y: 0, w: 200, h: 40, isDragging: false },
-            fake: { x: 0, y: 0, w: 320, h: 45 }
+      <div class="glass-card p-4 flex flex-col gap-3">
+        <!-- 단계 A: 단위 불일치 1차 발사 -->
+        <div id="s2PhaseFailBox" class="flex flex-wrap items-center justify-between gap-3 bg-rose-950/35 border border-rose-700/60 rounded-xl p-3.5">
+          <div>
+            <div class="text-sm font-extrabold text-rose-300">⚠️ 현재 상태: 팀 A = 1,000 m (SI) / 팀 B = 1,000 yd (야드파운드법)</div>
+            <div class="text-xs text-slate-300 mt-0.5">단위가 통일되지 않은 상태로 탐사선을 발사하면 어떤 일이 벌어질지 실험해 보세요.</div>
+          </div>
+          <button id="btnLaunchFail" onclick="launchMarsMission(false)" class="bg-rose-600 hover:bg-rose-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition">
+            🔥 1차 발사 (단위 불일치 실행)
+          </button>
+        </div>
+
+        <!-- 단계 B: 1차 폭발 후 오차 분석 & SI 단위 통일 교정 -->
+        <div id="s2FixPanel" class="hidden flex-col gap-3 bg-slate-900/90 border border-sky-600/60 rounded-xl p-4">
+          <div class="text-xs sm:text-sm text-amber-200 leading-relaxed">
+            💥 <strong>사고 원인 분석:</strong> 팀 B가 입력한 <code>1,000 yd</code>는 SI 단위로 환산 시 실제 <strong>914.4 m</strong>에 불과해 목표(1,000 m)보다 <strong>85.6 m (약 8.6%)</strong> 낮게 진입하면서 대기 마찰로 소실되었습니다!
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">1) 팀 B가 잘못 입력했던 1,000 yd의 실제 미터(m) 환산값</label>
+              <input type="number" step="0.1" id="marsConvertInput" placeholder="예: 914.4"
+                     class="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-sm font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">2) 팀 B 데이터 단위계 표준화 설정</label>
+              <select id="marsUnitSelect" class="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-600 text-white text-sm font-bold">
+                <option value="yd">야드 (yd) 유지</option>
+                <option value="m">국제단위계 미터 (m)로 통일</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="fillDemoMars()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-3 py-2.5 rounded-lg border border-slate-600">
+                ⚡ 데모 값
+              </button>
+              <button onclick="verifyAndLaunchSuccess()" class="flex-1 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold py-2.5 px-4 rounded-lg shadow transition">
+                🛰️ 2차 발사 (SI 통일)
+              </button>
+            </div>
+          </div>
+          <p id="s2ErrorMsg" class="hidden text-xs font-bold text-rose-400 m-0"></p>
+        </div>
+
+        <div class="flex justify-between items-center pt-1">
+          <button onclick="goToStage(1)" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg font-bold text-slate-300">← 1단계로</button>
+          <button id="btnGoStage3" onclick="goToStage(3)" disabled class="bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition">
+            🔱 3단계: 조선 과학 수사대 (유척 수사) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: 조선 과학 수사대 (유척 & 양지) ==================== -->
+    <section id="stage-3" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-3.5 bg-amber-950/30 border-amber-600/60 flex flex-wrap justify-between items-center gap-2">
+        <div class="text-xs sm:text-sm text-amber-100 leading-relaxed">
+          🕵️‍♂️ <strong>암행어사 수사 지령:</strong> 탐관오리가 <strong>① 긴 가짜 자</strong>로 비단 5자 분량을 잴 때 실제 더 빼앗은 길이와, <strong>② 큰 가짜 되</strong>에서 <strong>표준 양지</strong>로 쌀을 옮길 때 남는 횡령량을 적발하세요!
+        </div>
+        <div class="flex gap-2">
+          <button onclick="autoInvestigateDemo()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-amber-200 text-xs font-bold px-3 py-1.5 rounded-lg">
+            ⚡ 데모용 현장 검증 실행
+          </button>
+        </div>
+      </div>
+
+      <div class="glass-card p-3 bg-[#fdfbf7]">
+        <canvas id="canvasStage3" width="960" height="390"></canvas>
+      </div>
+
+      <!-- 수사 체크포인트 & SI 단위 최종 수사 보고서 -->
+      <div class="glass-card p-4 flex flex-col gap-3">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+          <div id="clue-ruler" class="p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300">
+            <strong class="text-amber-300 block mb-0.5">○ 현장 증거 1: 표준 유척 vs 가짜 자 대조</strong>
+            노란색 [표준 유척]을 드래그해 [가짜 자] 위에 겹쳐 눈금 차이를 확인하세요.
+          </div>
+          <div id="clue-bowl" class="p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-slate-300">
+            <strong class="text-sky-300 block mb-0.5">○ 현장 증거 2: 가짜 되 → 표준 양지 쌀 계측</strong>
+            왼쪽 [가짜 되]를 클릭해 표준 양지에 옮겨 담고 남는 횡령 쌀을 확인하세요.
+          </div>
+        </div>
+
+        <!-- 증거 2개 확보 시 열리는 SI 단위 수사 보고서 -->
+        <div id="s3ReportBox" class="hidden flex-col gap-3 bg-[#f4ece1] text-slate-900 p-4 rounded-xl border-4 border-amber-800">
+          <div class="flex flex-wrap justify-between items-center gap-2 border-b-2 border-amber-800/30 pb-2">
+            <h3 class="text-base sm:text-lg font-black myeongjo text-amber-950 m-0">📜 암행어사 SI 단위 수사 보고서</h3>
+            <span class="text-xs font-bold bg-amber-200 text-amber-950 px-2.5 py-0.5 rounded">환산 기준: 1자 = 0.3 m · 1되 = 1.8 kg</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
+            <div>
+              <label class="block font-bold text-amber-950 mb-1">1) 횡령한 비단 1.5자의 SI 길이 (m)</label>
+              <input type="number" step="0.01" id="inputSilkM" placeholder="예: 0.45"
+                     class="w-full p-2 rounded border-2 border-amber-800/50 bg-white font-mono font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-950 mb-1">2) 횡령한 쌀 5되의 SI 질량 (kg)</label>
+              <input type="number" step="0.1" id="inputRiceKg" placeholder="예: 9.0"
+                     class="w-full p-2 rounded border-2 border-amber-800/50 bg-white font-mono font-bold text-slate-900" />
+            </div>
+            <div>
+              <label class="block font-bold text-amber-950 mb-1">3) 탐관오리가 자·되를 크게 만든 이유</label>
+              <select id="selectCorruptReason" class="w-full p-2 rounded border-2 border-amber-800/50 bg-white font-bold text-slate-900">
+                <option value="">선택하세요</option>
+                <option value="less">세금을 적게 걷어 백성을 돕기 위해</option>
+                <option value="more">장부상 같은 수량으로 기록하고 실제 현물을 더 많이 거둬 차액을 횡령하기 위해</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-1">
+            <span id="s3ReportFeedback" class="text-xs font-bold text-rose-700"></span>
+            <div class="flex gap-2">
+              <button onclick="fillDemoReport()" class="px-3 py-2 rounded-lg bg-amber-200 hover:bg-amber-300 text-amber-950 text-xs font-bold">
+                ⚡ 데모 답안 입력
+              </button>
+              <button onclick="submitJoseonReport()" class="px-5 py-2 rounded-lg bg-amber-800 hover:bg-amber-900 text-white text-sm font-extrabold shadow">
+                🔱 보고서 제출 및 마패 출두
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex justify-between items-center pt-1">
+          <button onclick="goToStage(2)" class="text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 px-4 py-2 rounded-lg font-bold text-slate-300">← 2단계로</button>
+          <button id="btnGoStage4" onclick="goToStage(4)" disabled class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition">
+            ✍️ 4단계: SI 기본단위 & 과학적 논증서 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: SI 기본단위 점검 & CER 논증서 ==================== -->
+    <section id="stage-4" class="hidden flex-col gap-4">
+      <div class="glass-card p-5">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-black text-emerald-300 m-0">🌐 4단계: 국제단위계(SI) 표준화 이해 및 과학적 논증서 (CER)</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1 mb-0">1~3단계 탐구 증거를 바탕으로 현대 과학의 표준 단위 체계를 정리하고 결론을 작성하세요.</p>
+          </div>
+          <button onclick="fillDemoStage4()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold px-3.5 py-2 rounded-lg">
+            ⚡ 예시 논증 채우기
+          </button>
+        </div>
+
+        <!-- SI 기본단위 4종 확인 -->
+        <h3 class="text-sm font-extrabold text-amber-300 mb-2">1. 국제단위계(SI) 기본단위 확인</h3>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mb-5 text-xs sm:text-sm">
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <label class="block font-bold text-slate-300 mb-1">길이 (Length)</label>
+            <select id="si-length" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white font-bold">
+              <option value="">선택</option>
+              <option value="m">미터 (m)</option>
+              <option value="yd">야드 (yd)</option>
+              <option value="ja">자 (尺)</option>
+            </select>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <label class="block font-bold text-slate-300 mb-1">질량 (Mass)</label>
+            <select id="si-mass" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white font-bold">
+              <option value="">선택</option>
+              <option value="lb">파운드 (lb)</option>
+              <option value="kg">킬로그램 (kg)</option>
+              <option value="doe">되 (升)</option>
+            </select>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <label class="block font-bold text-slate-300 mb-1">시간 (Time)</label>
+            <select id="si-time" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white font-bold">
+              <option value="">선택</option>
+              <option value="s">초 (s)</option>
+              <option value="min">분 (min)</option>
+              <option value="hr">시 (h)</option>
+            </select>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <label class="block font-bold text-slate-300 mb-1">열역학적 온도</label>
+            <select id="si-temp" class="w-full bg-slate-800 border border-slate-600 rounded p-1.5 text-white font-bold">
+              <option value="">선택</option>
+              <option value="F">화씨 (°F)</option>
+              <option value="K">켈빈 (K)</option>
+              <option value="cal">칼로리 (cal)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- CER 논증 서술 -->
+        <div class="flex flex-col gap-4">
+          <div>
+            <label for="essayUnitEvidence" class="block text-sm font-extrabold text-sky-300 mb-1.5">
+              2. [주장·근거] 1~3단계 사례(신체 단위 3.75배 오차, 화성 탐사선 m·yd 혼용, 탐관오리 가짜 도량형)를 근거로 측정 단위를 표준화해야 하는 이유를 서술하세요.
+            </label>
+            <textarea id="essayUnitEvidence" rows="3" placeholder="예: 사람마다 기준이 다른 신체 단위(뼘)를 쓰면 같은 물체도 최대 3.75배 차이가 나고, 단위계를 혼용하면 화성 탐사선 추락처럼 정밀 공학 프로젝트가 실패한다. 또한 도량형이 통일되지 않으면 사회·경제적 불공정이 발생하므로 공통 표준 단위가 필수적이다."
+              class="w-full p-3 rounded-xl bg-slate-950 border border-slate-600 focus:border-sky-400 outline-none text-sm text-white leading-relaxed"></textarea>
+          </div>
+
+          <div>
+            <label for="essayUnitModern" class="block text-sm font-extrabold text-emerald-300 mb-1.5">
+              3. [과학·사회적 가치] 국제단위계(SI)의 통일이 현대 과학 연구의 재현성과 국제 협력에 미치는 영향을 1~2문장으로 정리하세요.
+            </label>
+            <textarea id="essayUnitModern" rows="2" placeholder="예: 국제단위계(SI)는 전 세계 과학자들이 동일한 기준으로 실험 데이터를 측정·검증할 수 있게 하여 과학적 재현성을 보장하고, 우주·의료·산업 분야의 국제 협력을 가능하게 한다."
+              class="w-full p-3 rounded-xl bg-slate-950 border border-slate-600 focus:border-emerald-400 outline-none text-sm text-white leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <div id="finalSubmitBanner" class="hidden mt-4 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500 text-emerald-100 text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t border-slate-700">
+          <button onclick="goToStage(3)" class="text-sm bg-slate-800 hover:bg-slate-700 px-4 py-2.5 rounded-xl font-bold text-slate-300">← 3단계 수사로</button>
+          <button onclick="submitFinalUnit()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg transition">
+            📤 최종 논증서 제출 및 탐구 로그 전송
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      // =========================================================
+      // 상태 및 LabLog 추적
+      // =========================================================
+      const state = {
+        stage: 1, // 1 | 2 | 3 | 4
+        // Stage 1: 비단 60cm
+        chars: [
+          { id: 0, name: '어린이', emoji: '👶', spanCm: 4, spanPx: 36, x: 240, y: 175, measured: false, text: '내가 재면 15뼘이나 돼!' },
+          { id: 1, name: '성인', emoji: '👨', spanCm: 8, spanPx: 72, x: 480, y: 175, measured: false, text: '나는 딱 7.5뼘이야!' },
+          { id: 2, name: '거인', emoji: '👹', spanCm: 15, spanPx: 135, x: 720, y: 175, measured: false, text: '난 4뼘이면 충분하지.' }
+        ],
+        selectedCharIdx: null,
+        s1QuizPassed: false,
+        s1QuizMistakes: 0,
+
+        // Stage 2: 화성 탐사선
+        marsAnimActive: false,
+        marsMode: 'fail', // 'fail' | 'success'
+        marsStartTime: 0,
+        marsFailDone: false,
+        marsSuccessDone: false,
+        marsOrbitAngle: 0,
+
+        // Stage 3: 유척 & 양지
+        rulerStandard: { x: 110, y: 115, w: 200, h: 42, dragging: false, offsetX: 0, offsetY: 0 },
+        rulerFake: { x: 380, y: 145, w: 260, h: 44 }, // 1.3배 길이 (1.3자)
+        rulerVerified: false,
+        bowlFakeAmount: 100, // 15되 상당
+        bowlStdAmount: 0,    // 최대 100 (10되)
+        isPouring: false,
+        bowlVerified: false,
+        joseonReportPassed: false,
+        joseonMistakes: 0,
+        particles: [],
+
+        // Stage 4: SI & CER
+        siScore: 0,
+        essayEvidence: '',
+        essayModern: '',
+        matchedKeywords: [],
+        completed: false,
+        logs: []
+      };
+
+      const c1 = document.getElementById('canvasStage1');
+      const ctx1 = c1.getContext('2d');
+      const c2 = document.getElementById('canvasStage2');
+      const ctx2 = c2.getContext('2d');
+      const c3 = document.getElementById('canvasStage3');
+      const ctx3 = c3.getContext('2d');
+
+      const logCountNum = document.getElementById('logCountNum');
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+
+      function showToast(msg, isWarn = false) {
+        toastBox.innerText = msg;
+        toastBox.className = 'toast-box show ' + (isWarn
+          ? 'bg-rose-700 text-white border border-rose-400'
+          : 'bg-emerald-700 text-white border border-emerald-400');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBox.classList.remove('show'); }, 3600);
+      }
+
+      function getTimeStr() {
+        return new Date().toTimeString().slice(0, 8);
+      }
+
+      function computeScore() {
+        let sc = 0;
+        const mCnt = state.chars.filter(c => c.measured).length;
+        sc += mCnt * 4; // 최대 12
+        if (state.s1QuizPassed) sc += Math.max(6, 10 - state.s1QuizMistakes * 2);
+        if (state.marsFailDone) sc += 8;
+        if (state.marsSuccessDone) sc += 15;
+        if (state.rulerVerified) sc += 8;
+        if (state.bowlVerified) sc += 8;
+        if (state.joseonReportPassed) sc += Math.max(10, 15 - state.joseonMistakes * 2);
+        sc += state.siScore * 2; // 최대 8
+        if (state.essayEvidence.length >= 15) sc += 9;
+        if (state.essayModern.length >= 12) sc += 7;
+        return Math.min(100, sc);
+      }
+
+      function emitLabLog(category, message, isFinalSubmit = false) {
+        if (category && message) {
+          state.logs.push({ time: getTimeStr(), category, message });
+          logCountNum.innerText = state.logs.length;
+        }
+        const payload = {
+          type: 'LABLOG_UPDATE',
+          moduleId: 'unit',
+          moduleTitle: '1-1-2 과학의 단위 및 도량형 통일',
+          standardCode: '[10과탐1-01-02]',
+          isFinalSubmit,
+          updatedAt: new Date().toISOString(),
+          summary: {
+            stage: state.stage,
+            completed: state.completed,
+            score: computeScore(),
+            s1QuizPassed: state.s1QuizPassed,
+            marsSuccessDone: state.marsSuccessDone,
+            joseonReportPassed: state.joseonReportPassed,
+            siScore: state.siScore,
+            essayEvidence: state.essayEvidence,
+            essayModern: state.essayModern,
+            matchedKeywords: [...state.matchedKeywords]
+          },
+          logs: state.logs
         };
-        let bowls = {
-            fake: { x: 0, y: 0, amount: 100 },
-            standard: { x: 0, y: 0, amount: 0 },
-            isPouring: false
+        try { localStorage.setItem('lablog_unit_latest', JSON.stringify(payload)); } catch (e) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+          }
+        } catch (e) {}
+      }
+
+      const STAGE_TITLES = {
+        1: '📏 1단계: 측정의 혼돈 — 비표준 신체 단위(뼘)의 한계',
+        2: '🚀 2단계: 화성 기후 궤도선 단위 불일치(m vs yd) 실험',
+        3: '🔱 3단계: 조선 과학 수사대 — 표준 유척과 SI 단위 환산',
+        4: '🌐 4단계: 국제단위계(SI) 기본단위 & 과학적 논증서 (CER)'
+      };
+
+      window.goToStage = function (num) {
+        state.stage = num;
+        document.getElementById('mainTitle').innerText = STAGE_TITLES[num];
+        for (let i = 1; i <= 4; i++) {
+          const sec = document.getElementById(`stage-${i}`);
+          sec.classList.toggle('hidden', i !== num);
+          if (i === num) sec.classList.add('flex');
+          else sec.classList.remove('flex');
+
+          const pill = document.getElementById(`nav-step-${i}`);
+          pill.classList.toggle('active', i === num);
+        }
+        updateNavCompletion();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      function updateNavCompletion() {
+        document.getElementById('nav-step-1').classList.toggle('done', state.s1QuizPassed);
+        document.getElementById('nav-step-2').classList.toggle('done', state.marsSuccessDone);
+        document.getElementById('nav-step-3').classList.toggle('done', state.joseonReportPassed);
+        document.getElementById('nav-step-4').classList.toggle('done', state.completed);
+      }
+
+      function getCanvasPos(canvas, e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
         };
+      }
 
-        // 이벤트 및 초기화 설정
-        function init() {
-            resize();
-            window.addEventListener('resize', resize);
-            canvas.addEventListener('mousedown', handleStart);
-            canvas.addEventListener('mousemove', handleMove);
-            canvas.addEventListener('mouseup', handleEnd);
-            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e.touches[0]); });
-            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e.touches[0]); });
-            canvas.addEventListener('touchend', handleEnd);
+      function drawSpeechBubble(ctx, text, x, y, bg = '#ffffff') {
+        ctx.save();
+        ctx.font = 'bold 14px Noto Sans KR, sans-serif';
+        const w = ctx.measureText(text).width + 26;
+        const h = 38;
+        const bx = x - w / 2;
+        const by = y - 92;
 
-            actionBtn.onclick = nextStep;
-            prevBtn.onclick = prevStep;
-            closeInfo.onclick = () => infoModal.classList.add('hidden');
-            
-            requestAnimationFrame(animate);
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.moveTo(x, y - 46);
+        ctx.lineTo(x - 8, y - 56);
+        ctx.lineTo(x + 8, y - 56);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.roundRect(bx, by, w, h, 10);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + w / 2, by + h / 2);
+        ctx.restore();
+      }
+
+      // =========================================================
+      // STAGE 1: 비표준 신체 단위 측정
+      // =========================================================
+      c1.addEventListener('click', (e) => {
+        if (state.stage !== 1) return;
+        const pos = getCanvasPos(c1, e);
+        state.chars.forEach((c, idx) => {
+          if (Math.hypot(pos.x - c.x, pos.y - c.y) < 58) {
+            state.selectedCharIdx = idx;
+            if (!c.measured) {
+              c.measured = true;
+              const spans = (60 / c.spanCm).toFixed(1).replace('.0', '');
+              document.getElementById(`t1-span-${idx}`).innerText = `${c.spanCm} cm`;
+              document.getElementById(`t1-cnt-${idx}`).innerText = `${spans} 뼘`;
+              document.getElementById(`t1-real-${idx}`).innerText = `${spans} × ${c.spanCm}cm = 60 cm`;
+              emitLabLog('측정비교', `${c.name}(1뼘=${c.spanCm}cm) 기준으로 60cm 비단 측정 → ${spans}뼘 기록`);
+            }
+            const doneCnt = state.chars.filter(item => item.measured).length;
+            document.getElementById('s1MeasureCount').innerText = `측정 완료: ${doneCnt} / 3명`;
+            if (doneCnt === 3) {
+              document.getElementById('s1RatioBadge').innerHTML = '<span class="text-amber-300 font-bold">최대 오차: 15뼘 ÷ 4뼘 = 3.75배 차이!</span>';
+              document.getElementById('s1QuizPanel').classList.remove('hidden');
+            }
+          }
+        });
+      });
+
+      window.answerStage1Quiz = function (ans, btnEl) {
+        const fb = document.getElementById('s1Feedback');
+        document.querySelectorAll('#s1QuizGrid .choice-card').forEach(b => b.classList.remove('correct', 'wrong'));
+        if (ans === 'correct') {
+          btnEl.classList.add('correct');
+          state.s1QuizPassed = true;
+          fb.className = 'mt-2.5 p-3 rounded-lg text-xs sm:text-sm bg-emerald-950/60 border border-emerald-500 text-emerald-200';
+          fb.innerHTML = '<strong>✅ 정확합니다!</strong> 신체 부위처럼 사람마다 달라지는 단위를 쓰면 측정값의 일관성과 객관성이 사라지므로, 모두가 공유하는 표준 단위가 필요합니다.';
+          document.getElementById('btnGoStage2').disabled = false;
+          emitLabLog('원인분석', '비표준 신체 단위(뼘) 사용 시 최대 3.75배 오차 발생 원인 도출 완료');
+          updateNavCompletion();
+        } else {
+          btnEl.classList.add('wrong');
+          state.s1QuizMistakes += 1;
+          fb.className = 'mt-2.5 p-3 rounded-lg text-xs sm:text-sm bg-rose-950/60 border border-rose-500 text-rose-200';
+          fb.innerHTML = '<strong>❌ 다시 생각해 보세요!</strong> 비단의 실제 길이는 60cm로 변하지 않았지만, 각자가 사용하는 1뼘의 길이가 달랐습니다.';
+        }
+        fb.classList.remove('hidden');
+      };
+
+      function renderStage1() {
+        ctx1.clearRect(0, 0, c1.width, c1.height);
+        ctx1.fillStyle = '#131c31';
+        ctx1.fillRect(0, 0, c1.width, c1.height);
+
+        // 비단 (540px = 60cm 스케일: 1cm = 9px)
+        const clothW = 540;
+        const startX = (c1.width - clothW) / 2;
+        const clothY = 262;
+
+        const grad = ctx1.createLinearGradient(startX, clothY, startX, clothY + 68);
+        grad.addColorStop(0, '#dc2626');
+        grad.addColorStop(0.5, '#ef4444');
+        grad.addColorStop(1, '#991b1b');
+        ctx1.fillStyle = grad;
+        ctx1.beginPath();
+        ctx1.roundRect(startX, clothY, clothW, 68, 8);
+        ctx1.fill();
+
+        ctx1.strokeStyle = 'rgba(253, 224, 71, 0.25)';
+        ctx1.lineWidth = 1.5;
+        for (let i = 15; i < clothW; i += 28) {
+          ctx1.beginPath();
+          ctx1.moveTo(startX + i, clothY);
+          ctx1.lineTo(startX + i + 12, clothY + 68);
+          ctx1.stroke();
         }
 
-        // 화면 크기에 맞춰 캔버스 및 요소 좌표 재계산
-        function resize() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
-            
-            characters.forEach((c, i) => {
-                c.x = (width / 4) * (i + 1);
-                c.y = height * 0.55;
-            });
-            
-            if (step === 3) {
-                rulers.fake.x = (width - rulers.fake.w) / 2;
-                rulers.fake.y = height * 0.5;
-                if (!rulers.standard.isDragging) {
-                    rulers.standard.x = width * 0.15;
-                    rulers.standard.y = height * 0.4;
-                }
-                bowls.fake.x = width * 0.35;
-                bowls.fake.y = height * 0.72;
-                bowls.standard.x = width * 0.65;
-                bowls.standard.y = height * 0.72;
-            }
+        // 세 인물 그리기
+        state.chars.forEach((c, idx) => {
+          const isSel = state.selectedCharIdx === idx;
+          if (isSel) {
+            ctx1.beginPath();
+            ctx1.arc(c.x, c.y - 10, 48, 0, Math.PI * 2);
+            ctx1.fillStyle = 'rgba(251, 191, 36, 0.16)';
+            ctx1.fill();
+            ctx1.strokeStyle = '#fbbf24';
+            ctx1.lineWidth = 2;
+            ctx1.stroke();
+          }
+
+          ctx1.font = '64px Arial';
+          ctx1.textAlign = 'center';
+          ctx1.textBaseline = 'middle';
+          ctx1.fillText(c.emoji, c.x, c.y - 10);
+
+          ctx1.font = 'bold 15px Noto Sans KR, sans-serif';
+          ctx1.fillStyle = c.measured ? '#fde047' : '#e2e8f0';
+          ctx1.fillText(`${c.name} ${c.measured ? '✔' : '(클릭)'}`, c.x, c.y + 34);
+
+          // 1뼘 기준 막대
+          ctx1.fillStyle = 'rgba(251, 191, 36, 0.35)';
+          ctx1.fillRect(c.x - c.spanPx / 2, c.y + 47, c.spanPx, 8);
+          ctx1.strokeStyle = '#fbbf24';
+          ctx1.strokeRect(c.x - c.spanPx / 2, c.y + 47, c.spanPx, 8);
+          ctx1.font = '11px Noto Sans KR, sans-serif';
+          ctx1.fillStyle = '#cbd5e1';
+          ctx1.fillText(`1뼘 = ${c.spanCm}cm`, c.x, c.y + 68);
+        });
+
+        // 선택된 인물의 뼘 눈금 분할 표시
+        if (state.selectedCharIdx !== null) {
+          const sc = state.chars[state.selectedCharIdx];
+          drawSpeechBubble(ctx1, sc.text, sc.x, sc.y, '#fef3c7');
+          const count = Math.floor(clothW / sc.spanPx);
+          for (let i = 0; i < count; i++) {
+            ctx1.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+            ctx1.lineWidth = 1.5;
+            ctx1.strokeRect(startX + i * sc.spanPx, clothY, sc.spanPx, 68);
+            ctx1.fillStyle = '#ffffff';
+            ctx1.font = 'bold 12px Consolas, monospace';
+            ctx1.textAlign = 'center';
+            ctx1.fillText(String(i + 1), startX + i * sc.spanPx + sc.spanPx / 2, clothY + 34);
+          }
+        } else {
+          ctx1.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx1.font = 'bold 15px Noto Sans KR, sans-serif';
+          ctx1.textAlign = 'center';
+          ctx1.fillText('▲ 위 인물들을 클릭하면 각자의 뼘으로 비단 눈금이 분할됩니다', c1.width / 2, clothY + 34);
+        }
+      }
+
+      // =========================================================
+      // STAGE 2: 화성 기후 궤도선 1차(실패) / 2차(성공) 발사
+      // =========================================================
+      window.launchMarsMission = function (isUnified) {
+        state.marsMode = isUnified ? 'success' : 'fail';
+        state.marsAnimActive = true;
+        state.marsStartTime = Date.now();
+        if (!isUnified) {
+          emitLabLog('오차실험', '화성 탐사선 1차 발사(m vs yd 불일치) → 진입 고도 오차로 대기권 소실 관측');
+        }
+      };
+
+      window.fillDemoMars = function () {
+        document.getElementById('marsConvertInput').value = '914.4';
+        document.getElementById('marsUnitSelect').value = 'm';
+      };
+
+      window.verifyAndLaunchSuccess = function () {
+        const val = parseFloat(document.getElementById('marsConvertInput').value);
+        const unit = document.getElementById('marsUnitSelect').value;
+        const errEl = document.getElementById('s2ErrorMsg');
+
+        if (isNaN(val) || Math.abs(val - 914.4) > 1.0) {
+          errEl.innerText = '⚠️ 1,000 yd × 0.9144 m/yd 계산값을 정확히 입력해 주세요. (예: 914.4)';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        if (unit !== 'm') {
+          errEl.innerText = '⚠️ 팀 B의 데이터 단위계를 국제단위계 미터(m)로 통일해 주세요.';
+          errEl.classList.remove('hidden');
+          return;
         }
 
-        // 다음 단계 또는 대화 진행
-        function nextStep() {
-            if (step === 2) {
-                if (subStep < marsDialogs.length - 1) {
-                    subStep++;
-                    if (subStep === 2) launchTime = Date.now();
-                    return;
-                }
-            }
-            step++;
-            subStep = 0;
-            updateStageUI();
+        errEl.classList.add('hidden');
+        emitLabLog('단위통일', '1,000 yd = 914.4 m 환산 확인 및 SI 단위(m) 통일 후 2차 발사 실행');
+        launchMarsMission(true);
+      };
+
+      function renderStage2() {
+        ctx2.clearRect(0, 0, c2.width, c2.height);
+        ctx2.fillStyle = '#060a16';
+        ctx2.fillRect(0, 0, c2.width, c2.height);
+
+        // 별 배경
+        ctx2.fillStyle = 'rgba(255,255,255,0.35)';
+        for (let i = 0; i < 45; i++) {
+          ctx2.fillRect((i * 197) % c2.width, (i * 89) % c2.height, 2, 2);
         }
 
-        // 이전 단계로 복귀
-        function prevStep() {
-            if (step > 1) {
-                step--;
-                subStep = 0;
-                updateStageUI();
-            }
+        // 화성 (우측)
+        const marsX = 770, marsY = 180, marsR = 82;
+        ctx2.beginPath();
+        ctx2.arc(marsX, marsY, marsR + 36, 0, Math.PI * 2);
+        ctx2.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx2.setLineDash([6, 5]);
+        ctx2.lineWidth = 1.5;
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+        ctx2.fillStyle = '#7dd3fc';
+        ctx2.font = 'bold 11px Noto Sans KR, sans-serif';
+        ctx2.textAlign = 'center';
+        ctx2.fillText('안전 진입 궤도 (목표 1,000 m)', marsX, marsY - marsR - 44);
+
+        const marsGrad = ctx2.createRadialGradient(marsX - 20, marsY - 20, 10, marsX, marsY, marsR);
+        marsGrad.addColorStop(0, '#fb923c');
+        marsGrad.addColorStop(1, '#9a3412');
+        ctx2.beginPath();
+        ctx2.arc(marsX, marsY, marsR, 0, Math.PI * 2);
+        ctx2.fillStyle = marsGrad;
+        ctx2.fill();
+        ctx2.fillStyle = '#fed7aa';
+        ctx2.font = 'bold 14px Noto Sans KR, sans-serif';
+        ctx2.fillText('🔴 화성 (MARS)', marsX, marsY + marsR + 22);
+
+        // 과학자 2명 (좌측 하단)
+        ctx2.font = '56px Arial';
+        ctx2.fillText('👨‍🔬', 130, 300);
+        ctx2.fillText('🧑‍🔬', 310, 300);
+        ctx2.font = 'bold 12px Noto Sans KR, sans-serif';
+        ctx2.fillStyle = '#93c5fd';
+        ctx2.fillText('팀 A (미터 m 기준)', 130, 342);
+        ctx2.fillStyle = state.marsSuccessDone ? '#6ee7b7' : '#fca5a5';
+        ctx2.fillText(state.marsSuccessDone ? '팀 B (미터 m 통일 완료)' : '팀 B (야드 yd 입력)', 310, 342);
+
+        if (!state.marsAnimActive) {
+          drawSpeechBubble(ctx2, '목표 진입 고도 1,000으로 맞춰줘!', 130, 290, '#e0f2fe');
+          drawSpeechBubble(ctx2, '알겠어, 1,000(yd)으로 세팅 완료!', 310, 290, '#fee2e2');
+          return;
         }
 
-        // 단계별 UI 텍스트 및 모달 상태 갱신
-        function updateStageUI() {
-            selectedChar = null;
-            actionBtn.style.display = 'block';
-            
-            if (step === 1) {
-                stageTitle.innerText = "Step 1: 측정의 혼돈";
-                stageDesc.innerText = "비단을 각자의 기준으로 측정해볼까요?";
-                dialogText.innerText = "캐릭터를 클릭하여 비단 길이를 재보세요.";
-                unitTag.innerText = "뼘 (Span)";
-            } else if (step === 2) {
-                stageTitle.innerText = "Step 2: 화성 탐사선의 비극";
-                stageDesc.innerText = "단위 불일치가 초래한 대참사";
-                dialogText.innerText = "과학자들의 대화를 지켜보세요. (클릭하여 진행)";
-                unitTag.innerText = "Meter / Yard";
-            } else if (step === 3) {
-                stageTitle.innerText = "Step 3: 조선 과학 수사대";
-                stageDesc.innerText = "탐관오리의 가짜 도량형을 찾아내세요!";
-                dialogText.innerText = "유척을 드래그하여 가짜 자와 겹쳐보세요.";
-                actionBtn.style.display = 'none';
-                unitTag.innerText = "자(尺) / 되";
-                infoModal.classList.remove('hidden');
-                resize();
+        const elapsed = (Date.now() - state.marsStartTime) / 1000;
+
+        if (state.marsMode === 'fail') {
+          const progress = Math.min(1, elapsed / 2.2);
+          const shipX = 110 + progress * 610;
+          // 궤도가 아래로 처지며 화성 대기권 충돌
+          const shipY = 120 + Math.pow(progress, 1.8) * 65;
+
+          ctx2.beginPath();
+          ctx2.moveTo(110, 120);
+          ctx2.quadraticCurveTo(420, 130, shipX, shipY);
+          ctx2.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+          ctx2.lineWidth = 2.5;
+          ctx2.setLineDash([5, 4]);
+          ctx2.stroke();
+          ctx2.setLineDash([]);
+
+          if (progress >= 1) {
+            ctx2.font = '72px Arial';
+            ctx2.fillText('💥', shipX, shipY);
+            drawSpeechBubble(ctx2, '아니! 왜 고도가 낮아 추락한 거야?!', 130, 290, '#fee2e2');
+            drawSpeechBubble(ctx2, '난 야드(914.4m)였고 넌 미터(1,000m)였어?!', 310, 290, '#fef3c7');
+            if (!state.marsFailDone) {
+              state.marsFailDone = true;
+              document.getElementById('s2FixPanel').classList.remove('hidden');
+              document.getElementById('s2FixPanel').classList.add('flex');
+              showToast('💥 단위 불일치(85.6m 오차)로 탐사선이 소실되었습니다! 아래에서 단위를 통일하세요.', true);
             }
+          } else {
+            ctx2.font = '42px Arial';
+            ctx2.fillText('🚀', shipX, shipY);
+          }
+        } else {
+          // 성공 시나리오: 안전 궤도 진입 후 선회
+          const travel = Math.min(1, elapsed / 1.8);
+          let shipX, shipY;
+          if (travel < 1) {
+            shipX = 110 + travel * (marsX - 110);
+            shipY = 120 - Math.sin(travel * Math.PI * 0.5) * 58;
+          } else {
+            state.marsOrbitAngle += 0.035;
+            shipX = marsX + Math.cos(-Math.PI / 2 + state.marsOrbitAngle) * (marsR + 36);
+            shipY = marsY + Math.sin(-Math.PI / 2 + state.marsOrbitAngle) * (marsR + 36);
+            if (!state.marsSuccessDone) {
+              state.marsSuccessDone = true;
+              document.getElementById('btnGoStage3').disabled = false;
+              emitLabLog('탐구성공', 'SI 단위(m) 통일 후 2차 발사 — 화성 안전 궤도 안착 성공');
+              updateNavCompletion();
+              showToast('🛰️ SI 단위 통일 성공! 화성 안전 궤도에 안착했습니다.');
+            }
+          }
+
+          ctx2.beginPath();
+          ctx2.moveTo(110, 120);
+          ctx2.quadraticCurveTo(430, 55, marsX, marsY - marsR - 36);
+          ctx2.strokeStyle = 'rgba(16, 185, 129, 0.8)';
+          ctx2.lineWidth = 2.5;
+          ctx2.stroke();
+
+          ctx2.font = '40px Arial';
+          ctx2.fillText('🛰️', shipX, shipY);
+          drawSpeechBubble(ctx2, 'SI 단위(m) 통일 완료! 궤도 안착 성공!', 220, 290, '#dcfce7');
+        }
+      }
+
+      // =========================================================
+      // STAGE 3: 조선 과학 수사대 (유척 & 양지)
+      // =========================================================
+      function unlockStage3ReportIfReady() {
+        if (state.rulerVerified && state.bowlVerified) {
+          const box = document.getElementById('s3ReportBox');
+          box.classList.remove('hidden');
+          box.classList.add('flex');
+        }
+      }
+
+      function markRulerVerified() {
+        if (state.rulerVerified) return;
+        state.rulerVerified = true;
+        const el = document.getElementById('clue-ruler');
+        el.className = 'p-3 rounded-xl border border-emerald-500 bg-emerald-950/50 text-emerald-100';
+        el.innerHTML = '<strong class="text-emerald-300 block mb-0.5">✔ 현장 증거 1 확보: 가짜 자 = 표준 유척의 1.3배</strong>5자를 잴 때 실제로는 6.5자(표준보다 1.5자 초과)를 거둬들인 증거를 적발했습니다!';
+        emitLabLog('도량형적발', '표준 유척 대조 결과 가짜 자가 1.3배 길어 5자당 1.5자씩 비단 횡령 적발');
+        showToast('✔ 가짜 자(1.3배 길이) 증거를 확보했습니다!');
+        unlockStage3ReportIfReady();
+      }
+
+      function startPourRice() {
+        if (state.isPouring || state.bowlVerified) return;
+        state.isPouring = true;
+        const interval = setInterval(() => {
+          if (state.bowlStdAmount < 100 && state.bowlFakeAmount > 0) {
+            state.bowlFakeAmount = Math.max(0, state.bowlFakeAmount - 2);
+            state.bowlStdAmount = Math.min(100, state.bowlStdAmount + 3);
+            for (let i = 0; i < 3; i++) {
+              state.particles.push({
+                x: 470 + (Math.random() - 0.5) * 35,
+                y: 250 + Math.random() * 15,
+                vx: (Math.random() - 0.5) * 2,
+                vy: 3.5,
+                life: 1
+              });
+            }
+          } else {
+            clearInterval(interval);
+            state.isPouring = false;
+            state.bowlVerified = true;
+            const el = document.getElementById('clue-bowl');
+            el.className = 'p-3 rounded-xl border border-emerald-500 bg-emerald-950/50 text-emerald-100';
+            el.innerHTML = '<strong class="text-emerald-300 block mb-0.5">✔ 현장 증거 2 확보: 표준 양지(10되) 초과분 5되 적발</strong>가짜 되 가득 찬 쌀을 표준 양지에 옮기자 10되가 차고도 5되가 남았습니다!';
+            emitLabLog('도량형적발', '가짜 되와 표준 양지 대조 계측 결과 1회당 쌀 5되 초과 횡령 적발');
+            showToast('✔ 표준 양지 초과분(쌀 5되) 증거를 확보했습니다!');
+            unlockStage3ReportIfReady();
+          }
+        }, 45);
+      }
+
+      window.autoInvestigateDemo = function () {
+        state.rulerStandard.x = state.rulerFake.x;
+        state.rulerStandard.y = state.rulerFake.y - 46;
+        markRulerVerified();
+        state.bowlFakeAmount = 33;
+        state.bowlStdAmount = 100;
+        state.bowlVerified = true;
+        const el = document.getElementById('clue-bowl');
+        el.className = 'p-3 rounded-xl border border-emerald-500 bg-emerald-950/50 text-emerald-100';
+        el.innerHTML = '<strong class="text-emerald-300 block mb-0.5">✔ 현장 증거 2 확보: 표준 양지(10되) 초과분 5되 적발</strong>가짜 되 가득 찬 쌀을 표준 양지에 옮기자 10되가 차고도 5되가 남았습니다!';
+        unlockStage3ReportIfReady();
+      };
+
+      // 유척 드래그 & 가짜 되 클릭
+      function handleStage3Down(e) {
+        if (state.stage !== 3) return;
+        const pos = getCanvasPos(c3, e);
+        const r = state.rulerStandard;
+        if (pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h) {
+          r.dragging = true;
+          r.offsetX = pos.x - r.x;
+          r.offsetY = pos.y - r.y;
+          return;
+        }
+        // 가짜 되 클릭 판정 (중심 340, 290)
+        if (Math.hypot(pos.x - 340, pos.y - 290) < 75) {
+          startPourRice();
+        }
+      }
+
+      function handleStage3Move(e) {
+        if (state.stage !== 3 || !state.rulerStandard.dragging) return;
+        const pos = getCanvasPos(c3, e);
+        state.rulerStandard.x = Math.max(20, Math.min(c3.width - state.rulerStandard.w - 20, pos.x - state.rulerStandard.offsetX));
+        state.rulerStandard.y = Math.max(20, Math.min(200, pos.y - state.rulerStandard.offsetY));
+      }
+
+      function handleStage3Up() {
+        if (!state.rulerStandard.dragging) return;
+        state.rulerStandard.dragging = false;
+        const r = state.rulerStandard;
+        const f = state.rulerFake;
+        if (Math.abs(r.x - f.x) < 90 && Math.abs(r.y - f.y) < 75) {
+          r.x = f.x;
+          r.y = f.y - 46;
+          markRulerVerified();
+        }
+      }
+
+      c3.addEventListener('mousedown', handleStage3Down);
+      c3.addEventListener('mousemove', handleStage3Move);
+      window.addEventListener('mouseup', handleStage3Up);
+      c3.addEventListener('touchstart', (e) => { e.preventDefault(); handleStage3Down(e); }, { passive: false });
+      c3.addEventListener('touchmove', (e) => { e.preventDefault(); handleStage3Move(e); }, { passive: false });
+      window.addEventListener('touchend', handleStage3Up);
+
+      window.fillDemoReport = function () {
+        document.getElementById('inputSilkM').value = '0.45';
+        document.getElementById('inputRiceKg').value = '9.0';
+        document.getElementById('selectCorruptReason').value = 'more';
+      };
+
+      window.submitJoseonReport = function () {
+        const m = parseFloat(document.getElementById('inputSilkM').value);
+        const kg = parseFloat(document.getElementById('inputRiceKg').value);
+        const reason = document.getElementById('selectCorruptReason').value;
+        const fb = document.getElementById('s3ReportFeedback');
+
+        if (isNaN(m) || Math.abs(m - 0.45) > 0.02 || isNaN(kg) || Math.abs(kg - 9.0) > 0.1) {
+          state.joseonMistakes += 1;
+          fb.innerText = '⚠️ SI 단위 환산 수치가 정확하지 않습니다. (비단 1.5자 × 0.3m, 쌀 5되 × 1.8kg)';
+          return;
+        }
+        if (reason !== 'more') {
+          state.joseonMistakes += 1;
+          fb.innerText = '⚠️ 탐관오리가 자와 되를 표준보다 크게 만든 이유를 다시 선택해 주세요.';
+          return;
         }
 
-        // 포인터 다운 / 터치 시작 처리
-        function handleStart(e) {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = e.clientX - rect.left;
-            mouse.y = e.clientY - rect.top;
-            mouse.isDown = true;
+        state.joseonReportPassed = true;
+        fb.className = 'text-xs font-extrabold text-emerald-800';
+        fb.innerText = '🔱 암행어사 출두야! SI 단위 환산(0.45m, 9.0kg)으로 부정 측정을 완벽히 입증했습니다.';
+        document.getElementById('btnGoStage4').disabled = false;
+        emitLabLog('단위환산', '조선 도량형 횡령량 SI 단위 환산(0.45m, 9.0kg) 및 부정 측정 원리 입증 완료');
+        updateNavCompletion();
+        showToast('🔱 수사 보고서 승인! 4단계 논증서로 이동할 수 있습니다.');
+      };
 
-            if (step === 1) {
-                characters.forEach(c => {
-                    if (Math.hypot(mouse.x - c.x, mouse.y - c.y) < 60) selectedChar = c;
-                });
-            } else if (step === 3) {
-                if (mouse.x > rulers.standard.x && mouse.x < rulers.standard.x + rulers.standard.w &&
-                    mouse.y > rulers.standard.y && mouse.y < rulers.standard.y + rulers.standard.h) {
-                    rulers.standard.isDragging = true;
-                }
-                if (!bowls.isPouring && Math.hypot(mouse.x - bowls.fake.x, mouse.y - (bowls.fake.y + 40)) < 70) {
-                    if (bowls.fake.amount > 0) pourRice();
-                }
-            }
+      function drawBowl(ctx, x, y, fillPct, title, sub, color) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.ellipse(x, y, 66, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(x - 66, y, 132, 76);
+        ctx.beginPath(); ctx.ellipse(x, y + 76, 66, 26, 0, 0, Math.PI * 2); ctx.fill();
+
+        if (fillPct > 0) {
+          const h = (fillPct / 100) * 68;
+          ctx.fillStyle = '#f8fafc';
+          ctx.beginPath(); ctx.ellipse(x, y + 74 - h, 60, 22, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(x - 60, y + 74 - h, 120, h);
         }
 
-        // 포인터 이동 / 터치 이동 처리
-        function handleMove(e) {
-            const rect = canvas.getBoundingClientRect();
-            mouse.x = e.clientX - rect.left;
-            mouse.y = e.clientY - rect.top;
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 15px Nanum Myeongjo, serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(title, x, y + 118);
+        ctx.font = 'bold 12px Noto Sans KR, sans-serif';
+        ctx.fillStyle = '#b45309';
+        ctx.fillText(sub, x, y + 136);
+        ctx.restore();
+      }
 
-            if (step === 3 && rulers.standard.isDragging) {
-                rulers.standard.x = mouse.x - rulers.standard.w / 2;
-                rulers.standard.y = mouse.y - rulers.standard.h / 2;
-            }
+      function renderStage3() {
+        ctx3.clearRect(0, 0, c3.width, c3.height);
+        ctx3.fillStyle = '#fdfbf7';
+        ctx3.fillRect(0, 0, c3.width, c3.height);
+
+        // 상단 영역: 자 비교
+        ctx3.fillStyle = '#78350f';
+        ctx3.font = 'bold 14px Noto Sans KR, sans-serif';
+        ctx3.textAlign = 'left';
+        ctx3.fillText('① 길이 계측 검증: 노란색 [표준 유척]을 드래그하여 [탐관오리의 가짜 자] 위에 겹쳐 비교하세요', 36, 34);
+
+        // 가짜 자
+        const f = state.rulerFake;
+        ctx3.fillStyle = '#8d6e63';
+        ctx3.beginPath(); ctx3.roundRect(f.x, f.y, f.w, f.h, 5); ctx3.fill();
+        ctx3.strokeStyle = '#3e2723'; ctx3.lineWidth = 2; ctx3.stroke();
+        for (let i = 0; i <= 10; i++) {
+          const mx = f.x + (f.w / 10) * i;
+          ctx3.beginPath(); ctx3.moveTo(mx, f.y); ctx3.lineTo(mx, f.y + 14); ctx3.stroke();
+        }
+        ctx3.fillStyle = '#fef3c7';
+        ctx3.font = 'bold 13px Noto Sans KR, sans-serif';
+        ctx3.fillText('탐관오리의 가짜 자 (실제 1.3자 길이)', f.x + 12, f.y + 30);
+
+        // 표준 유척 (드래그 가능)
+        const r = state.rulerStandard;
+        const rg = ctx3.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
+        rg.addColorStop(0, '#fde047');
+        rg.addColorStop(1, '#d97706');
+        ctx3.fillStyle = rg;
+        ctx3.beginPath(); ctx3.roundRect(r.x, r.y, r.w, r.h, 5); ctx3.fill();
+        ctx3.strokeStyle = '#78350f'; ctx3.lineWidth = 2.5; ctx3.stroke();
+        for (let i = 0; i <= 10; i++) {
+          const mx = r.x + (r.w / 10) * i;
+          ctx3.beginPath(); ctx3.moveTo(mx, r.y + r.h - 14); ctx3.lineTo(mx, r.y + r.h); ctx3.stroke();
+        }
+        ctx3.fillStyle = '#451a03';
+        ctx3.font = 'bold 14px Nanum Myeongjo, serif';
+        ctx3.fillText('표준 유척 (1자 = 0.3m)', r.x + 12, r.y + 22);
+
+        if (state.rulerVerified) {
+          ctx3.fillStyle = '#b91c1c';
+          ctx3.font = 'bold 13px Noto Sans KR, sans-serif';
+          ctx3.fillText('◀ +0.3자 초과 (5자당 1.5자 횡령!)', f.x + f.w + 14, f.y + 26);
         }
 
-        // 포인터 업 / 터치 종료 처리
-        function handleEnd() {
-            mouse.isDown = false;
-            if (step === 3) {
-                rulers.standard.isDragging = false;
-                if (Math.abs(rulers.standard.y - rulers.fake.y) < 40 && Math.abs(rulers.standard.x - rulers.fake.x) < 100) {
-                    dialogText.innerHTML = "<b>[적발]</b> 가짜 자가 표준 유척보다 훨씬 깁니다! <br> 이렇게 <b>더 많이 재서 백성의 비단을 횡령</b>했습니다. <br> 이제 <b>가짜 되(왼쪽)</b>를 클릭해 쌀을 옮겨보세요.";
-                }
-            }
+        // 구분선
+        ctx3.beginPath(); ctx3.moveTo(36, 215); ctx3.lineTo(c3.width - 36, 215);
+        ctx3.strokeStyle = '#e7e5e4'; ctx3.lineWidth = 2; ctx3.stroke();
+
+        // 하단 영역: 되 비교
+        ctx3.fillStyle = '#78350f';
+        ctx3.font = 'bold 14px Noto Sans KR, sans-serif';
+        ctx3.fillText('② 부피·질량 계측 검증: [가짜 되]를 클릭해 [표준 양지]로 쌀을 옮겨 담으세요', 36, 242);
+
+        const fakeRemainingDoe = Math.round((state.bowlFakeAmount / 100) * 15);
+        const stdFilledDoe = Math.round((state.bowlStdAmount / 100) * 10);
+        drawBowl(ctx3, 340, 260, state.bowlFakeAmount, '가짜 되 (용량 15되)', `남은 쌀: ${fakeRemainingDoe}되`, '#8d6e63');
+        drawBowl(ctx3, 620, 260, state.bowlStdAmount, '표준 양지 (정량 10되)', `담긴 쌀: ${stdFilledDoe}되`, '#d97706');
+
+        // 쌀알 파티클
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life -= 0.04;
+          if (p.life <= 0) {
+            state.particles.splice(i, 1);
+          } else {
+            ctx3.fillStyle = '#e2e8f0';
+            ctx3.beginPath();
+            ctx3.arc(p.x, p.y, 3, 0, Math.PI * 2);
+            ctx3.fill();
+          }
+        }
+      }
+
+      // =========================================================
+      // STAGE 4: SI 기본단위 & CER 논증서 제출
+      // =========================================================
+      window.fillDemoStage4 = function () {
+        document.getElementById('si-length').value = 'm';
+        document.getElementById('si-mass').value = 'kg';
+        document.getElementById('si-time').value = 's';
+        document.getElementById('si-temp').value = 'K';
+        document.getElementById('essayUnitEvidence').value =
+          '사람마다 길이가 다른 신체 단위(뼘)를 사용하면 동일한 물체도 최대 3.75배 차이가 나고, 미터(m)와 야드(yd)를 혼용하면 화성 기후 궤도선 추락처럼 정밀 공학 프로젝트가 실패한다. 또한 조선시대 부정 도량형 사례처럼 기준이 통일되지 않으면 사회·경제적 불공정이 발생하므로 객관적인 표준 단위가 반드시 필요하다.';
+        document.getElementById('essayUnitModern').value =
+          '국제단위계(SI)의 통일은 전 세계 연구자들이 동일한 기준으로 데이터를 측정·검증할 수 있게 하여 과학적 재현성을 높이고, 우주 항공·의료·첨단 산업 분야의 국제 협력을 가능하게 한다.';
+      };
+
+      window.submitFinalUnit = function () {
+        const sL = document.getElementById('si-length').value;
+        const sM = document.getElementById('si-mass').value;
+        const sT = document.getElementById('si-time').value;
+        const sK = document.getElementById('si-temp').value;
+        const e1 = document.getElementById('essayUnitEvidence').value.trim();
+        const e2 = document.getElementById('essayUnitModern').value.trim();
+
+        if (!sL || !sM || !sT || !sK) {
+          showToast('1번 국제단위계(SI) 기본단위 4가지를 모두 선택해 주세요.', true);
+          return;
+        }
+        if (e1.length < 20) {
+          showToast('2번 [주장·근거] 항목을 20자 이상 구체적으로 작성해 주세요.', true);
+          return;
+        }
+        if (e2.length < 15) {
+          showToast('3번 [과학·사회적 가치] 항목을 15자 이상 작성해 주세요.', true);
+          return;
         }
 
-        // 가짜 되에서 표준 양지로 쌀 옮기기 애니메이션
-        function pourRice() {
-            bowls.isPouring = true;
-            const interval = setInterval(() => {
-                if (bowls.fake.amount > 0) {
-                    bowls.fake.amount -= 2;
-                    bowls.standard.amount += 1.3; 
-                    for (let i = 0; i < 3; i++) {
-                        particles.push({
-                            x: (bowls.fake.x + bowls.standard.x) / 2 + (Math.random() - 0.5) * 40,
-                            y: bowls.fake.y + (Math.random() * 20),
-                            vx: (Math.random() - 0.5) * 2,
-                            vy: 4,
-                            life: 1,
-                            color: '#f1f2f6'
-                        });
-                    }
-                } else {
-                    clearInterval(interval);
-                    bowls.isPouring = false;
-                    dialogText.innerHTML = "<b>[적발]</b> 가득 찬 가짜 되의 쌀을 표준 양지에 옮기니 남습니다! <br> 이 <b>남는 쌀들은 모두 탐관오리가 가로챈 횡령물</b>입니다. <br> 이제 보고서를 작성하여 처벌하십시오.";
-                    actionBtn.style.display = 'block';
-                    actionBtn.innerText = "수사 보고서 작성";
-                    actionBtn.onclick = () => reportModal.classList.remove('hidden');
-                }
-            }, 50);
+        state.siScore = [sL === 'm', sM === 'kg', sT === 's', sK === 'K'].filter(Boolean).length;
+        state.essayEvidence = e1;
+        state.essayModern = e2;
+
+        const kwPool = ['표준', '오차', '재현성', '국제단위계', 'SI', '미터', '야드', '유척', '공정', '협력', '정밀', '혼용'];
+        const combined = `${e1} ${e2}`;
+        state.matchedKeywords = kwPool.filter(k => combined.includes(k));
+        state.completed = true;
+
+        emitLabLog('논증서술', `SI 기본단위(${state.siScore}/4) 및 단위 표준화 CER 논증서 작성 (핵심어: ${state.matchedKeywords.slice(0, 5).join('·') || '단위 표준화'})`);
+        emitLabLog('탐구완료', `1-1-2 측정 표준화 4단계 탐구 완료 (종합 점수 ${computeScore()}점)`, true);
+
+        const banner = document.getElementById('finalSubmitBanner');
+        banner.innerHTML = `
+          <strong>✅ 탐구 로그가 성공적으로 전송되었습니다!</strong><br />
+          • 종합 수행 점수: <strong>${computeScore()}점</strong> · SI 기본단위 정답: <strong>${state.siScore}/4개</strong> · 핵심 과학어: <strong>${state.matchedKeywords.join(', ') || '일반 서술'}</strong><br />
+          • 누적 탐구 과정 로그: 총 <strong>${state.logs.length}건</strong>이 기록되었습니다.
+        `;
+        banner.classList.remove('hidden');
+        updateNavCompletion();
+        showToast('✅ 최종 논증서와 탐구 로그가 전송되었습니다!');
+      };
+
+      function animate() {
+        if (state.stage === 1) renderStage1();
+        else if (state.stage === 2) renderStage2();
+        else if (state.stage === 3) renderStage3();
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'LABLOG_REQUEST_SYNC') {
+          emitLabLog(null, null, false);
         }
+      });
 
-        // 메인 애니메이션 루프
-        function animate() {
-            ctx.clearRect(0, 0, width, height);
-            ctx.globalAlpha = 1.0;
-
-            if (step === 1) renderStep1();
-            else if (step === 2) renderStep2();
-            else if (step === 3) renderStep3();
-            
-            particles.forEach((p, i) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.03;
-                ctx.globalAlpha = Math.max(0, p.life);
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-                ctx.fill();
-                if (p.life <= 0) particles.splice(i, 1);
-            });
-
-            ctx.globalAlpha = 1.0;
-            requestAnimationFrame(animate);
-        }
-
-        // 말풍선 렌더링 함수
-        function drawBubble(text, x, y, color = 'white') {
-            ctx.globalAlpha = 1.0;
-            ctx.font = 'bold 16px Noto Sans KR';
-            const metrics = ctx.measureText(text);
-            const w = metrics.width + 30;
-            const h = 45;
-            const bx = x - w / 2;
-            const by = y - 110;
-
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.moveTo(x, y - 65);
-            ctx.lineTo(x - 10, y - 80);
-            ctx.lineTo(x + 10, y - 80);
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.roundRect(bx, by, w, h, 12);
-            ctx.fill();
-            
-            ctx.fillStyle = 'black';
-            ctx.textAlign = 'center';
-            ctx.fillText(text, bx + w / 2, by + 28);
-        }
-
-        // Step 1 렌더링: 캐릭터별 뼘 비교
-        function renderStep1() {
-            ctx.fillStyle = '#1e272e';
-            ctx.fillRect(0, 0, width, height);
-
-            const clothW = width * 0.7 > 600 ? 600 : width * 0.7;
-            const startX = (width - clothW) / 2;
-            const centerY = height * 0.8;
-
-            const grad = ctx.createLinearGradient(startX, centerY, startX, centerY + 100);
-            grad.addColorStop(0, '#c0392b');
-            grad.addColorStop(0.5, '#e74c3c');
-            grad.addColorStop(1, '#962d22');
-            ctx.fillStyle = grad;
-            ctx.beginPath();
-            ctx.roundRect(startX, centerY, clothW, 100, 5);
-            ctx.fill();
-            
-            ctx.strokeStyle = 'rgba(255, 215, 0, 0.15)';
-            for (let i = 0; i < clothW; i += 25) {
-                ctx.beginPath();
-                ctx.moveTo(startX + i, centerY);
-                ctx.lineTo(startX + i + 15, centerY + 100);
-                ctx.stroke();
-            }
-
-            characters.forEach(c => {
-                ctx.globalAlpha = 1.0;
-                ctx.font = '80px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText(c.emoji, c.x, c.y);
-                ctx.font = '18px Noto Sans KR';
-                ctx.fillStyle = 'white';
-                ctx.fillText(c.name, c.x, c.y + 45);
-                
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
-                ctx.fillRect(c.x - c.span / 2, c.y + 60, c.span, 10);
-                ctx.font = '12px Arial';
-                ctx.fillText(`1뼘: ${c.span}px`, c.x, c.y + 85);
-            });
-
-            if (selectedChar) {
-                drawBubble(selectedChar.text, selectedChar.x, selectedChar.y);
-                const count = Math.floor(clothW / selectedChar.span);
-                for (let i = 0; i < count; i++) {
-                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-                    ctx.strokeRect(startX + i * selectedChar.span, centerY, selectedChar.span, 100);
-                    ctx.fillStyle = 'white';
-                    ctx.font = '11px Arial';
-                    ctx.fillText(i + 1, startX + i * selectedChar.span + selectedChar.span / 2, centerY + 20);
-                }
-            }
-        }
-
-        // Step 2 렌더링: 화성 탐사선 발사 및 단위 불일치 폭발
-        function renderStep2() {
-            ctx.fillStyle = '#050510';
-            ctx.fillRect(0, 0, width, height);
-            
-            ctx.beginPath();
-            ctx.arc(width * 0.85, height * 0.5, 130, 0, Math.PI * 2);
-            ctx.fillStyle = '#d35400';
-            ctx.fill();
-
-            ctx.font = '100px Arial';
-            ctx.textAlign = 'center';
-            ctx.fillText('👨‍🔬', width * 0.2, height * 0.85);
-            ctx.fillText('🧑‍🔬', width * 0.4, height * 0.85);
-
-            const d = marsDialogs[subStep];
-            if (d.side === 'L') drawBubble(d.text, width * 0.2, height * 0.85, '#ecf0f1');
-            if (d.side === 'R') drawBubble(d.text, width * 0.4, height * 0.85, '#ecf0f1');
-
-            if (subStep >= 2) {
-                const elapsed = (Date.now() - launchTime) / 1000;
-                const shipX = width * 0.1 + elapsed * 200;
-                const shipY = height * 0.5 + Math.sin(elapsed * 2) * 30;
-
-                if (shipX > width * 0.5) {
-                    createExplosion(shipX, shipY, 'orange');
-                    ctx.font = '90px Arial';
-                    ctx.fillText('💥', shipX, shipY);
-                } else {
-                    ctx.font = '50px Arial';
-                    ctx.fillText('🚀', shipX, shipY);
-                }
-            }
-        }
-
-        // Step 3 렌더링: 유척 vs 가짜 자, 표준 양지 vs 가짜 되
-        function renderStep3() {
-            ctx.fillStyle = '#fdfbf7';
-            ctx.fillRect(0, 0, width, height);
-
-            // 가짜 자
-            ctx.fillStyle = '#8d6e63';
-            ctx.fillRect(rulers.fake.x, rulers.fake.y, rulers.fake.w, rulers.fake.h);
-            ctx.strokeStyle = '#3d3d3d';
-            for (let i = 0; i <= 10; i++) {
-                const mx = rulers.fake.x + (rulers.fake.w / 10) * i;
-                ctx.beginPath();
-                ctx.moveTo(mx, rulers.fake.y);
-                ctx.lineTo(mx, rulers.fake.y + 15);
-                ctx.stroke();
-            }
-            ctx.fillStyle = '#3d3d3d';
-            ctx.font = 'bold 15px Noto Sans KR';
-            ctx.textAlign = 'left';
-            ctx.fillText("탐관오리의 가짜 자 (눈금이 길어 더 많이 측정함)", rulers.fake.x, rulers.fake.y - 15);
-
-            // 표준 유척
-            const g = ctx.createLinearGradient(rulers.standard.x, rulers.standard.y, rulers.standard.x, rulers.standard.y + rulers.standard.h);
-            g.addColorStop(0, '#f9ca24');
-            g.addColorStop(1, '#f0932b');
-            ctx.fillStyle = g;
-            ctx.beginPath();
-            ctx.roundRect(rulers.standard.x, rulers.standard.y, rulers.standard.w, rulers.standard.h, 5);
-            ctx.fill();
-            ctx.strokeStyle = '#5d4a11';
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            for (let i = 0; i <= 10; i++) {
-                const mx = rulers.standard.x + (rulers.standard.w / 10) * i;
-                ctx.beginPath();
-                ctx.moveTo(mx, rulers.standard.y);
-                ctx.lineTo(mx, rulers.standard.y + 10);
-                ctx.stroke();
-            }
-            ctx.fillStyle = '#5d4a11';
-            ctx.font = 'bold 16px myeongjo';
-            ctx.fillText("표준 유척(鍮尺)", rulers.standard.x + 10, rulers.standard.y + 30);
-
-            renderBowl(bowls.fake.x, bowls.fake.y, bowls.fake.amount, "가짜 되 (큼)", '#8d6e63');
-            renderBowl(bowls.standard.x, bowls.standard.y, bowls.standard.amount, "표준 양지", '#d4a017');
-
-            if (!bowls.isPouring && bowls.fake.amount === 100) {
-                ctx.fillStyle = 'rgba(0,0,0,0.6)';
-                ctx.font = 'bold 14px Noto Sans KR';
-                ctx.textAlign = 'center';
-                ctx.fillText("▲ 가짜 되를 클릭하여 쌀을 옮기세요", bowls.fake.x, bowls.fake.y + 150);
-            }
-        }
-
-        // 그릇(되/양지) 및 쌀 렌더링
-        function renderBowl(x, y, amount, label, color) {
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.ellipse(x, y, 70, 35, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.fillRect(x - 70, y, 140, 90);
-            ctx.beginPath();
-            ctx.ellipse(x, y + 90, 70, 35, 0, 0, Math.PI * 2);
-            ctx.fill();
-            
-            if (amount > 0) {
-                ctx.fillStyle = '#f1f2f6';
-                ctx.beginPath();
-                ctx.ellipse(x, y + 90 - amount * 0.8, 65, 30, 0, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.fillRect(x - 65, y + 90 - amount * 0.8, 130, amount * 0.8);
-            }
-            ctx.fillStyle = '#2c3e50';
-            ctx.font = 'bold 18px myeongjo';
-            ctx.textAlign = 'center';
-            ctx.fillText(label, x, y + 135);
-        }
-
-        // 파티클 생성 함수
-        function createExplosion(x, y, color) {
-            for (let i = 0; i < 15; i++) {
-                particles.push({
-                    x,
-                    y,
-                    vx: (Math.random() - 0.5) * 12,
-                    vy: (Math.random() - 0.5) * 12,
-                    life: 1,
-                    color: color
-                });
-            }
-        }
-
-        // 최종 보고서 제출 및 SI 단위 정답 판정
-        document.getElementById('submit-report').onclick = () => {
-            const m = parseFloat(document.getElementById('input-m').value);
-            const kg = parseFloat(document.getElementById('input-kg').value);
-            
-            const targetM = 1.5 * 0.3; // 0.45m
-            const targetKg = 5 * 1.8;  // 9.0kg
-            
-            if (Math.abs(m - targetM) < 0.05 && Math.abs(kg - targetKg) < 0.1) {
-                reportError.classList.add('hidden');
-                reportModal.innerHTML = `
-                    <div class="text-center py-6">
-                        <div class="text-8xl mb-6">🔱</div>
-                        <h2 class="text-3xl font-bold myeongjo text-yellow-900 mb-6">암행어사 출두야!</h2>
-                        <p class="text-lg mb-8 leading-relaxed">
-                            정확한 <b>SI 단위 변환</b>으로 탐관오리의 죄를 입증했습니다.<br>
-                            비단 1.5자(${m.toFixed(2)}m)와 쌀 5되(${kg.toFixed(1)}kg)의 횡령을 <br> 낱낱이 밝혀 백성들의 억울함을 풀어주었습니다.
-                        </p>
-                        <div class="bg-yellow-100 p-5 rounded-xl mb-8 text-sm text-yellow-800 border border-yellow-200">
-                            "과학의 기초는 공정한 측정과 통일된 단위에 있습니다."
-                        </div>
-                        <button onclick="location.reload()" class="w-full py-4 brass-gradient text-white font-bold rounded-xl shadow-xl hover:brightness-110">새로운 수사 시작</button>
-                    </div>
-                `;
-                for (let i = 0; i < 5; i++) createExplosion(width / 2, height / 2, 'gold');
-            } else {
-                reportContainer.classList.add('error-shake');
-                setTimeout(() => reportContainer.classList.remove('error-shake'), 400);
-                
-                reportError.innerText = "수치가 정확하지 않습니다. 다시 계산해보세요!\n(힌트: 비단 1.5자 x 0.3m / 쌀 5되 x 1.8kg)";
-                reportError.classList.remove('hidden');
-            }
-        };
-
-        init();
-    </script>
+      emitLabLog('탐구시작', '1-1-2 과학의 단위 및 도량형 통일 실험실 접속');
+      animate();
+    })();
+  </script>
 </body>
 </html>
