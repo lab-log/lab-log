@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>기후 타임머신 대시보드: 데이터 분석과 C-ROADS 시뮬레이션</title>
+    <style>
+        /* [UI/UX 디자인] C-ROADS 스타일의 사이버틱 다크 모드 */
+        :root {
+            --bg-color: #050914; --panel-bg: #0b1221;
+            --neon-blue: #00f3ff; --neon-pink: #ff0055;
+            --neon-green: #00ff66; --neon-orange: #ff9900;
+            --neon-red: #ff2a55; --neon-purple: #b026ff;
+            --text-main: #e0e6ed; --border-glow: 0 0 10px rgba(0, 243, 255, 0.3);
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html { 
+            margin: 0; padding: 0; 
+            font-family: 'Pretendard', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif; 
+            background-color: var(--bg-color); color: var(--text-main); 
+            height: 100vh; overflow: hidden; 
+            display: flex; flex-direction: column; 
+            transition: background-color 1s ease; 
+        }
+        
+        /* 배경 환경 이펙트 */
+        #env-effect { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            pointer-events: none; z-index: 0; opacity: 0; 
+            background: radial-gradient(circle at center, transparent 0%, rgba(255, 0, 0, 0.4) 100%); 
+            transition: opacity 0.5s ease, background 1s ease; 
+        }
+        
+        header { 
+            position: relative; z-index: 10; padding: 11px 24px; 
+            background: rgba(11, 18, 33, 0.92); 
+            border-bottom: 1px solid var(--neon-blue); 
+            box-shadow: var(--border-glow); 
+            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+        }
+        header h1 { margin: 0; font-size: 1.25rem; color: var(--neon-blue); text-shadow: 0 0 5px var(--neon-blue); }
+        .header-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .data-notice { font-size: 0.76rem; color: #8c9bb0; }
+        .lablog-badge {
+            display: inline-flex; align-items: center; gap: 6px;
+            background: rgba(0, 255, 102, 0.12); border: 1px solid rgba(0, 255, 102, 0.5);
+            color: var(--neon-green); padding: 4px 10px; border-radius: 999px;
+            font-size: 0.75rem; font-weight: 700;
+        }
+        .lablog-dot {
+            width: 8px; height: 8px; border-radius: 50%; background: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green); animation: pulseDot 1.6s infinite;
+        }
+        @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+        
+        main { position: relative; z-index: 10; display: flex; flex: 1; min-height: 0; padding: 14px; gap: 14px; overflow: hidden; }
+
+        .chart-container { 
+            flex: 2; min-width: 0; min-height: 0; background: var(--panel-bg); 
+            border: 1px solid rgba(0, 243, 255, 0.25); border-radius: 10px; 
+            display: flex; flex-direction: column; padding: 14px 16px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5); position: relative; 
+        }
+        .chart-header { display: flex; justify-content: space-between; margin-bottom: 10px; align-items: center; gap: 10px; flex-wrap: wrap; }
+        #chartTitle { font-weight: 700; font-size: 0.98rem; color: #f0f6ff; }
+        .legend { display: flex; gap: 14px; font-size: 0.84rem; }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-color { width: 12px; height: 12px; border-radius: 50%; }
+        .color-global { background: #00f3ff; box-shadow: 0 0 5px #00f3ff; }
+        .color-korea { background: #ff0055; box-shadow: 0 0 5px #ff0055; }
+        .color-precip { background: var(--neon-purple); box-shadow: 0 0 5px var(--neon-purple); border-radius: 2px; }
+        
+        canvas { flex: 1; min-height: 0; width: 100%; background: rgba(0,0,0,0.35); border-radius: 6px; border: 1px solid rgba(255,255,255,0.1); }
+
+        /* C-ROADS 스타일 우측 패널 */
+        .control-panel { 
+            flex: 1; min-width: 300px; max-width: 410px; background: var(--panel-bg); 
+            border: 1px solid rgba(0, 255, 102, 0.25); border-radius: 10px; 
+            padding: 14px; display: none; flex-direction: column; gap: 10px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5); overflow-y: auto; 
+        }
+        .control-panel.active { display: flex; animation: slideIn 0.45s ease-out; }
+        @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        
+        /* 2100년 온도 상승폭 디스플레이 */
+        .temperature-impact-box {
+            background: rgba(0,0,0,0.5); border: 2px solid var(--neon-orange); 
+            border-radius: 10px; padding: 10px 12px; text-align: center;
+        }
+        .temp-main-val { font-size: 2rem; font-weight: 800; color: var(--neon-orange); text-shadow: 0 0 10px var(--neon-orange); line-height: 1.15; }
+        .temp-sub-text { font-size: 0.8rem; color: #b5c2d6; margin-bottom: 3px; }
+        .temp-status-chip {
+            display: inline-block; margin-top: 5px; padding: 2px 9px; border-radius: 999px;
+            font-size: 0.72rem; font-weight: 700; background: rgba(255, 153, 0, 0.16); color: var(--neon-orange);
+        }
+
+        /* 글로벌 정책 예산 게이지 */
+        .budget-box {
+            background: rgba(0, 243, 255, 0.06); border: 1.5px solid rgba(0, 243, 255, 0.35);
+            border-radius: 9px; padding: 10px 12px; transition: all 0.25s;
+        }
+        .budget-box.over {
+            background: rgba(255, 42, 85, 0.14); border-color: var(--neon-red);
+            box-shadow: 0 0 12px rgba(255, 42, 85, 0.35);
+        }
+        .budget-head {
+            display: flex; justify-content: space-between; align-items: center;
+            font-size: 0.8rem; font-weight: 700; margin-bottom: 6px;
+        }
+        .budget-bar-track {
+            width: 100%; height: 9px; background: rgba(255,255,255,0.12);
+            border-radius: 999px; overflow: hidden;
+        }
+        .budget-bar-fill {
+            height: 100%; width: 0%; background: var(--neon-blue);
+            border-radius: 999px; transition: width 0.2s, background 0.2s;
+        }
+        .budget-note { font-size: 0.73rem; color: #9db0cc; margin-top: 6px; line-height: 1.4; }
+        .budget-box.over .budget-note { color: #ff8aa0; font-weight: 700; }
+
+        .control-panel h2 { 
+            margin: 2px 0 0; font-size: 0.92rem; color: var(--neon-green); 
+            text-shadow: 0 0 5px var(--neon-green); 
+            border-bottom: 1px dashed rgba(0, 255, 102, 0.55); padding-bottom: 4px; 
+        }
+        
+        .extreme-dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .extreme-card { 
+            background: rgba(255,0,0,0.1); border: 1px solid rgba(255,0,0,0.3); 
+            border-radius: 6px; padding: 7px 8px; text-align: center; transition: all 0.3s; 
+        }
+        .extreme-card h3 { margin: 0 0 2px 0; font-size: 0.72rem; color: #ccc; }
+        .extreme-val { font-size: 1.08rem; font-weight: bold; color: var(--neon-red); }
+        
+        .slider-group { display: flex; flex-direction: column; gap: 4px; background: rgba(0,0,0,0.34); padding: 8px 10px; border-radius: 6px; }
+        .slider-group label { font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .val-wrap { display: flex; align-items: center; gap: 6px; }
+        .val-display { color: var(--neon-orange); font-weight: bold; }
+        .cost-tag {
+            font-size: 0.7rem; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+            background: rgba(0, 243, 255, 0.14); color: var(--neon-blue); font-family: 'Consolas', monospace;
+        }
+        .slider-sub { font-size: 0.69rem; color: #7f92ae; }
+
+        .timeline-container { 
+            position: relative; z-index: 10; padding: 12px 28px; 
+            background: rgba(11, 18, 33, 0.92); border-top: 1px solid var(--neon-blue); text-align: center; 
+        }
+        .year-row { display: flex; justify-content: center; align-items: center; gap: 16px; margin-bottom: 6px; flex-wrap: wrap; }
+        .year-display { font-size: 1.55rem; font-weight: 800; color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); }
+        .timeline-hint { font-size: 0.79rem; color: #8c9bb0; }
+
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; outline: none; }
+        input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 7px; background: rgba(255,255,255,0.14); border-radius: 4px; cursor: pointer; }
+        input[type=range]::-webkit-slider-thumb { 
+            -webkit-appearance: none; height: 20px; width: 20px; border-radius: 50%; 
+            background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); cursor: pointer; margin-top: -6.5px; 
+        }
+        .sim-slider::-webkit-slider-thumb { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); }
+
+        .modal-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: rgba(0,0,0,0.82); backdrop-filter: blur(5px); 
+            display: none; justify-content: center; align-items: center; z-index: 100; padding: 16px;
+        }
+        .modal { 
+            background: var(--panel-bg); border: 1px solid var(--neon-blue); border-radius: 12px; 
+            padding: 24px 26px; width: 94%; max-width: 610px; box-shadow: 0 0 24px rgba(0, 243, 255, 0.25); 
+            text-align: center; max-height: 92vh; overflow-y: auto; 
+        }
+        .modal h2 { color: var(--neon-blue); margin-top: 0; font-size: 1.25rem; }
+        .modal p { line-height: 1.55; font-size: 0.92rem; margin-bottom: 14px; }
+        .modal input[type="number"], .modal textarea { 
+            width: 100%; padding: 10px; margin-bottom: 12px; background: rgba(0,0,0,0.55); 
+            border: 1px solid var(--neon-blue); color: white; border-radius: 6px; font-family: inherit; font-size: 0.9rem;
+        }
+        .modal textarea { height: 90px; resize: vertical; line-height: 1.5; }
+        .modal-label {
+            display: block; text-align: left; font-size: 0.84rem; font-weight: 700;
+            color: var(--neon-green); margin: 8px 0 6px;
+        }
+        .policy-summary-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            background: rgba(0, 243, 255, 0.08); border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 8px; padding: 10px; margin-bottom: 14px; text-align: center;
+        }
+        .ps-item .ps-lbl { font-size: 0.72rem; color: #9db0cc; }
+        .ps-item .ps-val { font-size: 0.96rem; font-weight: 800; color: #fff; margin-top: 2px; }
+        
+        .calc-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 10px; }
+        .calc-row input { width: 95px !important; margin-bottom: 0 !important; text-align: center; }
+
+        .modal-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+        
+        .btn { 
+            background: transparent; border: 1px solid var(--neon-blue); color: var(--neon-blue); 
+            padding: 9px 16px; font-size: 0.9rem; border-radius: 6px; cursor: pointer; 
+            transition: all 0.25s; font-weight: 700; font-family: inherit;
+        }
+        .btn:hover:not(:disabled) { background: var(--neon-blue); color: #000; box-shadow: 0 0 14px var(--neon-blue); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+        .btn-success { border-color: var(--neon-green); color: var(--neon-green); }
+        .btn-success:hover:not(:disabled) { background: var(--neon-green); color: #000; box-shadow: 0 0 14px var(--neon-green); }
+        .btn-muted { border-color: rgba(255,255,255,0.28); color: #b7c4d8; font-size: 0.82rem; padding: 8px 12px; }
+        .btn-muted:hover { background: rgba(255,255,255,0.14); color: #fff; box-shadow: none; }
+        .btn-send-log {
+            width: 100%; margin-top: 2px; padding: 11px 14px; font-size: 0.88rem;
+            background: rgba(0, 255, 102, 0.14); border: 1.5px solid var(--neon-green); color: var(--neon-green);
+        }
+
+        .custom-alert { 
+            position: fixed; top: 16px; left: 50%; transform: translateX(-50%); 
+            background: rgba(220, 20, 75, 0.94); border: 1px solid var(--neon-red); color: white; 
+            padding: 11px 22px; border-radius: 8px; z-index: 200; box-shadow: 0 0 20px var(--neon-red); 
+            font-weight: 700; font-size: 0.88rem; display: none; text-align: center; max-width: 90%;
+        }
+        
+        #btn-phase2-analyze { display: none; margin: 12px auto 0; padding: 11px 22px; font-size: 0.96rem; background: rgba(0, 243, 255, 0.12); }
+
+        @media (max-width: 900px) {
+            body, html { height: auto; min-height: 100vh; overflow-y: auto; }
+            main { flex-direction: column; overflow: visible; }
+            .chart-container { min-height: 350px; }
+            .control-panel { max-width: none; }
+            .policy-summary-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="env-effect"></div>
+    <div id="customAlert" class="custom-alert">경고 메시지</div>
+
+    <header>
+        <h1>🌐 기후 타임머신 대시보드</h1>
+        <div class="header-right">
+            <div class="data-notice">※ 기상청·NASA 관측 데이터 및 MIT C-ROADS 모델 기반</div>
+            <div class="lablog-badge" id="lablogBadge">
+                <span class="lablog-dot"></span>
+                <span>LabLog 연동 중 · 기록 <strong id="logCountNum">0</strong>건</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="chart-container">
+            <div class="chart-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <button id="btn-go-back" class="btn" style="display:none; padding: 5px 12px; font-size: 0.82rem;" onclick="goBackPhase()">⬅ 이전 단계</button>
+                    <div id="chartTitle">1단계: 대한민국 기온 및 강수량 변화 (1931~2020)</div>
+                </div>
+                <div class="legend">
+                    <div class="legend-item" id="leg-global" style="display:none;"><div class="legend-color color-global"></div> 전 세계 평균</div>
+                    <div class="legend-item" id="leg-korea"><div class="legend-color color-korea"></div> 한반도 평균</div>
+                    <div class="legend-item" id="leg-precip"><div class="legend-color color-precip"></div> 연 강수량</div>
+                </div>
+            </div>
+            <canvas id="climateChart"></canvas>
+            
+            <button class="btn" id="btn-phase2-analyze" onclick="showAnalysisModal()">📝 데이터 분석 리포트 작성하기</button>
+        </div>
+
+        <!-- C-ROADS 스타일의 미래 시나리오 패널 (정책 예산 제약 포함) -->
+        <div class="control-panel" id="controlPanel">
+            <div class="temperature-impact-box" id="tempImpactBox">
+                <div class="temp-sub-text">2100년 지구 온도 상승량 예측 (목표 +1.8°C 이하)</div>
+                <div class="temp-main-val" id="totalRiseDisplay">+4.7°C</div>
+                <div class="temp-status-chip" id="tempStatusChip">예산(160pt) 내 최적 조합 탐색 중</div>
+            </div>
+
+            <!-- 정책 예산 게이지 -->
+            <div class="budget-box" id="budgetBox">
+                <div class="budget-head">
+                    <span>💰 글로벌 정책 예산</span>
+                    <span id="budgetValText">0 / 160 pt</span>
+                </div>
+                <div class="budget-bar-track">
+                    <div class="budget-bar-fill" id="budgetBarFill"></div>
+                </div>
+                <div class="budget-note" id="budgetNote">
+                    모든 정책을 최대로 올릴 수 없습니다. 160pt 한도 내에서 +1.8°C 이하 조합을 설계하세요.
+                </div>
+            </div>
+
+            <h2>🚨 극한 기후 위험 (2100년 한반도 기준)</h2>
+            <div class="extreme-dashboard">
+                <div class="extreme-card" id="card-heatwave">
+                    <h3>연간 폭염일수</h3>
+                    <div class="extreme-val" id="val-heatwave">- 일</div>
+                </div>
+                <div class="extreme-card" id="card-tropical">
+                    <h3>연간 열대야일수</h3>
+                    <div class="extreme-val" id="val-tropical">- 일</div>
+                </div>
+            </div>
+
+            <h2>🌍 전 지구적 기후 정책 조절 (트레이드오프)</h2>
+            <div class="slider-group">
+                <label>
+                    <span>배출 감소 시작 연도</span>
+                    <span class="val-wrap"><span class="val-display" id="val-peak">2050년</span><span class="cost-tag" id="cost-peak">0pt</span></span>
+                </label>
+                <input type="range" class="sim-slider" id="sim-peak" min="2021" max="2070" value="2050">
+                <span class="slider-sub">2050년보다 앞당길수록 조기 전환 비용 증가 (연 1.5pt)</span>
+            </div>
+            <div class="slider-group">
+                <label>
+                    <span>연간 탄소 배출 감소율</span>
+                    <span class="val-wrap"><span class="val-display" id="val-reduction">0%</span><span class="cost-tag" id="cost-reduction">0pt</span></span>
+                </label>
+                <input type="range" class="sim-slider" id="sim-reduction" min="0" max="10" value="0">
+                <span class="slider-sub">산업 구조 전환 비용 큼 (1%당 7pt)</span>
+            </div>
+            <div class="slider-group">
+                <label>
+                    <span>나무 심기 및 산림 회복</span>
+                    <span class="val-wrap"><span class="val-display" id="val-forest">0%</span><span class="cost-tag" id="cost-forest">0pt</span></span>
+                </label>
+                <input type="range" class="sim-slider" id="sim-forest" min="0" max="100" value="0">
+                <span class="slider-sub">토지·조림 유지 비용 (10%당 약 6.5pt)</span>
+            </div>
+            <div class="slider-group">
+                <label>
+                    <span>에너지 절약 및 효율 개선</span>
+                    <span class="val-wrap"><span class="val-display" id="val-efficiency">0%</span><span class="cost-tag" id="cost-efficiency">0pt</span></span>
+                </label>
+                <input type="range" class="sim-slider" id="sim-efficiency" min="0" max="100" value="0">
+                <span class="slider-sub">비용 대비 감축 효율 우수 (10%당 약 5.5pt)</span>
+            </div>
+
+            <button class="btn btn-success btn-send-log" id="btn-submit-final" onclick="openPolicyDecisionModal()">
+                📝 정책 결정 근거 작성 및 탐구 로그 전송
+            </button>
+        </div>
+    </main>
+
+    <div class="timeline-container">
+        <div class="year-row">
+            <div class="year-display" id="yearDisplay">YEAR : 1931</div>
+            <div class="timeline-hint" id="timelineHint">슬라이더를 오른쪽으로 움직여 1960·1990·2020년 탐구 미션을 수행하세요</div>
+        </div>
+        <input type="range" id="timelineSlider" min="1931" max="2020" value="1931">
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modalContent"></div>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const BUDGET_LIMIT = 160;
+            let alertTimer = null;
+
+            function showCustomAlert(msg, duration = 3400, isSuccess = false) {
+                const alertBox = document.getElementById('customAlert');
+                alertBox.innerHTML = msg;
+                alertBox.style.display = 'block';
+                if (isSuccess) {
+                    alertBox.style.background = 'rgba(0, 175, 80, 0.95)';
+                    alertBox.style.borderColor = 'var(--neon-green)';
+                    alertBox.style.boxShadow = '0 0 20px rgba(0, 255, 102, 0.45)';
+                } else {
+                    alertBox.style.background = 'rgba(220, 20, 75, 0.95)';
+                    alertBox.style.borderColor = 'var(--neon-red)';
+                    alertBox.style.boxShadow = '0 0 20px rgba(255, 0, 85, 0.45)';
+                }
+                if (alertTimer) clearTimeout(alertTimer);
+                alertTimer = setTimeout(() => { alertBox.style.display = 'none'; }, duration);
+            }
+
+            // [기상청 & NASA 실제 관측 데이터 기반 배열: 연도, 전세계기온, 한국기온, 강수량, 폭염일수, 열대야일수]
+            const actualHistoricalData = [
+                [1931,13.82,11.2,1150, 6.2, 3.1], [1932,13.85,11.4,1210, 6.5, 3.5],
+                [1933,13.78,11.1,1050, 5.8, 2.9], [1934,13.88,11.3,1300, 7.1, 3.8],
+                [1935,13.83,11.5,1180, 7.5, 4.1], [1936,13.87,11.2,1250, 6.8, 3.3],
+                [1937,13.91,11.6,1400, 8.2, 4.5], [1938,13.95,11.4,1120, 7.0, 3.6],
+                [1939,13.93,11.5,1500, 7.8, 4.0], [1940,14.02,11.3,1350, 6.5, 3.5],
+                [1941,14.05,11.6,1220, 8.5, 4.8], [1942,14.03,11.2,1100, 6.1, 3.0],
+                [1943,14.06,11.5,1450, 7.6, 4.2], [1944,14.15,11.4,1280, 7.2, 3.8],
+                [1945,14.08,11.1,1150, 5.5, 2.5], [1946,14.01,11.7,1600, 9.0, 5.2],
+                [1947,13.95,11.5,1320, 7.5, 4.0], [1948,13.93,11.8,1550, 9.5, 5.8],
+                [1949,13.92,11.9,1420, 9.8, 6.0], [1950,13.88,11.7,1250, 8.5, 5.0],
+                [1951,13.95,11.6,1380, 8.0, 4.5], [1952,13.97,11.8,1150, 9.2, 5.5],
+                [1953,14.02,11.9,1500, 9.6, 5.9], [1954,13.89,11.8,1300, 9.0, 5.2],
+                [1955,13.85,11.6,1220, 8.2, 4.6], [1956,13.81,11.4,1450, 7.5, 4.0],
+                [1957,13.96,11.7,1100, 8.8, 5.1], [1958,14.02,11.8,1350, 9.5, 5.6],
+                [1959,13.98,12.0,1650, 10.5, 6.5], [1960,13.95,12.1,1280, 11.0, 7.0],
+                [1961,13.99,12.2,1420, 11.5, 7.2], [1962,13.97,12.0,1180, 10.2, 6.2],
+                [1963,14.01,11.9,1550, 9.8, 5.8], [1964,13.85,12.1,1320, 11.0, 6.8],
+                [1965,13.91,12.0,1250, 10.5, 6.5], [1966,13.94,12.2,1480, 11.8, 7.5],
+                [1967,13.96,12.1,1150, 11.2, 7.0], [1968,13.93,12.3,1600, 12.5, 8.0],
+                [1969,14.02,12.0,1380, 10.8, 6.6], [1970,14.01,12.4,1220, 13.0, 8.5],
+                [1971,13.94,12.2,1500, 11.5, 7.2], [1972,14.01,12.3,1100, 12.2, 7.8],
+                [1973,14.12,12.5,1450, 13.5, 9.0], [1974,13.92,12.1,1300, 11.0, 6.8],
+                [1975,13.98,12.4,1250, 12.8, 8.2], [1976,13.89,12.2,1650, 11.8, 7.5],
+                [1977,14.11,12.6,1180, 14.2, 9.5], [1978,14.06,12.5,1550, 13.8, 9.2],
+                [1979,14.15,12.7,1350, 14.5, 10.0], [1980,14.22,12.4,1200, 12.5, 8.0],
+                [1981,14.28,12.5,1480, 13.2, 8.5], [1982,14.15,12.6,1120, 13.8, 9.2],
+                [1983,14.29,12.8,1600, 15.0, 10.5], [1984,14.15,12.7,1320, 14.5, 10.0],
+                [1985,14.12,12.8,1250, 15.2, 10.8], [1986,14.21,12.6,1500, 13.8, 9.2],
+                [1987,14.32,12.9,1180, 15.5, 11.2], [1988,14.38,13.0,1450, 16.0, 11.8],
+                [1989,14.28,13.1,1300, 16.5, 12.2], [1990,14.42,13.3,1220, 17.5, 13.5],
+                [1991,14.39,13.0,1650, 15.8, 11.5], [1992,14.22,13.1,1150, 16.2, 12.0],
+                [1993,14.24,13.0,1550, 15.5, 11.2], [1994,14.31,13.4,1050, 29.6, 16.8],
+                [1995,14.45,13.2,1400, 17.0, 12.8], [1996,14.33,13.1,1280, 16.5, 12.2],
+                [1997,14.47,13.3,1500, 17.5, 13.5], [1998,14.65,13.6,1120, 19.5, 15.2],
+                [1999,14.42,13.3,1600, 17.5, 13.5], [2000,14.40,13.2,1350, 17.0, 12.8],
+                [2001,14.54,13.4,1200, 18.2, 14.0], [2002,14.62,13.5,1480, 18.8, 14.5],
+                [2003,14.61,13.3,1150, 17.5, 13.5], [2004,14.53,13.5,1650, 18.8, 14.5],
+                [2005,14.68,13.4,1300, 18.2, 14.0], [2006,14.63,13.6,1250, 19.5, 15.2],
+                [2007,14.66,13.7,1550, 20.2, 15.8], [2008,14.54,13.5,1180, 18.8, 14.5],
+                [2009,14.64,13.6,1450, 19.5, 15.2], [2010,14.71,13.5,1320, 18.8, 14.5],
+                [2011,14.60,13.4,1600, 18.2, 14.0], [2012,14.63,13.5,1100, 18.8, 14.5],
+                [2013,14.66,13.6,1500, 19.5, 15.2], [2014,14.74,13.7,1280, 20.2, 15.8],
+                [2015,14.88,13.8,1150, 21.0, 16.5], [2016,14.99,13.9,1420, 22.5, 17.2],
+                [2017,14.91,13.7,1300, 20.2, 15.8], [2018,14.84,13.8,1580, 31.4, 17.7],
+                [2019,14.96,13.9,1220, 22.0, 17.0], [2020,14.98,14.0,1650, 22.8, 17.5]
+            ].map(d => ({ year: d[0], globalTemp: d[1], koreaTemp: d[2], precip: d[3], heatwave: d[4], tropical: d[5] }));
+
+            // 앱 전역 상태 및 LabLog 추적 상태
+            const state = {
+                currentYear: 1931,
+                phase: 1,
+                milestones: { 1960: false, 1990: false, '2020_math': false, '2020_analysis_reached': false, 'neutral_achieved': false },
+                pastData: actualHistoricalData,
+                futureData: [],
+                simParams: { peakYear: 2050, reductionRate: 0, forest: 0, efficiency: 0 },
+                mathAnswer: 0,
+                wasBudgetOver: false,
+                tracker: {
+                    completed: false,
+                    mathMistakes: 0,
+                    mathPassedCount: 0,
+                    calcMistakes: 0,
+                    calcPassed: false,
+                    essayText: '',
+                    matchedKeywords: [],
+                    policyAdjustCount: 0,
+                    budgetUsed: 0,
+                    budgetLimit: BUDGET_LIMIT,
+                    budgetOverCount: 0,
+                    strategyType: '탐색 중',
+                    policyEssayText: '',
+                    actionPlanText: '',
+                    policyKeywords: [],
+                    finalTempRise: 4.7,
+                    heatwave2100: 104,
+                    tropical2100: 117,
+                    logs: []
+                }
+            };
+
+            const canvas = document.getElementById('climateChart');
+            const ctx = canvas.getContext('2d');
+            const timelineSlider = document.getElementById('timelineSlider');
+            const yearDisplay = document.getElementById('yearDisplay');
+            const timelineHint = document.getElementById('timelineHint');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalContent = document.getElementById('modalContent');
+            const controlPanel = document.getElementById('controlPanel');
+            const envEffect = document.getElementById('env-effect');
+            const chartTitle = document.getElementById('chartTitle');
+            const btnPhase2Analyze = document.getElementById('btn-phase2-analyze');
+            const btnGoBack = document.getElementById('btn-go-back');
+            const totalRiseDisplay = document.getElementById('totalRiseDisplay');
+            const tempImpactBox = document.getElementById('tempImpactBox');
+            const tempStatusChip = document.getElementById('tempStatusChip');
+            const budgetBox = document.getElementById('budgetBox');
+            const budgetValText = document.getElementById('budgetValText');
+            const budgetBarFill = document.getElementById('budgetBarFill');
+            const budgetNote = document.getElementById('budgetNote');
+            const logCountNum = document.getElementById('logCountNum');
+
+            // =========================================================
+            // [정책 예산 계산 & 전략 유형 분류]
+            // =========================================================
+            function calculatePolicyCosts(p) {
+                const peak = Math.max(0, Math.round((2050 - p.peakYear) * 1.5));
+                const reduction = p.reductionRate * 7;
+                const forest = Math.round(p.forest * 0.65);
+                const efficiency = Math.round(p.efficiency * 0.55);
+                const total = peak + reduction + forest + efficiency;
+                return { peak, reduction, forest, efficiency, total };
+            }
+
+            function classifyStrategy(p, costs) {
+                if (costs.total === 0) return '미설정';
+                const carbonShare = costs.peak + costs.reduction;
+                if (carbonShare >= 78 && p.reductionRate >= 7) return '조기 탄소 감축 우선형';
+                if (costs.efficiency >= 44 && costs.forest >= 38) return '에너지 효율·산림 흡수원 중심형';
+                if (costs.efficiency >= 48) return '에너지 효율 극대화형';
+                if (costs.forest >= 48) return '산림 회복 집중형';
+                return '균형 정책 조율형';
+            }
+
+            function updateBudgetUI() {
+                const costs = calculatePolicyCosts(state.simParams);
+                state.tracker.budgetUsed = costs.total;
+                state.tracker.strategyType = classifyStrategy(state.simParams, costs);
+
+                document.getElementById('cost-peak').innerText = `${costs.peak}pt`;
+                document.getElementById('cost-reduction').innerText = `${costs.reduction}pt`;
+                document.getElementById('cost-forest').innerText = `${costs.forest}pt`;
+                document.getElementById('cost-efficiency').innerText = `${costs.efficiency}pt`;
+
+                const pct = Math.min(100, Math.round((costs.total / BUDGET_LIMIT) * 100));
+                const isOver = costs.total > BUDGET_LIMIT;
+
+                budgetValText.innerText = `${costs.total} / ${BUDGET_LIMIT} pt`;
+                budgetBarFill.style.width = `${pct}%`;
+
+                if (isOver) {
+                    budgetBox.classList.add('over');
+                    budgetBarFill.style.background = 'var(--neon-red)';
+                    budgetNote.innerText = `⚠️ 예산 초과 (+${costs.total - BUDGET_LIMIT}pt)! 비용이 큰 정책을 조정해 160pt 이내로 맞추세요.`;
+                } else {
+                    budgetBox.classList.remove('over');
+                    budgetBarFill.style.background = costs.total >= 135 ? 'var(--neon-orange)' : 'var(--neon-blue)';
+                    budgetNote.innerText = `남은 예산 ${BUDGET_LIMIT - costs.total}pt · 현재 전략: ${state.tracker.strategyType}`;
+                }
+
+                return { costs, isOver };
+            }
+
+            // =========================================================
+            // [LabLog Bridge] 탐구 과정 로그 수집 및 전송
+            // =========================================================
+            function getTimeStr() {
+                return new Date().toTimeString().slice(0, 8);
+            }
+
+            function computeInquiryScore() {
+                let score = 0;
+                // 1단계 계산 (최대 20점)
+                score += Math.min(20, state.tracker.mathPassedCount * 7);
+                // 2단계 상승폭 비교 (최대 15점)
+                if (state.tracker.calcPassed) score += Math.max(9, 15 - state.tracker.calcMistakes * 2);
+                // 2단계 원인 분석 서술 (최대 20점)
+                if (state.tracker.essayText.length >= 10) {
+                    score += 12 + Math.min(8, state.tracker.matchedKeywords.length * 3);
+                }
+                // 3단계 예산 내 정책 최적화 (최대 25점)
+                if (state.phase >= 3) {
+                    score += Math.min(8, state.tracker.policyAdjustCount * 2);
+                    if (state.milestones['neutral_achieved'] && state.tracker.budgetUsed <= BUDGET_LIMIT) score += 17;
+                    else if (state.tracker.finalTempRise < 2.6 && state.tracker.budgetUsed <= BUDGET_LIMIT) score += 10;
+                }
+                // 최종 정책 결정서 근거 서술 (최대 20점)
+                if (state.tracker.policyEssayText.length >= 15) {
+                    score += 10 + Math.min(5, state.tracker.policyKeywords.length * 2);
+                }
+                if (state.tracker.actionPlanText.length >= 10) {
+                    score += 5;
+                }
+                return Math.min(100, Math.round(score));
+            }
+
+            function emitLabLog(category, message, isFinalSubmit = false) {
+                if (category && message) {
+                    state.tracker.logs.push({
+                        time: getTimeStr(),
+                        category,
+                        message
+                    });
+                    logCountNum.innerText = state.tracker.logs.length;
+                }
+
+                const payload = {
+                    type: 'LABLOG_UPDATE',
+                    moduleId: 'climate',
+                    moduleTitle: '1-2-4 기후변화 데이터 분석 및 예측',
+                    standardCode: '[10과탐1-02-04]',
+                    isFinalSubmit,
+                    updatedAt: new Date().toISOString(),
+                    summary: {
+                        phase: state.phase,
+                        completed: state.tracker.completed,
+                        score: computeInquiryScore(),
+                        mathPassedCount: state.tracker.mathPassedCount,
+                        mathMistakes: state.tracker.mathMistakes,
+                        calcPassed: state.tracker.calcPassed,
+                        calcMistakes: state.tracker.calcMistakes,
+                        essayText: state.tracker.essayText,
+                        matchedKeywords: [...state.tracker.matchedKeywords],
+                        policyAdjustCount: state.tracker.policyAdjustCount,
+                        budgetUsed: state.tracker.budgetUsed,
+                        budgetLimit: BUDGET_LIMIT,
+                        budgetOverCount: state.tracker.budgetOverCount,
+                        strategyType: state.tracker.strategyType,
+                        policyEssayText: state.tracker.policyEssayText,
+                        actionPlanText: state.tracker.actionPlanText,
+                        policyKeywords: [...state.tracker.policyKeywords],
+                        simParams: { ...state.simParams },
+                        finalTempRise: state.tracker.finalTempRise,
+                        heatwave2100: state.tracker.heatwave2100,
+                        tropical2100: state.tracker.tropical2100,
+                        neutralAchieved: state.milestones['neutral_achieved']
+                    },
+                    logs: state.tracker.logs
+                };
+
+                try {
+                    localStorage.setItem('lablog_climate_latest', JSON.stringify(payload));
+                } catch (e) { /* 무시 */ }
+
+                try {
+                    if (window.parent && window.parent !== window) {
+                        window.parent.postMessage(payload, '*');
+                    }
+                } catch (e) { /* 무시 */ }
+            }
+
+            // [C-ROADS 미래 시뮬레이션 연산 로직]
+            function generateFutureData() {
+                if (state.phase < 3) return;
+                const { costs, isOver } = updateBudgetUI();
+                state.futureData = [];
+                const lastPast = state.pastData[state.pastData.length - 1];
+                
+                const p = state.simParams;
+                const reductionImpact = (p.reductionRate / 10) * Math.max(0, (2100 - p.peakYear) / 79);
+                const forestImpact = p.forest / 250;
+                const efficiencyImpact = p.efficiency / 250;
+                const totalMitigation = Math.min(0.95, (reductionImpact * 0.5 + forestImpact + efficiencyImpact));
+
+                for (let y = 2021; y <= 2100; y++) {
+                    let t = (y - 2020) / 80;
+                    let baseGlobalRise = t * 3.5;
+                    let baseKoreaRise = t * 4.5;
+                    
+                    let globalRise = baseGlobalRise * (1 - totalMitigation * Math.pow(t, 0.7));
+                    let koreaRise = baseKoreaRise * (1 - totalMitigation * Math.pow(t, 0.7));
+
+                    state.futureData.push({ 
+                        year: y, 
+                        globalTemp: lastPast.globalTemp + globalRise, 
+                        koreaTemp: lastPast.koreaTemp + koreaRise 
+                    });
+                }
+                
+                const final = state.futureData[state.futureData.length - 1];
+                const totalGlobalRise = parseFloat((final.globalTemp - 13.8).toFixed(1));
+                state.tracker.finalTempRise = totalGlobalRise;
+
+                const koreaRise2100 = Math.max(0, final.koreaTemp - 14.0);
+                state.tracker.heatwave2100 = Math.round(Math.max(10, 22.8 + koreaRise2100 * 18));
+                state.tracker.tropical2100 = Math.round(Math.max(10, 17.5 + koreaRise2100 * 22));
+
+                totalRiseDisplay.innerText = `+${totalGlobalRise.toFixed(1)}°C`;
+                
+                if (totalGlobalRise <= 1.8 && !isOver) {
+                    totalRiseDisplay.style.color = 'var(--neon-green)';
+                    tempImpactBox.style.borderColor = 'var(--neon-green)';
+                    tempStatusChip.innerText = `✔ 예산 내 탄소 중립 달성 (${costs.total}/${BUDGET_LIMIT}pt)`;
+                    tempStatusChip.style.background = 'rgba(0, 255, 102, 0.16)';
+                    tempStatusChip.style.color = 'var(--neon-green)';
+
+                    if (!state.milestones['neutral_achieved']) {
+                        state.milestones['neutral_achieved'] = true;
+                        showCustomAlert(`🎉 예산 ${costs.total}pt로 +${totalGlobalRise.toFixed(1)}°C 목표 달성! 이제 정책 결정 근거를 작성해 주세요.`, 4200, true);
+                        emitLabLog('목표달성', `${state.tracker.strategyType}(${costs.total}/${BUDGET_LIMIT}pt)으로 2100년 +${totalGlobalRise.toFixed(1)}°C 탄소 중립 달성`);
+                    }
+                } else if (totalGlobalRise <= 1.8 && isOver) {
+                    totalRiseDisplay.style.color = 'var(--neon-orange)';
+                    tempImpactBox.style.borderColor = 'var(--neon-red)';
+                    tempStatusChip.innerText = '⚠️ 목표 온도 도달 · 단, 예산 초과로 집행 불가';
+                    tempStatusChip.style.background = 'rgba(255, 42, 85, 0.2)';
+                    tempStatusChip.style.color = '#ff8aa0';
+                    state.milestones['neutral_achieved'] = false;
+                } else if (totalGlobalRise < 3.0) {
+                    totalRiseDisplay.style.color = 'var(--neon-orange)';
+                    tempImpactBox.style.borderColor = 'var(--neon-orange)';
+                    tempStatusChip.innerText = isOver ? '⚠️ 예산 초과 · 감축 조합 재조정 필요' : '목표(+1.8°C)까지 추가 감축 필요';
+                    tempStatusChip.style.background = 'rgba(255, 153, 0, 0.16)';
+                    tempStatusChip.style.color = 'var(--neon-orange)';
+                    state.milestones['neutral_achieved'] = false;
+                } else {
+                    totalRiseDisplay.style.color = 'var(--neon-red)';
+                    tempImpactBox.style.borderColor = 'var(--neon-red)';
+                    tempStatusChip.innerText = '🚨 고온난화 위험 · 적극적 정책 조합 필요';
+                    tempStatusChip.style.background = 'rgba(255, 42, 85, 0.18)';
+                    tempStatusChip.style.color = '#ff8aa0';
+                    state.milestones['neutral_achieved'] = false;
+                }
+            }
+
+            // [미래 극한 기후 지표(폭염, 열대야) 업데이트]
+            function updateExtremeDashboard() {
+                if (state.phase < 3) return;
+                const targetYear = state.currentYear > 2020 ? state.currentYear : 2100;
+                const curData = state.futureData.find(d => d.year === targetYear) || state.pastData[state.pastData.length - 1];
+                const tempRiseFrom2020 = Math.max(0, curData.koreaTemp - 14.0); 
+                
+                let futureHeatwave = Math.max(10, 22.8 + (tempRiseFrom2020 * 18));
+                let futureTropical = Math.max(10, 17.5 + (tempRiseFrom2020 * 22));
+                
+                document.getElementById('val-heatwave').innerText = Math.round(futureHeatwave) + " 일";
+                document.getElementById('val-tropical').innerText = Math.round(futureTropical) + " 일";
+
+                const setCardColor = (id, val) => {
+                    const card = document.getElementById(`card-${id}`);
+                    const text = document.getElementById(`val-${id}`);
+                    if (val > 45) {
+                        card.style.borderColor = 'var(--neon-red)'; card.style.background = 'rgba(255,0,0,0.22)'; text.style.color = 'var(--neon-red)';
+                    } else if (val > 30) {
+                        card.style.borderColor = 'var(--neon-orange)'; card.style.background = 'rgba(255,153,0,0.18)'; text.style.color = 'var(--neon-orange)';
+                    } else {
+                        card.style.borderColor = 'var(--neon-green)'; card.style.background = 'rgba(0,255,102,0.15)'; text.style.color = 'var(--neon-green)';
+                    }
+                };
+                setCardColor('heatwave', futureHeatwave);
+                setCardColor('tropical', futureTropical);
+            }
+
+            // [HTML5 Canvas 듀얼 그래프 렌더링]
+            function resizeCanvas() {
+                canvas.width = canvas.clientWidth;
+                canvas.height = canvas.clientHeight;
+                drawChart();
+            }
+
+            function drawChart() {
+                if (!canvas.width || !canvas.height) return;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const padding = { top: 28, right: 62, bottom: 38, left: 58 };
+                const width = canvas.width - padding.left - padding.right;
+                const height = canvas.height - padding.top - padding.bottom;
+                const minYear = 1931; const maxYear = state.phase === 3 ? 2100 : 2020;
+                const minTemp = 10.0; const maxTemp = 19.0; 
+                const minPrecip = 500; const maxPrecip = 2500; 
+
+                function getX(year) { return padding.left + ((year - minYear) / (maxYear - minYear)) * width; }
+                function getY(temp) { return canvas.height - padding.bottom - ((temp - minTemp) / (maxTemp - minTemp)) * height; }
+                function getPrecipY(precip) { return canvas.height - padding.bottom - ((precip - minPrecip) / (maxPrecip - minPrecip)) * height; }
+
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.fillStyle = '#8896ab'; ctx.font = '12px Noto Sans KR, sans-serif'; ctx.textAlign = 'center';
+                for (let y = minYear; y <= maxYear; y += (state.phase === 3 ? 20 : 10)) {
+                    let x = getX(y); ctx.beginPath(); ctx.moveTo(x, padding.top); ctx.lineTo(x, canvas.height - padding.bottom); ctx.stroke();
+                    ctx.fillText(y, x, canvas.height - 16);
+                }
+                ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#ccc';
+                for (let t = minTemp; t <= maxTemp; t += 1) {
+                    let y = getY(t); ctx.beginPath(); ctx.moveTo(padding.left, y); ctx.lineTo(canvas.width - padding.right, y); ctx.stroke();
+                    ctx.fillText(t.toFixed(1) + '℃', padding.left - 10, y);
+                }
+
+                // 3단계: 파리협정 +1.8°C 목표 기준선(15.6°C) 표시
+                if (state.phase === 3) {
+                    const goalY = getY(15.6);
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(0, 255, 102, 0.5)';
+                    ctx.setLineDash([6, 4]);
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(getX(2020), goalY);
+                    ctx.lineTo(canvas.width - padding.right, goalY);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#00ff66';
+                    ctx.textAlign = 'right';
+                    ctx.font = 'bold 11px Noto Sans KR, sans-serif';
+                    ctx.fillText('파리협정 목표선 (+1.8℃)', canvas.width - padding.right - 6, goalY - 10);
+                    ctx.restore();
+                }
+
+                if (state.phase === 1) {
+                    ctx.textAlign = 'left'; ctx.fillStyle = '#b026ff';
+                    for (let p = minPrecip; p <= maxPrecip; p += 500) {
+                        let y = getPrecipY(p); ctx.fillText(p + 'mm', canvas.width - padding.right + 10, y);
+                    }
+                }
+
+                const currentPastData = state.pastData.filter(d => d.year <= state.currentYear);
+                const currentFutureData = state.futureData.filter(d => d.year <= state.currentYear);
+
+                function drawLine(data, tempKey, color, isDashed = false) {
+                    if (data.length === 0) return;
+                    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 3; ctx.setLineDash(isDashed ? [5, 5] : []);
+                    ctx.shadowBlur = 10; ctx.shadowColor = color; 
+                    ctx.moveTo(getX(data[0].year), getY(data[0][tempKey]));
+                    for (let i = 1; i < data.length; i++) ctx.lineTo(getX(data[i].year), getY(data[i][tempKey]));
+                    ctx.stroke(); ctx.shadowBlur = 0; ctx.setLineDash([]);
+                }
+
+                function drawPrecipBars(data) {
+                    ctx.fillStyle = 'rgba(176, 38, 255, 0.3)'; 
+                    const barWidth = Math.max(2, width / (2020 - 1931) * 0.78);
+                    for (let i = 0; i < data.length; i++) {
+                        let x = getX(data[i].year); let y = getPrecipY(data[i].precip);
+                        let barHeight = canvas.height - padding.bottom - y;
+                        ctx.fillRect(x - barWidth / 2, y, barWidth, barHeight);
+                    }
+                }
+
+                if (state.phase === 1) {
+                    drawPrecipBars(currentPastData); drawLine(currentPastData, 'koreaTemp', '#ff0055');
+                } else {
+                    drawLine(currentPastData, 'globalTemp', '#00f3ff'); drawLine(currentPastData, 'koreaTemp', '#ff0055');
+                }
+
+                if (state.phase === 3 && currentFutureData.length > 0) {
+                    const futureToDraw = [state.pastData[state.pastData.length - 1], ...currentFutureData];
+                    drawLine(futureToDraw, 'globalTemp', '#00f3ff', true); drawLine(futureToDraw, 'koreaTemp', '#ff0055', true);
+                }
+            }
+
+            function updateEnvGlow() {
+                if (state.phase === 3 && state.currentYear > 2020) {
+                    const progress = (state.currentYear - 2020) / 80;
+                    envEffect.style.opacity = Math.min(0.85, progress);
+                    if (state.tracker.finalTempRise <= 1.8 && state.tracker.budgetUsed <= BUDGET_LIMIT) {
+                        envEffect.style.background = 'radial-gradient(circle at center, transparent 0%, rgba(0, 255, 102, 0.28) 100%)';
+                    } else {
+                        envEffect.style.background = 'radial-gradient(circle at center, transparent 0%, rgba(255, 0, 0, 0.45) 100%)';
+                    }
+                    updateExtremeDashboard();
+                } else {
+                    envEffect.style.opacity = 0;
+                }
+            }
+
+            // [하단 타임라인 슬라이더 제어 및 미션 트리거]
+            timelineSlider.addEventListener('input', (e) => {
+                let year = parseInt(e.target.value, 10);
+                if (state.phase === 1) {
+                    if (year >= 1960 && !state.milestones[1960]) { year = 1960; timelineSlider.value = 1960; showMathModal(1960); } 
+                    else if (year >= 1990 && !state.milestones[1990]) { year = 1990; timelineSlider.value = 1990; showMathModal(1990); }
+                    else if (year >= 2020 && !state.milestones['2020_math']) { year = 2020; timelineSlider.value = 2020; showMathModal(2020); }
+                } else if (state.phase === 2) {
+                    if (year >= 2020) {
+                        btnPhase2Analyze.style.display = 'block';
+                        if (!state.milestones['2020_analysis_reached']) {
+                            state.milestones['2020_analysis_reached'] = true;
+                            setTimeout(() => { showCalculationMission(); }, 350);
+                        }
+                    } else { btnPhase2Analyze.style.display = 'none'; }
+                }
+                state.currentYear = year;
+                yearDisplay.innerText = "YEAR : " + year;
+                updateEnvGlow();
+                drawChart();
+            });
+
+            // Phase 1: 30년 주기 평균 계산 팝업
+            function showMathModal(targetYear) {
+                const y1 = state.pastData.find(d => d.year === targetYear - 2).koreaTemp;
+                const y2 = state.pastData.find(d => d.year === targetYear - 1).koreaTemp;
+                const y3 = state.pastData.find(d => d.year === targetYear).koreaTemp;
+                state.mathAnswer = ((y1 + y2 + y3) / 3);
+                modalContent.innerHTML = `
+                    <h2>📊 ${targetYear}년 데이터 기록 미션</h2>
+                    <p>최근 3년간의 <b>한반도 평균 기온</b>을 계산해 주세요. (소수점 첫째 자리까지)</p>
+                    <div style="background: rgba(255,0,85,0.18); border: 1px solid rgba(255,0,85,0.4); padding: 14px; border-radius: 6px; margin-bottom: 16px; line-height: 1.8;">
+                        ${targetYear-2}년: <b>${y1}℃</b> &nbsp;|&nbsp; ${targetYear-1}년: <b>${y2}℃</b> &nbsp;|&nbsp; ${targetYear}년: <b>${y3}℃</b>
+                    </div>
+                    <input type="number" id="mathInput" step="0.1" placeholder="평균값 입력 (예: 12.0)">
+                    <div class="modal-actions">
+                        <button class="btn" onclick="checkMath(${targetYear})">데이터 입력 완료</button>
+                        <button class="btn btn-muted" onclick="fillDemoMath()">⚡ 데모용 값 채우기</button>
+                    </div>
+                    <p id="mathFeedback" style="color: var(--neon-red); font-size: 0.86rem; display:none; margin-top: 10px;">계산이 틀렸습니다. 세 수치의 합을 3으로 나눈 값을 확인해 보세요!</p>
+                `;
+                modalOverlay.style.display = 'flex';
+            }
+
+            window.fillDemoMath = function() {
+                document.getElementById('mathInput').value = state.mathAnswer.toFixed(1);
+            };
+
+            window.checkMath = function(year) {
+                const input = parseFloat(document.getElementById('mathInput').value);
+                if (!isNaN(input) && Math.abs(input - state.mathAnswer) <= 0.15) {
+                    if ((year === 1960 && !state.milestones[1960]) || (year === 1990 && !state.milestones[1990]) || (year === 2020 && !state.milestones['2020_math'])) {
+                        state.tracker.mathPassedCount += 1;
+                    }
+                    emitLabLog('데이터계산', `${year}년 직전 3개년 한반도 평균 기온(${input.toFixed(1)}℃) 정확히 산출`);
+                    if (year === 2020) { 
+                        state.milestones['2020_math'] = true; 
+                        modalOverlay.style.display = 'none'; 
+                        transitionToPhase2(); 
+                    } else { 
+                        state.milestones[year] = true; 
+                        modalOverlay.style.display = 'none'; 
+                    }
+                } else { 
+                    state.tracker.mathMistakes += 1;
+                    document.getElementById('mathFeedback').style.display = 'block';
+                    emitLabLog('오류수정', `${year}년 평균 기온 산출 중 오차 발생(${isNaN(input) ? '미입력' : input + '℃'}) → 재계산 진행`);
+                }
+            };
+
+            // Phase 2 전환 (글로벌 비교)
+            function transitionToPhase2() {
+                state.phase = 2; state.milestones['2020_analysis_reached'] = false;
+                state.currentYear = 1931; timelineSlider.value = 1931; yearDisplay.innerText = "YEAR : 1931";
+                chartTitle.innerText = "2단계: 전 세계 vs 한반도 기온 상승률 비교 (1931~2020)";
+                timelineHint.innerText = "슬라이더를 2020년까지 이동해 전 세계와 한반도의 기온 상승폭을 비교하세요";
+                document.getElementById('leg-precip').style.display = 'none';
+                document.getElementById('leg-global').style.display = 'flex';
+                drawChart();
+                showCustomAlert("과거 데이터 복원 성공!<br>슬라이더를 2020년까지 움직여 전 세계 평균 기온(파란선)과 비교해 보세요.", 4500, true);
+                btnGoBack.style.display = 'block';
+                emitLabLog('단계전환', '1단계 대한민국 과거 관측 데이터 복원 완료 → 2단계 글로벌 비교 진입');
+            }
+
+            // Phase 2-1: 총 상승량 계산 미션
+            window.showCalculationMission = function() {
+                const g31 = state.pastData.find(d => d.year === 1931).globalTemp;
+                const g20 = state.pastData.find(d => d.year === 2020).globalTemp;
+                const k31 = state.pastData.find(d => d.year === 1931).koreaTemp;
+                const k20 = state.pastData.find(d => d.year === 2020).koreaTemp;
+                modalContent.innerHTML = `
+                    <h2>📐 총 기온 상승량 계산 미션</h2>
+                    <p>1931년부터 2020년까지 약 90년 동안의 총 상승폭(2020년 - 1931년)을 구하세요.</p>
+                    <div style="background: rgba(0,243,255,0.1); border: 1px solid rgba(0,243,255,0.35); padding: 14px; border-radius: 6px; margin-bottom: 16px; text-align:left; line-height: 1.8;">
+                        🔹 전 세계 평균: ${g31}℃ → <b>${g20}℃</b><br>
+                        🔹 한반도 평균: ${k31}℃ → <b>${k20}℃</b>
+                    </div>
+                    <div class="calc-row"><span>전 세계 상승량:</span><input type="number" id="calcGlobal" step="0.01" placeholder="1.16"> <span>℃</span></div>
+                    <div class="calc-row"><span>한반도 상승량:</span><input type="number" id="calcKorea" step="0.01" placeholder="2.8"> <span>℃</span></div>
+                    <div class="modal-actions">
+                        <button class="btn" onclick="evaluateCalculation()">결과 제출</button>
+                        <button class="btn btn-muted" onclick="fillDemoCalc()">⚡ 데모용 값 채우기</button>
+                    </div>
+                    <p id="calcFeedback" style="color: var(--neon-red); font-size: 0.86rem; display:none; margin-top: 10px;">뺄셈 결과를 다시 확인하세요.</p>
+                `;
+                modalOverlay.style.display = 'flex';
+            };
+
+            window.fillDemoCalc = function() {
+                document.getElementById('calcGlobal').value = '1.16';
+                document.getElementById('calcKorea').value = '2.8';
+            };
+
+            window.evaluateCalculation = function() {
+                const gAns = parseFloat(document.getElementById('calcGlobal').value);
+                const kAns = parseFloat(document.getElementById('calcKorea').value);
+                const gTrue = 1.16; const kTrue = 2.8;
+                if (!isNaN(gAns) && !isNaN(kAns) && Math.abs(gAns - gTrue) < 0.1 && Math.abs(kAns - kTrue) < 0.1) {
+                    state.tracker.calcPassed = true;
+                    emitLabLog('데이터계산', `90년간 기온 상승폭(전 세계 +${gAns}℃, 한반도 +${kAns}℃, 약 2.4배 차이) 정량 비교 완료`);
+                    modalContent.innerHTML = `
+                        <h2>✅ 계산 성공!</h2>
+                        <p>전 세계가 <b>+${gTrue}℃</b> 오르는 동안 한반도는 <b>+${kTrue}℃</b>나 상승했습니다.</p>
+                        <p style="color: var(--neon-pink); font-weight: bold;">한반도의 온난화 속도는 전 세계 평균보다 약 2.4배 빠릅니다!</p>
+                        <button class="btn btn-success" onclick="showAnalysisModal()">원인 분석 리포트 작성</button>
+                    `;
+                } else {
+                    state.tracker.calcMistakes += 1;
+                    document.getElementById('calcFeedback').style.display = 'block';
+                    emitLabLog('오류수정', `전 세계·한반도 기온 상승폭 비교 계산 중 오차 발생 → 수치 재검토`);
+                }
+            };
+
+            // Phase 2-2: 서술형 원인 분석 및 키워드 피드백
+            window.showAnalysisModal = function() {
+                modalContent.innerHTML = `
+                    <h2>📝 데이터 분석 리포트 (원인 파악)</h2>
+                    <p style="font-size: 0.88rem; color: #c7d3e6; text-align:left;">한반도의 기온 상승이 전 세계 평균보다 유독 가파른 이유는 무엇일까요? 지리적·환경적 요인(도시화, 열섬, 위도, 대륙 등)을 포함해 작성하세요.</p>
+                    <textarea id="analysisInput" placeholder="분석 내용을 입력하세요...">${state.tracker.essayText}</textarea>
+                    <div id="aiFeedbackBox" style="display:none; background:rgba(0,255,102,0.1); padding:14px; border:1px solid var(--neon-green); border-radius:6px; margin-bottom:16px; text-align:left; font-size:0.88rem; line-height: 1.6;"></div>
+                    <div class="modal-actions" id="analysisBtnRow">
+                        <button class="btn btn-success" id="btn-submit-analysis" onclick="evaluateAnalysis()">리포트 제출</button>
+                        <button class="btn btn-muted" id="btn-demo-essay" onclick="fillDemoEssay()">⚡ 예시 답안 입력</button>
+                    </div>
+                `;
+                modalOverlay.style.display = 'flex';
+            };
+
+            window.fillDemoEssay = function() {
+                document.getElementById('analysisInput').value =
+                    '한반도는 급격한 도시화로 인한 열섬 현상이 심화되었고, 북반구 중위도 대륙 동안에 위치해 바다보다 비열이 작은 육지의 영향으로 기온 상승폭이 전 세계 평균보다 가파르게 나타난다.';
+            };
+
+            window.evaluateAnalysis = function() {
+                const text = document.getElementById('analysisInput').value.trim();
+                if (text.length < 10) { showCustomAlert("최소 10자 이상 작성하세요."); return; }
+
+                const keywords = ['도시화', '위도', '열섬', '북반구', '대륙', '온실가스', '비열'];
+                const matched = keywords.filter(kw => text.includes(kw));
+
+                state.tracker.essayText = text;
+                state.tracker.matchedKeywords = matched;
+
+                let feedbackMsg = matched.length >= 2
+                    ? `<span style="color:var(--neon-green); font-weight:bold;">[탐구 피드백] 핵심 과학 개념(${matched.join(', ')})을 근거로 정확히 해석했습니다!</span><br><br>`
+                    : matched.length === 1
+                    ? `<span style="color:var(--neon-green); font-weight:bold;">[탐구 피드백] 핵심 요인(${matched.join(', ')})을 잘 짚어냈습니다!</span><br><br>`
+                    : `<span style="color:var(--neon-orange); font-weight:bold;">[탐구 피드백] 좋은 시도입니다! 지리적·환경적 요인을 함께 연결해 보세요.</span><br><br>`;
+                
+                feedbackMsg += `<b>💡 [참고 해설]</b> 한반도는 <b>도시화</b>에 따른 <b>열섬 현상</b>과 <b>북반구 중위도 대륙</b>의 지리적 특성으로 인해 전 세계 평균보다 온난화가 가속화되고 있습니다.`;
+                
+                document.getElementById('analysisInput').style.display = 'none';
+                const demoBtn = document.getElementById('btn-demo-essay');
+                if (demoBtn) demoBtn.style.display = 'none';
+
+                const feedbackBox = document.getElementById('aiFeedbackBox');
+                feedbackBox.innerHTML = feedbackMsg;
+                feedbackBox.style.display = 'block';
+                
+                const btn = document.getElementById('btn-submit-analysis');
+                btn.innerText = "미래 시뮬레이션(3단계) 이동";
+                btn.onclick = startPhase3;
+
+                emitLabLog('원인분석', `한반도 온난화 원인 리포트 제출 (${text.length}자, 핵심어: ${matched.length ? matched.join('·') : '일반 서술'})`);
+            };
+
+            // Phase 3 전환 (C-ROADS 미래 예측 + 예산 제약)
+            window.startPhase3 = function() {
+                state.phase = 3;
+                modalOverlay.style.display = 'none';
+                btnPhase2Analyze.style.display = 'none';
+                timelineSlider.max = 2100;
+                state.currentYear = 2100;
+                timelineSlider.value = 2100;
+                yearDisplay.innerText = "YEAR : 2100";
+                timelineHint.innerText = "제한 예산(160pt) 안에서 4개 정책을 조율해 2100년 +1.8°C 이하를 달성하세요";
+                controlPanel.classList.add('active');
+                chartTitle.innerText = "3단계: 미래 기후 시뮬레이션 (MIT C-ROADS · 예산 160pt 제약)";
+                generateFutureData();
+                updateExtremeDashboard();
+                updateEnvGlow();
+                resizeCanvas();
+                showCustomAlert("🚨 미래 시나리오 개방! 예산 160pt 안에서 2100년 +1.8°C 이하 조합을 설계하세요.", 4800);
+                emitLabLog('단계전환', '3단계 MIT C-ROADS 미래 정책 시뮬레이션(예산 160pt 제약) 진입');
+            };
+
+            // =========================================================
+            // [신규] 최종 정책 결정 근거 서술 모달 (나의 기후 정책 결정서)
+            // =========================================================
+            window.openPolicyDecisionModal = function() {
+                const { costs, isOver } = updateBudgetUI();
+                if (isOver) {
+                    showCustomAlert(`⚠️ 현재 정책 예산(${costs.total}pt)이 한도(${BUDGET_LIMIT}pt)를 초과했습니다. 160pt 이내로 조정한 뒤 작성해 주세요.`, 4200, false);
+                    return;
+                }
+                if (costs.total === 0) {
+                    showCustomAlert("먼저 우측 정책 슬라이더를 조절해 미래 기후 시나리오를 설계해 보세요!", 3400, false);
+                    return;
+                }
+
+                const p = state.simParams;
+                const riseStr = `+${state.tracker.finalTempRise.toFixed(1)}°C`;
+                const goalTag = state.tracker.finalTempRise <= 1.8
+                    ? `<span style="color:var(--neon-green);">목표 달성</span>`
+                    : `<span style="color:var(--neon-orange);">추가 감축 여지</span>`;
+
+                modalContent.innerHTML = `
+                    <h2>🧭 나의 기후 정책 결정서 (C-ROADS)</h2>
+                    <p style="font-size:0.86rem; color:#c7d3e6; margin-bottom:12px;">
+                        제한된 글로벌 예산(${BUDGET_LIMIT}pt) 안에서 선택한 정책 조합의 과학적·사회적 근거를 정리하고 탐구 로그를 전송하세요.
+                    </p>
+
+                    <div class="policy-summary-grid">
+                        <div class="ps-item">
+                            <div class="ps-lbl">2100년 기온 상승</div>
+                            <div class="ps-val">${riseStr} (${goalTag})</div>
+                        </div>
+                        <div class="ps-item">
+                            <div class="ps-lbl">사용 정책 예산</div>
+                            <div class="ps-val">${costs.total} / ${BUDGET_LIMIT} pt</div>
+                        </div>
+                        <div class="ps-item">
+                            <div class="ps-lbl">설계 전략 유형</div>
+                            <div class="ps-val" style="font-size:0.84rem; color:var(--neon-blue);">${state.tracker.strategyType}</div>
+                        </div>
+                    </div>
+
+                    <div style="font-size:0.78rem; color:#9db0cc; background:rgba(0,0,0,0.35); padding:8px 10px; border-radius:6px; margin-bottom:12px; text-align:left; line-height:1.5;">
+                        • 선택 조건: 정점 <b>${p.peakYear}년</b>(${costs.peak}pt) · 감축률 <b>${p.reductionRate}%</b>(${costs.reduction}pt) · 산림 <b>${p.forest}%</b>(${costs.forest}pt) · 에너지효율 <b>${p.efficiency}%</b>(${costs.efficiency}pt)<br>
+                        • 한반도 2100년 예측: 폭염 <b>${state.tracker.heatwave2100}일</b> · 열대야 <b>${state.tracker.tropical2100}일</b>
+                    </div>
+
+                    <label class="modal-label" for="policyReasonInput">1. 예산(160pt) 제약 속에서 이 정책 조합을 선택한 이유와 조정 과정은?</label>
+                    <textarea id="policyReasonInput" placeholder="예: 연간 배출 감축률만 높이면 산업 전환 비용이 예산을 초과하므로, 비용 대비 효과가 높은 에너지 효율을 우선 높이고 산림 회복과 감축 시점을 균형 있게 배치했다...">${state.tracker.policyEssayText}</textarea>
+
+                    <label class="modal-label" for="actionPlanInput">2. 예측된 폭염(${state.tracker.heatwave2100}일)·열대야(${state.tracker.tropical2100}일)에 대비한 실천 방안은?</label>
+                    <textarea id="actionPlanInput" style="height:72px;" placeholder="예: 학교 건물 냉난방 효율 관리, 도시 녹지 확충, 대중교통 이용 확대 등...">${state.tracker.actionPlanText}</textarea>
+
+                    <div class="modal-actions">
+                        <button class="btn btn-muted" onclick="closeModal()">← 정책 다시 조정</button>
+                        <button class="btn btn-muted" onclick="fillDemoPolicyEssay()">⚡ 예시 답안 입력</button>
+                        <button class="btn btn-success" onclick="submitPolicyDecision()">📤 최종 탐구 로그 전송</button>
+                    </div>
+                `;
+                modalOverlay.style.display = 'flex';
+            };
+
+            window.closeModal = function() {
+                modalOverlay.style.display = 'none';
+            };
+
+            window.fillDemoPolicyEssay = function() {
+                const p = state.simParams;
+                document.getElementById('policyReasonInput').value =
+                    `제한된 예산(${BUDGET_LIMIT}pt) 안에서 모든 정책을 최대로 올릴 수 없었기 때문에 비용 대비 효과가 높은 에너지 효율(${p.efficiency}%)을 우선 확보하고, 배출 감소 시작 연도(${p.peakYear}년)·연간 감축률(${p.reductionRate}%)·산림 회복(${p.forest}%) 간의 균형을 맞추어 2100년 기온 상승(+${state.tracker.finalTempRise.toFixed(1)}°C)을 억제했다.`;
+                document.getElementById('actionPlanInput').value =
+                    `여름철 폭염(${state.tracker.heatwave2100}일)과 열대야(${state.tracker.tropical2100}일) 증가에 대비해 학교 내 대기전력 차단 및 고효율 설비 전환을 실천하고, 지역사회 도심 녹지·쿨루프 확대 캠페인에 참여할 계획이다.`;
+            };
+
+            window.submitPolicyDecision = function() {
+                const reasonText = document.getElementById('policyReasonInput').value.trim();
+                const actionText = document.getElementById('actionPlanInput').value.trim();
+
+                if (reasonText.length < 15) {
+                    showCustomAlert("정책 선택 이유를 최소 15자 이상 구체적으로 작성해 주세요.");
+                    return;
+                }
+                if (actionText.length < 10) {
+                    showCustomAlert("폭염·열대야 대비 실천 방안을 최소 10자 이상 작성해 주세요.");
+                    return;
+                }
+
+                const policyDict = ['예산', '비용', '효율', '감축', '산림', '균형', '정점', '탄소', '녹지', '재생에너지', '절약', '트레이드오프'];
+                const combined = `${reasonText} ${actionText}`;
+                const foundPolicyKw = policyDict.filter(k => combined.includes(k));
+
+                state.tracker.policyEssayText = reasonText;
+                state.tracker.actionPlanText = actionText;
+                state.tracker.policyKeywords = foundPolicyKw;
+                state.tracker.completed = true;
+
+                const p = state.simParams;
+                emitLabLog(
+                    '정책근거',
+                    `정책 결정서 작성(${state.tracker.strategyType}, ${reasonText.length}자, 핵심어: ${foundPolicyKw.slice(0, 4).join('·') || '실천계획'})`
+                );
+                emitLabLog(
+                    '탐구완료',
+                    `예산 ${state.tracker.budgetUsed}/${BUDGET_LIMIT}pt 내 최종 시나리오(정점 ${p.peakYear}년·감축 ${p.reductionRate}%·산림 ${p.forest}%·효율 ${p.efficiency}%) → 2100년 +${state.tracker.finalTempRise.toFixed(1)}°C`,
+                    true
+                );
+
+                modalContent.innerHTML = `
+                    <h2 style="color:var(--neon-green);">✅ 탐구 로그 전송 완료!</h2>
+                    <p style="margin-bottom:14px;">데이터 분석, 예산 내 정책 최적화, 정책 결정 근거까지 모든 탐구 기록이 성공적으로 전송되었습니다.</p>
+                    <div style="background:rgba(0,255,102,0.1); border:1px solid var(--neon-green); border-radius:8px; padding:14px; text-align:left; font-size:0.86rem; line-height:1.65; margin-bottom:18px;">
+                        • <strong>최종 전략:</strong> ${state.tracker.strategyType} (${state.tracker.budgetUsed}/${BUDGET_LIMIT}pt)<br>
+                        • <strong>2100년 예측:</strong> 지구 기온 <b>+${state.tracker.finalTempRise.toFixed(1)}°C</b> · 폭염 <b>${state.tracker.heatwave2100}일</b> · 열대야 <b>${state.tracker.tropical2100}일</b><br>
+                        • <strong>누적 탐구 로그:</strong> 총 <b>${state.tracker.logs.length}건</b> 기록 완료
+                    </div>
+                    <div class="modal-actions">
+                        <button class="btn btn-success" onclick="closeModal()">시뮬레이션 화면으로 돌아가기</button>
+                    </div>
+                `;
+                showCustomAlert("✅ 탐구 로그가 성공적으로 전송되었습니다!", 4000, true);
+            };
+
+            // 이전 단계 돌아가기 로직
+            window.goBackPhase = function() {
+                if (state.phase === 3) {
+                    state.phase = 2; controlPanel.classList.remove('active'); timelineSlider.max = 2020;
+                    state.currentYear = 2020; timelineSlider.value = 2020; yearDisplay.innerText = "YEAR : 2020";
+                    chartTitle.innerText = "2단계: 전 세계 vs 한반도 기온 상승률 비교 (1931~2020)";
+                    timelineHint.innerText = "데이터 분석 리포트를 수정하거나 3단계로 이동할 수 있습니다";
+                    btnPhase2Analyze.style.display = 'block'; envEffect.style.opacity = 0; resizeCanvas();
+                    showCustomAlert("2단계(데이터 분석)로 돌아왔습니다.", 2500);
+                } else if (state.phase === 2) {
+                    state.phase = 1; state.milestones['2020_analysis_reached'] = false;
+                    chartTitle.innerText = "1단계: 대한민국 기온 및 강수량 변화 (1931~2020)";
+                    timelineHint.innerText = "슬라이더를 움직여 대한민국 기온 및 강수량 변화를 확인하세요";
+                    btnPhase2Analyze.style.display = 'none'; document.getElementById('leg-global').style.display = 'none'; document.getElementById('leg-precip').style.display = 'flex';
+                    btnGoBack.style.display = 'none'; resizeCanvas();
+                    showCustomAlert("1단계(과거 데이터)로 돌아왔습니다.", 2500);
+                }
+            };
+
+            // 정책 슬라이더 이벤트 연결
+            const sliderMeta = {
+                'sim-peak': { key: 'peakYear', label: '배출 감소 시작 연도', unit: '년' },
+                'sim-reduction': { key: 'reductionRate', label: '연간 탄소 배출 감소율', unit: '%' },
+                'sim-forest': { key: 'forest', label: '산림 회복 노력', unit: '%' },
+                'sim-efficiency': { key: 'efficiency', label: '에너지 효율 개선', unit: '%' }
+            };
+
+            Object.keys(sliderMeta).forEach(id => {
+                const el = document.getElementById(id);
+                const meta = sliderMeta[id];
+
+                el.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    state.simParams[meta.key] = val;
+                    document.getElementById(`val-${id.split('-')[1]}`).innerText = `${val}${meta.unit}`;
+                    generateFutureData();
+                    updateExtremeDashboard();
+                    updateEnvGlow();
+                    drawChart();
+                });
+
+                el.addEventListener('change', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    state.tracker.policyAdjustCount += 1;
+                    const isOver = state.tracker.budgetUsed > BUDGET_LIMIT;
+                    if (isOver && !state.wasBudgetOver) {
+                        state.tracker.budgetOverCount += 1;
+                        emitLabLog('오류수정', `정책 예산 한도 초과(${state.tracker.budgetUsed}/${BUDGET_LIMIT}pt) 발생 → 비용 조율 탐색 중`);
+                    } else {
+                        emitLabLog('정책탐구', `${meta.label} → ${val}${meta.unit} 조정 (예산 ${state.tracker.budgetUsed}/${BUDGET_LIMIT}pt, +${state.tracker.finalTempRise.toFixed(1)}°C)`);
+                    }
+                    state.wasBudgetOver = isOver;
+                });
+            });
+
+            window.addEventListener('message', (event) => {
+                if (event.data && event.data.type === 'LABLOG_REQUEST_SYNC') {
+                    emitLabLog(null, null, false);
+                }
+            });
+
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+            emitLabLog('탐구시작', '1-2-4 기후변화 데이터 분석 대시보드 접속');
+        });
+    </script>
+</body>
+</html>

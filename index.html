@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LabLog — 과목별 가상 탐구 & 과정중심 세특 통합 플랫폼</title>
+  <style>
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafd;
+      --navy: #0f1f3d;
+      --primary: #2563eb;
+      --primary-soft: #eff6ff;
+      --teal: #0d9488;
+      --teal-soft: #f0fdfa;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --indigo: #4f46e5;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 18px rgba(15, 31, 61, 0.06);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0;
+      font-family: 'Pretendard', 'Noto Sans KR', 'Malgun Gothic', -apple-system, sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* 상단 네비게이션 바 */
+    .topbar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--navy); color: #fff;
+      padding: 0 24px; height: 64px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      box-shadow: 0 4px 16px rgba(15, 31, 61, 0.18);
+    }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 1.15rem; letter-spacing: -0.02em;
+    }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #2563eb);
+      display: grid; place-items: center; font-size: 1.05rem;
+      box-shadow: 0 2px 10px rgba(56, 189, 248, 0.4);
+    }
+    .brand-sub {
+      font-size: 0.75rem; font-weight: 500; color: #94a3b8;
+      background: rgba(255,255,255,0.08); padding: 3px 8px; border-radius: 6px;
+    }
+
+    .nav-tabs {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.08); padding: 5px; border-radius: 12px;
+    }
+    .nav-tab {
+      border: none; background: transparent; color: #cbd5e1;
+      padding: 8px 16px; border-radius: 8px; cursor: pointer;
+      font-size: 0.88rem; font-weight: 700; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 7px;
+      transition: all 0.2s;
+    }
+    .nav-tab:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .nav-tab.active {
+      background: #fff; color: var(--navy);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+    .nav-badge {
+      background: #10b981; color: #fff; font-size: 0.72rem;
+      padding: 1px 7px; border-radius: 999px; font-weight: 800;
+    }
+    .nav-tab.active .nav-badge { background: var(--primary); }
+
+    /* 공통 컨테이너 & 뷰 전환 */
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* 토스트 알림 */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; z-index: 200;
+      background: var(--navy); color: #fff; padding: 14px 20px; border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(15, 31, 61, 0.3);
+      border-left: 4px solid #10b981;
+      display: none; align-items: center; gap: 12px; max-width: 440px;
+      font-size: 0.88rem; line-height: 1.45;
+    }
+    .toast.show { display: flex; animation: fadeUp 0.3s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    .toast-btn {
+      border: none; background: #10b981; color: #fff; font-weight: 700;
+      padding: 6px 10px; border-radius: 6px; cursor: pointer; white-space: nowrap; font-family: inherit; font-size: 0.8rem;
+    }
+
+    /* ==================== 1. 허브(로비) 뷰 ==================== */
+    .hub-wrap { max-width: 1240px; margin: 0 auto; padding: 28px 24px 60px; }
+    .hero-card {
+      background: linear-gradient(135deg, #0f1f3d 0%, #1d4ed8 100%);
+      color: #fff; border-radius: 20px; padding: 32px 36px;
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: 28px; align-items: center;
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.18); margin-bottom: 28px;
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(255,255,255,0.16);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .hero-card h1 { margin: 0 0 10px; font-size: 1.85rem; line-height: 1.3; letter-spacing: -0.02em; }
+    .hero-card p { margin: 0 0 20px; color: #dbeafe; font-size: 0.96rem; line-height: 1.6; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: none; border-radius: 10px; padding: 10px 16px;
+      font-size: 0.88rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-white { background: #fff; color: var(--navy); }
+    .btn-white:hover { background: #f1f5f9; transform: translateY(-1px); }
+    .btn-outline-white { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+    .btn-outline-white:hover { background: rgba(255,255,255,0.24); }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-indigo { background: var(--indigo); color: #fff; }
+    .btn-indigo:hover { background: #4338ca; }
+    .btn-teal { background: var(--teal); color: #fff; }
+    .btn-teal:hover { background: #0f766e; }
+    .btn-emerald { background: #059669; color: #fff; }
+    .btn-emerald:hover { background: #047857; }
+    .btn-soft { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { background: #e2e8f0; }
+
+    .flow-box {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .flow-step {
+      display: flex; align-items: center; gap: 12px;
+      background: rgba(15, 31, 61, 0.35); padding: 10px 12px; border-radius: 10px; font-size: 0.86rem;
+    }
+    .flow-num {
+      width: 24px; height: 24px; border-radius: 50%; background: #38bdf8; color: var(--navy);
+      font-weight: 900; font-size: 0.78rem; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      margin: 26px 0 14px; gap: 12px; flex-wrap: wrap;
+    }
+    .sec-head h2 { margin: 0; font-size: 1.2rem; color: var(--navy); }
+    .sec-head span { font-size: 0.84rem; color: var(--text-muted); }
+
+    .module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .module-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px;
+      transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+    }
+    .module-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,31,61,0.09); }
+    .module-card.featured { border: 2px solid var(--primary); background: linear-gradient(180deg, #f8fbff 0%, #ffffff 42%); }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .code-chip {
+      font-size: 0.74rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      background: #e2e8f0; color: #334155; font-family: 'Consolas', monospace;
+    }
+    .status-chip { font-size: 0.72rem; font-weight: 800; padding: 3px 9px; border-radius: 999px; }
+    .chip-live { background: #dcfce7; color: #15803d; }
+    .chip-play { background: #e0f2fe; color: #0369a1; }
+    .module-card h3 { margin: 0; font-size: 1.03rem; color: var(--navy); line-height: 1.35; }
+    .module-card p { margin: 0; font-size: 0.84rem; color: var(--text-muted); line-height: 1.5; flex: 1; }
+    .card-meta { font-size: 0.76rem; color: #475569; background: var(--surface-soft); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+    .card-btn-row { display: flex; gap: 8px; }
+    .card-btn-row .btn-main { flex: 1; }
+
+    /* ==================== 2. 학생 탐구실 뷰 ==================== */
+    .student-bar {
+      background: #fff; border-bottom: 1px solid var(--border);
+      padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .student-bar-left { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .mod-pill {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text);
+      padding: 6px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .mod-pill:hover { border-color: #93c5fd; background: #eff6ff; }
+    .mod-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .live-sync-pill {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700;
+      color: var(--teal); background: var(--teal-soft); border: 1px solid #99f6e4;
+      padding: 5px 11px; border-radius: 999px;
+    }
+    .live-sync-pill.play-only {
+      color: #0369a1; background: #f0f9ff; border-color: #bae6fd;
+    }
+    .iframe-stage {
+      width: 100%; height: calc(100vh - 122px); background: #0f172a; position: relative;
+    }
+    .sim-frame { width: 100%; height: 100%; border: none; display: none; background: #fff; }
+    .sim-frame.active { display: block; }
+
+    /* ==================== 3. 교사 대시보드 뷰 ==================== */
+    .dash-wrap {
+      max-width: 1480px; margin: 0 auto; padding: 18px 20px 36px;
+    }
+    .dash-toolbar {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 14px 18px; margin-bottom: 16px; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .dash-toolbar-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .dash-toolbar-info strong { font-size: 1rem; color: var(--navy); }
+    .save-status-pill {
+      font-size: 0.76rem; font-weight: 700; color: #047857;
+      background: #ecfdf5; border: 1px solid #a7f3d0; padding: 4px 10px; border-radius: 999px;
+    }
+    .save-status-pill.warn {
+      color: #b45309; background: #fffbeb; border-color: #fde68a;
+    }
+    .dash-toolbar-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+    .dash-top-stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px 18px; box-shadow: var(--shadow);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .stat-val { font-size: 1.45rem; font-weight: 900; color: var(--navy); }
+    .stat-icon {
+      width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; font-size: 1.2rem;
+    }
+
+    .dash-grid {
+      display: grid; grid-template-columns: 300px 1fr 1.15fr; gap: 16px; align-items: start;
+    }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden;
+    }
+    .panel-head {
+      padding: 13px 16px; border-bottom: 1px solid var(--border); background: var(--surface-soft);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .panel-head h3 { margin: 0; font-size: 0.95rem; color: var(--navy); display: flex; align-items: center; gap: 6px; }
+    .panel-body { padding: 16px; }
+
+    /* 좌측 학생 목록 */
+    .filter-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; padding: 10px 10px; border-bottom: 1px solid var(--border); background: #fff; }
+    .filter-btn {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+      padding: 6px 4px; border-radius: 8px; font-size: 0.73rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .filter-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .student-list { max-height: 680px; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .student-item {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 12px;
+      cursor: pointer; transition: all 0.18s; background: #fff;
+    }
+    .student-item:hover { border-color: #93c5fd; background: #f8fbff; }
+    .student-item.active { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 2px 10px rgba(37, 99, 235, 0.12); }
+    .student-item.live-card { border-color: #34d399; background: #f0fdf4; }
+    .student-item.live-card.active { border-color: var(--teal); background: #ccfbf1; }
+    .stu-row1 { display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px; }
+    .stu-name { font-weight: 800; font-size: 0.91rem; color: var(--navy); }
+    .stu-score { font-weight: 800; font-size: 0.81rem; color: var(--primary); font-family: 'Consolas', monospace; }
+    .stu-row2 { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: var(--text-muted); gap: 6px; }
+    .mini-badge { font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; }
+    .badge-live { background: #10b981; color: #fff; }
+    .badge-saved { background: #0f766e; color: #fff; }
+    .badge-done { background: #dbeafe; color: #1d4ed8; }
+    .badge-warn { background: #fee2e2; color: #be123c; }
+
+    /* 중앙 탐구 로그 & 루브릭 */
+    .std-banner {
+      background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 10px;
+      padding: 11px 14px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.5;
+    }
+    .std-banner strong { color: var(--primary); }
+    .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric-box {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+    }
+    .metric-box .m-label { font-size: 0.73rem; color: var(--text-muted); margin-bottom: 3px; }
+    .metric-box .m-val { font-size: 0.91rem; font-weight: 800; color: var(--navy); line-height: 1.35; }
+
+    .essay-box {
+      background: #fafafa; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 12px;
+    }
+    .essay-box.highlight-box { background: #f4fbf8; border-color: #a7f3d0; }
+    .essay-box h4 {
+      margin: 0 0 6px; font-size: 0.82rem; color: var(--navy);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .essay-text { font-size: 0.83rem; line-height: 1.55; color: #334155; margin: 0 0 8px; }
+    .essay-sub {
+      font-size: 0.8rem; line-height: 1.5; color: #0f766e;
+      background: rgba(13, 148, 136, 0.07); padding: 7px 10px; border-radius: 7px; margin-bottom: 8px;
+    }
+    .kw-list { display: flex; gap: 5px; flex-wrap: wrap; }
+    .kw-pill { font-size: 0.71rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #e0f2fe; color: #0369a1; }
+    .kw-pill.green { background: #dcfce7; color: #166534; }
+
+    .timeline-box { margin-bottom: 16px; }
+    .timeline-box h4 { margin: 0 0 8px; font-size: 0.84rem; color: var(--navy); display: flex; justify-content: space-between; }
+    .log-scroll {
+      max-height: 190px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; background: #fcfdff; display: flex; flex-direction: column; gap: 7px;
+    }
+    .log-entry { display: flex; align-items: flex-start; gap: 8px; font-size: 0.79rem; line-height: 1.45; }
+    .log-time { font-family: 'Consolas', monospace; font-size: 0.72rem; color: #94a3b8; flex-shrink: 0; margin-top: 2px; }
+    .log-cat {
+      font-size: 0.69rem; font-weight: 800; padding: 2px 7px; border-radius: 6px; flex-shrink: 0;
+      background: #e2e8f0; color: #334155;
+    }
+    .log-cat.cat-ok { background: #dcfce7; color: #166534; }
+    .log-cat.cat-err { background: #fef3c7; color: #92400e; }
+    .log-cat.cat-main { background: #dbeafe; color: #1e40af; }
+
+    .rubric-section h4 { margin: 0 0 8px; font-size: 0.84rem; color: var(--navy); }
+    .level-group { display: flex; gap: 8px; margin-bottom: 11px; }
+    .level-btn {
+      flex: 1; padding: 8px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: #fff; font-weight: 800; font-size: 0.84rem; cursor: pointer; font-family: inherit;
+    }
+    .level-btn.active-high { border-color: #10b981; background: #ecfdf5; color: #047857; }
+    .level-btn.active-mid { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .level-btn.active-low { border-color: #f59e0b; background: #fffbeb; color: #b45309; }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 6px; }
+    .obs-tag {
+      border: 1px solid var(--border); background: #fff; color: #475569;
+      padding: 5px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .obs-tag.selected { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    /* 우측 나이스 세특 엔진 */
+    .ai-notice-banner {
+      background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 100%);
+      border: 1px solid #c7d2fe; border-radius: 10px;
+      padding: 10px 13px; margin-bottom: 12px;
+      font-size: 0.78rem; line-height: 1.5; color: #312e81;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .ai-notice-left { display: flex; align-items: flex-start; gap: 8px; }
+    .ai-notice-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    .preset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+    .preset-group { display: flex; gap: 5px; }
+    .preset-btn {
+      border: 1px solid var(--border); background: var(--surface-soft); color: var(--text-muted);
+      padding: 6px 13px; border-radius: 8px; font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
+    }
+    .preset-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .seotuk-editor {
+      width: 100%; min-height: 215px; padding: 14px; border-radius: 12px;
+      border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 0.89rem; line-height: 1.65;
+      color: var(--text); resize: vertical; outline: none; transition: border-color 0.2s;
+      background: #fff;
+    }
+    .seotuk-editor:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+
+    /* 바이트 게이지 */
+    .byte-card {
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 11px 14px; margin: 12px 0;
+    }
+    .byte-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin-bottom: 7px; }
+    .byte-bar-bg { height: 8px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+    .byte-bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.2s, background 0.2s; }
+
+    /* 검증기 카드들 */
+    .verify-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .verify-box {
+      border: 1px solid var(--border); border-radius: 10px; padding: 12px; background: #fff;
+    }
+    .verify-box h5 { margin: 0 0 8px; font-size: 0.82rem; color: var(--navy); display: flex; align-items: center; justify-content: space-between; }
+    .verify-ok { color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+    .verify-warn { color: #b45309; background: #fffbeb; border-color: #fde68a; }
+    .verify-err { color: #be123c; background: #fff1f2; border-color: #fecdd3; }
+    .issue-list { margin: 0; padding-left: 16px; font-size: 0.78rem; line-height: 1.55; }
+    .sim-detail { font-size: 0.78rem; line-height: 1.5; margin: 0; }
+
+    .editor-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-top: 12px; }
+    .editor-actions-left, .editor-actions-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* 모달 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px);
+      display: none; align-items: center; justify-content: center; z-index: 150; padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff; border-radius: 18px; max-width: 680px; width: 100%;
+      padding: 24px 26px; box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      max-height: 90vh; overflow-y: auto;
+    }
+    .modal-box h3 { margin: 0 0 8px; color: var(--navy); font-size: 1.18rem; }
+    .modal-box p { font-size: 0.88rem; line-height: 1.6; color: #334155; }
+    .sample-seotuk {
+      background: #f8fafc; border-left: 4px solid var(--primary); padding: 12px 14px;
+      border-radius: 8px; font-size: 0.84rem; line-height: 1.6; color: #1e293b; margin: 12px 0;
+    }
+    .prompt-preview-area {
+      width: 100%; min-height: 320px; padding: 14px; border-radius: 10px;
+      border: 1.5px solid #cbd5e1; background: #0f172a; color: #e2e8f0;
+      font-family: 'Consolas', 'Noto Sans KR', monospace; font-size: 0.82rem; line-height: 1.65;
+      resize: vertical; outline: none; margin: 10px 0 14px;
+    }
+    .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-row label { font-size: 0.82rem; font-weight: 700; color: var(--navy); }
+    .form-row input {
+      padding: 10px 12px; border-radius: 8px; border: 1.5px solid #cbd5e1;
+      font-family: inherit; font-size: 0.9rem; outline: none;
+    }
+    .form-row input:focus { border-color: var(--primary); }
+
+    @media (max-width: 1180px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .dash-top-stats { grid-template-columns: repeat(2, 1fr); }
+      .hero-card { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .topbar { height: auto; padding: 12px 16px; flex-wrap: wrap; }
+      .verify-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 상단 통합 플랫폼 바 -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🔬</div>
+      <div>
+        LabLog
+        <span class="brand-sub">중등 가상탐구 · 세특 통합 프로토타입</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="플랫폼 모드 전환">
+      <button class="nav-tab active" data-view="hub" onclick="switchView('hub')">
+        🗂️ 과목별 탐구 허브
+      </button>
+      <button class="nav-tab" data-view="student" onclick="switchView('student')">
+        🧪 학생 탐구실 (7종)
+      </button>
+      <button class="nav-tab" data-view="teacher" onclick="switchView('teacher')">
+        📊 교사 대시보드 · 세특
+        <span class="nav-badge" id="navLiveBadge">실시간</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- 실시간 수신 토스트 -->
+  <div class="toast" id="liveToast">
+    <div id="toastMessage">새 탐구 로그가 교사 대시보드에 수신되었습니다.</div>
+    <button class="toast-btn" onclick="openLiveStudentInDashboard()">확인하기</button>
+  </div>
+
+  <!-- 숨겨진 JSON 백업 불러오기 입력 -->
+  <input type="file" id="jsonImportInput" accept=".json" style="display:none;" />
+
+  <!-- ==================== 1. 과목별 탐구 허브 뷰 ==================== -->
+  <section id="view-hub" class="view-section active">
+    <div class="hub-wrap">
+      <div class="hero-card">
+        <div>
+          <span class="hero-tag">2022 개정 교육과정 연계 · 고교 과학탐구실험 1 전 단원 실증</span>
+          <h1>탐구 과정이 곧 생기부가 되는<br />인터랙티브 가상 탐구 & 세특 파이프라인</h1>
+          <p>
+            학생은 별도 설치나 회원가입 없이 웹에서 가상 탐구를 수행하고, 가설 검증·예산 트레이드오프·변인 통제·근거 서술 과정이 자동으로 기록됩니다.
+            교사는 축적된 탐구 로그와 학생 서술 원문을 바탕으로 나이스(NEIS) 세특 초안·AI 프롬프트 생성, 바이트·금지어·유사도 검수 및 학급 엑셀 일괄 출력까지 한 번에 완료합니다.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-white" onclick="launchStudentModule('climate')">
+              🌐 1-2-4 기후변화 탐구 체험
+            </button>
+            <button class="btn btn-white" onclick="launchStudentModule('pasteur')">
+              🔬 1-2-2 파스퇴르 실험 체험
+            </button>
+            <button class="btn btn-outline-white" onclick="switchView('teacher')">
+              📊 교사 대시보드 · 세특 검증기 열기
+            </button>
+          </div>
+        </div>
+
+        <div class="flow-box">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div><strong>심층 웹 탐구:</strong> 과탐실 1 성취기준별 7종 인터랙티브 가상 탐구 즉시 실행</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div><strong>과정 자동 기록:</strong> 오차 수정, 전략 유형, 예측 일치, 가설 채택·기각 로그 축적</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div><strong>AI 세특 · 프롬프트 연계:</strong> 학생 서술 원문과 관찰 태그 기반 개별화 세특 생성</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">4</div>
+            <div><strong>나이스 3중 검수 · 엑셀 출력:</strong> 바이트·금지어·유사도 점검 후 학급 일괄 다운로드</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec-head">
+        <h2>📘 2022 개정 「과학탐구실험 1」 성취기준별 모듈 (7종 전체 실행 가능)</h2>
+        <span>대표 3종(기후변화·파스퇴르·주기율표)은 실시간 로그-세특 완전 연동, 나머지 4종도 즉시 탐구 체험 가능</span>
+      </div>
+
+      <div class="module-grid" id="moduleGrid"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 학생 탐구실 뷰 (7종 전체 연결) ==================== -->
+  <section id="view-student" class="view-section">
+    <div class="student-bar">
+      <div class="student-bar-left" id="studentModPills"></div>
+      <div class="student-bar-left">
+        <span class="live-sync-pill" id="studentSyncStatus">
+          ● 실시간 로그 <strong id="studentLogCount">0</strong>건 수집됨
+        </span>
+        <button class="btn btn-soft" style="padding:6px 11px; font-size:0.78rem;" onclick="reloadActiveModuleFrame()">
+          ↺ 실험 새로고침
+        </button>
+        <button class="btn btn-primary" style="padding:6px 13px; font-size:0.8rem;" onclick="openLiveStudentInDashboard()">
+          📊 교사 대시보드 확인 →
+        </button>
+      </div>
+    </div>
+
+    <div class="iframe-stage" id="iframeStage">
+      <!-- 7종 모듈 모두 지연 로딩(data-src) 적용: 초기 실행 시 저장 데이터 덮어쓰기 방지 -->
+      <iframe id="frame-climate" class="sim-frame" data-src="./climate.html" title="1-2-4 기후변화 데이터 분석 및 예측"></iframe>
+      <iframe id="frame-pasteur" class="sim-frame" data-src="./pasteur.html" title="1-2-2 파스퇴르 실험 재현"></iframe>
+      <iframe id="frame-periodic" class="sim-frame" data-src="./periodic.html" title="1-1-3 주기율표 배치 및 예측하기"></iframe>
+      <iframe id="frame-paradigm" class="sim-frame" data-src="./paradigm.html" title="1-1-1 천동설과 지동설 패러다임의 변화"></iframe>
+      <iframe id="frame-unit" class="sim-frame" data-src="./unit.html" title="1-1-2 과학의 단위 및 도량형 통일"></iframe>
+      <iframe id="frame-darwin" class="sim-frame" data-src="./darwin.html" title="1-2-1 귀납적 추론 자연선택설 조건 유추"></iframe>
+      <iframe id="frame-prism" class="sim-frame" data-src="./prism.html" title="1-2-3 뉴턴의 프리즘 빛 분산과 합성"></iframe>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 교사 대시보드 & 세특 자동화 뷰 ==================== -->
+  <section id="view-teacher" class="view-section">
+    <div class="dash-wrap">
+      <!-- 상단 저장 · 백업 · 엑셀 내보내기 툴바 -->
+      <div class="dash-toolbar">
+        <div class="dash-toolbar-info">
+          <strong>📚 학급 탐구 · 세특 관리 워크스페이스</strong>
+          <span class="save-status-pill" id="browserSaveBadge">브라우저 자동 저장 활성화</span>
+        </div>
+        <div class="dash-toolbar-actions">
+          <button class="btn btn-soft" style="padding:8px 12px; font-size:0.8rem;" onclick="openArchiveModal()">
+            ➕ 현재 체험 기록을 새 학생으로 추가
+          </button>
+          <button class="btn btn-soft" style="padding:8px 11px; font-size:0.8rem;" onclick="exportBackupJSON()" title="로컬 파일(file://) 환경에서도 안전하게 작업 상태를 백업합니다">
+            💾 백업(JSON)
+          </button>
+          <button class="btn btn-soft" style="padding:8px 11px; font-size:0.8rem;" onclick="document.getElementById('jsonImportInput').click()">
+            📂 불러오기
+          </button>
+          <button class="btn btn-emerald" style="padding:8px 14px; font-size:0.82rem;" onclick="exportClassCSV()">
+            📥 학급 전체 엑셀(CSV) 다운로드 (<span id="exportCountNum">6</span>명)
+          </button>
+          <button class="btn btn-soft" style="padding:8px 11px; font-size:0.78rem; color:#64748b;" onclick="resetAllDemoData()">
+            ↺ 초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 상단 요약 지표 (실제 데이터 기반 4종) -->
+      <div class="dash-top-stats">
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">탐구 로그 수집 학생</div>
+            <div class="stat-val" id="statTotalStu">6명</div>
+          </div>
+          <div class="stat-icon" style="background:#eff6ff; color:#2563eb;">👥</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">실시간 체험 로그 건수</div>
+            <div class="stat-val" id="statLiveLogs">0건</div>
+          </div>
+          <div class="stat-icon" style="background:#f0fdfa; color:#0d9488;">⚡</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">세특 검수 통과율</div>
+            <div class="stat-val" id="statPassRate">100%</div>
+          </div>
+          <div class="stat-icon" style="background:#ecfdf5; color:#059669;">✅</div>
+        </div>
+        <div class="stat-card">
+          <div>
+            <div class="stat-label">검수 필요 학생 (금지어·유사도·초과)</div>
+            <div class="stat-val" id="statNeedReview">0명</div>
+          </div>
+          <div class="stat-icon" id="statNeedReviewIcon" style="background:#f8fafc; color:#475569;">🛡️</div>
+        </div>
+      </div>
+
+      <!-- 3단 메인 대시보드 -->
+      <div class="dash-grid">
+        <!-- 좌측: 학생 리스트 -->
+        <aside class="panel">
+          <div class="panel-head">
+            <h3>📋 학급 탐구 현황 (가상 데이터)</h3>
+          </div>
+          <div class="filter-row">
+            <button class="filter-btn active" data-filter="all" onclick="setModuleFilter('all')">전체</button>
+            <button class="filter-btn" data-filter="climate" onclick="setModuleFilter('climate')">기후</button>
+            <button class="filter-btn" data-filter="pasteur" onclick="setModuleFilter('pasteur')">파스퇴르</button>
+            <button class="filter-btn" data-filter="periodic" onclick="setModuleFilter('periodic')">주기율표</button>
+          </div>
+          <div class="student-list" id="studentList"></div>
+        </aside>
+
+        <!-- 중앙: 탐구 과정 타임라인 & 학생 서술 원문 & 루브릭 -->
+        <section class="panel">
+          <div class="panel-head">
+            <h3 id="centerPanelTitle">🔍 탐구 과정 로그 & 루브릭</h3>
+            <span class="code-chip" id="centerStdCode">[10과탐1-02-04]</span>
+          </div>
+          <div class="panel-body">
+            <div class="std-banner" id="stdBanner"></div>
+
+            <div class="metric-grid" id="metricGrid"></div>
+
+            <!-- 학생 서술 원문 1 -->
+            <div class="essay-box" id="studentWorkBox1">
+              <h4 id="workBox1Title">📝 학생 서술 기록 1</h4>
+              <p class="essay-text" id="workBox1Text"></p>
+              <div class="kw-list" id="workBox1Keywords"></div>
+            </div>
+
+            <!-- 학생 서술 원문 2 -->
+            <div class="essay-box highlight-box" id="studentWorkBox2">
+              <h4 id="workBox2Title">🧭 학생 최종 판단 · 근거 서술</h4>
+              <p class="essay-text" id="workBox2Text"></p>
+              <div class="essay-sub" id="workBox2Sub" style="display:none;"></div>
+              <div class="kw-list" id="workBox2Keywords"></div>
+            </div>
+
+            <div class="timeline-box">
+              <h4>
+                <span>🕒 자동 수집된 탐구 과정 타임라인</span>
+                <span style="font-weight:600; color:var(--text-muted);" id="timelineCountLabel">0건</span>
+              </h4>
+              <div class="log-scroll" id="logTimeline"></div>
+            </div>
+
+            <div class="rubric-section">
+              <h4>🎯 수행평가 수준 및 교사 관찰 태그 (클릭 시 세특·AI 프롬프트 자동 반영)</h4>
+              <div class="level-group" id="levelGroup">
+                <button class="level-btn" data-level="상" onclick="setStudentLevel('상')">상 (우수)</button>
+                <button class="level-btn" data-level="중" onclick="setStudentLevel('중')">중 (보통)</button>
+                <button class="level-btn" data-level="하" onclick="setStudentLevel('하')">하 (기초)</button>
+              </div>
+              <div class="tag-cloud" id="obsTagCloud"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 우측: 나이스(NEIS) 세특 생성 & AI 프롬프트 & 3중 검증기 -->
+        <section class="panel">
+          <div class="panel-head">
+            <h3>✍️ 나이스(NEIS) 세특 생성 · 자동 검수</h3>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-indigo" style="padding:5px 10px; font-size:0.74rem;" onclick="openAiPromptModal()">
+                🤖 AI 프롬프트 미리보기·복사
+              </button>
+              <button class="btn btn-soft" style="padding:5px 9px; font-size:0.74rem;" onclick="insertTestProhibitedPhrase()" title="기재 금지어 및 주관적 표현 탐지 기능을 바로 테스트합니다">
+                🧪 검수 테스트
+              </button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <!-- 아이스크림 AI 연동 확장 안내 배너 -->
+            <div class="ai-notice-banner">
+              <div class="ai-notice-left">
+                <span class="ai-notice-icon">🤖</span>
+                <div>
+                  <strong>아이스크림 AI(LLM) 연동 확장 구조</strong><br />
+                  현재 무서버 시연용 <strong>규칙 기반 조합 엔진</strong>으로 작동 중이며, 실제 플랫폼 탑재 시 학생 서술 원문 전체를 <strong>아이스크림 AI</strong>에 전달해 개별화 세특을 생성합니다. 우측 상단 <strong>[AI 프롬프트 미리보기·복사]</strong>로 실제 입력 프롬프트를 바로 확인·복사할 수 있습니다.
+                </div>
+              </div>
+            </div>
+
+            <div class="preset-row">
+              <div class="preset-group">
+                <button class="preset-btn" data-len="short" onclick="setDraftLength('short')">간결형</button>
+                <button class="preset-btn active" data-len="standard" onclick="setDraftLength('standard')">표준형</button>
+                <button class="preset-btn" data-len="detailed" onclick="setDraftLength('detailed')">심화형</button>
+              </div>
+              <button class="btn btn-primary" style="padding:6px 12px; font-size:0.78rem;" onclick="regenerateDraftForCurrent()">
+                ✨ 로그 기반 초안 생성
+              </button>
+            </div>
+
+            <textarea
+              id="seotukEditor"
+              class="seotuk-editor"
+              placeholder="학생 탐구 로그를 기반으로 생성된 과목별 세특 초안이 표시됩니다. 직접 수정하면 바이트·금지어·유사도가 실시간으로 검증됩니다."
+            ></textarea>
+
+            <!-- 실시간 바이트 계산기 -->
+            <div class="byte-card">
+              <div class="byte-head">
+                <span><strong>NEIS 바이트 계산</strong> (한글 3B · 영문/공백 1B · 줄바꿈 2B)</span>
+                <span id="byteCountLabel"><strong>0</strong> / 1,500 Byte (0자)</span>
+              </div>
+              <div class="byte-bar-bg">
+                <div class="byte-bar-fill" id="byteBarFill" style="width: 0%;"></div>
+              </div>
+            </div>
+
+            <!-- 금지어 & 유사도 2중 검증 -->
+            <div class="verify-grid">
+              <div class="verify-box verify-ok" id="prohibitBox">
+                <h5>
+                  <span>🛡️ 기재 금지어 · 어투 점검</span>
+                  <span id="prohibitStatusBadge">양호</span>
+                </h5>
+                <ul class="issue-list" id="prohibitIssueList">
+                  <li>기재 금지어 및 주관적 표현이 발견되지 않았습니다.</li>
+                </ul>
+              </div>
+
+              <div class="verify-box verify-ok" id="similarityBox">
+                <h5>
+                  <span>🔎 학급 내 문장 유사도</span>
+                  <span id="similarityBadge">0%</span>
+                </h5>
+                <p class="sim-detail" id="similarityDetail">
+                  학급 내 다른 학생 세특과 문장 중복률이 낮아 개별성이 잘 드러납니다.
+                </p>
+              </div>
+            </div>
+
+            <div class="editor-actions">
+              <div class="editor-actions-left">
+                <button class="btn btn-soft" onclick="autoFixEndings()">🪄 종결어미·금지어 자동 교정</button>
+                <button class="btn btn-soft" onclick="copyCurrentSeotuk()">📋 복사</button>
+              </div>
+              <div class="editor-actions-right">
+                <button class="btn btn-teal" onclick="saveCurrentSeotuk()">💾 현재 학생 저장</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- 세특 연계 예시 미리보기 모달 (4종 체험 모듈용) -->
+  <div class="modal-backdrop" id="previewModal" onclick="if(event.target===this) closePreviewModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="code-chip" id="modalStdCode"></span>
+        <button class="btn btn-soft" style="padding:4px 10px; font-size:0.78rem;" onclick="closePreviewModal()">닫기 ✕</button>
+      </div>
+      <h3 id="modalTitle"></h3>
+      <p id="modalDesc"></p>
+      <div style="font-size:0.82rem; font-weight:700; color:var(--navy); margin-top:14px;">📌 확장 시 수집 가능한 탐구 과정 로그</div>
+      <p id="modalLogs" style="margin-top:4px; color:#475569;"></p>
+      <div style="font-size:0.82rem; font-weight:700; color:var(--navy); margin-top:14px;">✍️ 로그 기반 생성 세특 예시</div>
+      <div class="sample-seotuk" id="modalSeotuk"></div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-primary" id="btnPreviewLaunch">🧪 이 가상 탐구 바로 실행하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI 프롬프트 미리보기 · 복사 모달 -->
+  <div class="modal-backdrop" id="aiPromptModal" onclick="if(event.target===this) closeAiPromptModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="code-chip" style="background:#e0e7ff; color:#3730a3;">🤖 아이스크림 AI(LLM) 입력 프롬프트 자동 조합</span>
+        <button class="btn btn-soft" style="padding:4px 10px; font-size:0.78rem;" onclick="closeAiPromptModal()">닫기 ✕</button>
+      </div>
+      <h3 id="aiPromptTitle">학생별 탐구 로그·서술 원문 기반 세특 생성 프롬프트</h3>
+      <p style="margin:0 0 8px; font-size:0.83rem; color:var(--text-muted);">
+        아래 프롬프트에는 현재 선택된 학생의 탐구 수치, 서술 원문, 교사 관찰 태그, 나이스(NEIS) 기재 규칙이 자동으로 담겨 있습니다.
+        복사해 AI 모델에 붙여넣으면 학생 개별 서술이 반영된 세특 초안을 즉시 생성할 수 있습니다.
+      </p>
+      <textarea id="aiPromptOutput" class="prompt-preview-area" readonly></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:0.78rem; color:var(--text-muted);" id="aiPromptMeta"></span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-soft" onclick="closeAiPromptModal()">닫기</button>
+          <button class="btn btn-indigo" onclick="copyAiPrompt()">📋 프롬프트 전체 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 실시간 체험 기록 -> 학급 명단에 새 학생으로 추가 모달 -->
+  <div class="modal-backdrop" id="archiveModal" onclick="if(event.target===this) closeArchiveModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <span class="code-chip">학급 기록 누적 저장</span>
+        <button class="btn btn-soft" style="padding:4px 10px; font-size:0.78rem;" onclick="closeArchiveModal()">닫기 ✕</button>
+      </div>
+      <h3>➕ 현재 선택된 탐구 기록을 새 학생으로 등록</h3>
+      <p style="margin-bottom:14px;">
+        방금 수행한 탐구 로그와 세특 문장을 학번·성명과 함께 학급 명단에 별도 저장합니다. 여러 명의 기록을 쌓은 뒤 상단 <strong>[학급 전체 엑셀(CSV) 다운로드]</strong>로 한 번에 내보낼 수 있습니다.
+      </p>
+      <div class="form-row">
+        <label for="newStuNum">학번 (가상 학번 권장)</label>
+        <input type="text" id="newStuNum" placeholder="예: 10106" />
+      </div>
+      <div class="form-row">
+        <label for="newStuName">성명 (개인정보 보호를 위해 익명 표기 권장)</label>
+        <input type="text" id="newStuName" placeholder="예: 한OO" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:16px;">
+        <button class="btn btn-soft" onclick="closeArchiveModal()">취소</button>
+        <button class="btn btn-teal" onclick="confirmArchiveStudent()">명단에 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v3';
+
+    // =========================================================
+    // 1. 과탐실 1 성취기준별 7종 모듈 메타데이터 (전체 연결)
+    // =========================================================
+    const CURRICULUM_MODULES = [
+      {
+        id: 'climate',
+        icon: '🌐',
+        shortLabel: '1-2-4 기후변화',
+        file: './climate.html',
+        code: '1-2-4',
+        std: '[10과탐1-02-04]',
+        title: '기후변화 데이터 분석 및 예측',
+        desc: '1931~2020년 관측 데이터 분석 후 제한된 글로벌 예산(160pt) 안에서 MIT C-ROADS 미래 탄소중립 정책 시나리오와 결정 근거를 작성합니다.',
+        live: true,
+        logSpec: '30년 평균 계산 · 상승폭 비교 · 원인 분석 · 예산(160pt) 내 정책 최적화 · 정책 결정서 서술',
+        sampleSeotuk: ''
+      },
+      {
+        id: 'pasteur',
+        icon: '🔬',
+        shortLabel: '1-2-2 파스퇴르',
+        file: './pasteur.html',
+        code: '1-2-2',
+        std: '[10과탐1-02-02]',
+        title: '연역적 탐구 파스퇴르 실험 재현',
+        desc: '가설 수립 → 중립 4구역 직접 변인 설계 → 배양 전 결과 예측 → 72시간 배양 → 현미경 정량화 → 가설 채택·기각 결론까지 수행합니다.',
+        live: true,
+        logSpec: '직접 변인 설계 · 배양 전 결과 예측 · 현미경 정량 정확도 · 가설 채택/기각 판정 및 결론 서술',
+        sampleSeotuk: ''
+      },
+      {
+        id: 'periodic',
+        icon: '⚗️',
+        shortLabel: '1-1-3 주기율표',
+        file: './periodic.html',
+        code: '1-1-3',
+        std: '[10과탐1-01-03]',
+        title: '주기율표 배치 및 미발견 원소 예측',
+        desc: '원자량·산화물 일반식·결합 방식 단서로 미지의 원소 20종을 배열하고, 가려진 원소 3종의 물리·화학적 성질을 추론합니다.',
+        live: true,
+        logSpec: '20원소 주기율표 배치 · 오배치 수정 이력 · 미지 원소 3종 성질 예측 정확도 · 소요 시간',
+        sampleSeotuk: ''
+      },
+      {
+        id: 'paradigm',
+        icon: '🪐',
+        shortLabel: '1-1-1 천동설·지동설',
+        file: './paradigm.html',
+        code: '1-1-1',
+        std: '[10과탐1-01-01]',
+        title: '패러다임의 변화: 천동설과 지동설',
+        desc: '화성 역행 관측 궤적을 설명하기 위한 천동설의 주전원 한계와 지동설의 상대적 시차 원리를 비교하며 과학 패러다임 전환을 탐구합니다.',
+        live: false,
+        logSpec: '주전원 누적 한계 관찰 · 공전 속도 변화에 따른 겉보기 역행 분석 · 과학의 본성 결론',
+        sampleSeotuk: '천동설과 지동설 비교 탐구에서 화성의 역행 현상을 설명하기 위해 주전원을 거듭 추가하는 기존 모형의 복잡성과 한계를 확인하고, 태양 중심 모형에서 공전 속도 차이에 따른 상대적 시차로 역행이 자연스럽게 설명됨을 근거로 과학 패러다임 전환 과정을 논리적으로 서술함.'
+      },
+      {
+        id: 'unit',
+        icon: '📏',
+        shortLabel: '1-1-2 단위 통일',
+        file: './unit.html',
+        code: '1-1-2',
+        std: '[10과탐1-01-02]',
+        title: '과학의 단위 및 도량형 통일',
+        desc: '신체 단위(뼘)의 불일치, 화성 탐사선 단위 혼용 사고, 조선시대 표준 유척 수사를 거쳐 SI 단위 표준화의 중요성을 체득합니다.',
+        live: false,
+        logSpec: '비표준 단위 오차 비교 · 표준 유척·양지 대조 수사 · 자/되→SI 단위(m, kg) 환산 정확도',
+        sampleSeotuk: '도량형 표준화 탐구 활동에서 비표준 신체 단위와 단위계 혼용이 초래하는 정밀 공학 오차를 확인하고, 표준 유척과 양지를 활용해 부정 측정을 검증한 뒤 조선 도량형을 국제단위계(m, kg)로 정확히 환산하며 측정 표준화의 과학적 가치를 설명함.'
+      },
+      {
+        id: 'darwin',
+        icon: '🐦',
+        shortLabel: '1-2-1 자연선택설',
+        file: './darwin.html',
+        code: '1-2-1',
+        std: '[10과탐1-02-01]',
+        title: '귀납적 추론: 자연선택설 조건 유추',
+        desc: '갈라파고스 5개 섬에서 8종 변인의 핀치새 표본을 채집하고 다중 산점도로 노이즈 변인을 걸러내어 자연선택의 규칙성을 도출합니다.',
+        live: false,
+        logSpec: '8변인 표본 수집 · 산점도 X/Y축 교차 탐색 · 귀납적 규칙 도출 · 환경 변화 시 생존 부리 예측 오차',
+        sampleSeotuk: '갈라파고스 핀치새 표본 분석 탐구에서 8개 변인을 다중 산점도로 교차 검증하여 무관한 변인을 배제하고 먹이 단단함과 부리 두께 간의 양의 상관관계를 귀납적으로 도출함. 급변하는 환경 시나리오에서 생존에 유리한 형질을 낮은 오차로 예측함.'
+      },
+      {
+        id: 'prism',
+        icon: '🌈',
+        shortLabel: '1-2-3 뉴턴 프리즘',
+        file: './prism.html',
+        code: '1-2-3',
+        std: '[10과탐1-02-03]',
+        title: '뉴턴의 프리즘 빛 분산과 합성',
+        desc: '단일 프리즘 분산, 슬릿 단색광 재굴절 검증, 볼록 렌즈 합성, 스마트폰 RGB 분산까지 4단계 광학 퍼즐로 빛의 본질을 탐구합니다.',
+        live: false,
+        logSpec: '프리즘·슬릿·렌즈 광학 배치 · 단색광 불변성 검증 · 백색광 합성과 RGB 원뿔세포 원리 연결',
+        sampleSeotuk: '뉴턴의 프리즘 재현 탐구에서 슬릿으로 분리한 빨간 단색광을 두 번째 프리즘에 통과시켜 색이 새로 생성되지 않음을 입증하고, 볼록 렌즈 합성과 스마트폰 RGB 분산 비교를 통해 연속 스펙트럼과 시각 세포 원리의 차이를 명확히 설명함.'
+      }
+    ];
+
+    // =========================================================
+    // 2. 교사 관찰 태그 & 나이스 금지어 규칙
+    // =========================================================
+    const OBS_TAGS_BY_MODULE = {
+      climate: [
+        { id: 'quant', label: '#정량데이터_해석', phrase: '장기 기상 관측 그래프의 기울기와 상승폭을 정량적으로 비교·해석하는 역량이 돋보임.' },
+        { id: 'errfix', label: '#오차·예산_조율', phrase: '계산 오차 및 정책 예산 초과 상황을 스스로 점검하고 변인을 반복 수정하는 탐구 태도를 보임.' },
+        { id: 'geo', label: '#지리적요인_연결', phrase: '도시화에 따른 열섬 현상과 북반구 중위도 대륙의 특성을 기온 상승 가속 요인과 타당하게 연결함.' },
+        { id: 'policy', label: '#예산내_정책최적화', phrase: '제한된 정책 예산 안에서 감축 시점, 산림 회복, 에너지 효율 간의 트레이드오프를 분석해 합리적인 완화 전략을 설계함.' },
+        { id: 'sustain', label: '#기후적응_실천제언', phrase: '폭염·열대야 증가 지표를 토대로 학교 및 지역사회 차원의 기후 적응과 에너지 절감 실천 방안을 구체적으로 제시함.' }
+      ],
+      pasteur: [
+        { id: 'hypo', label: '#연역적_가설검증', phrase: '사전 결과 예측과 실제 관찰 데이터를 대조하여 초기 가설의 타당성을 객관적으로 판별함.' },
+        { id: 'control', label: '#다중변인_직접설계', phrase: '중립 상태의 4구역에 대조군(일자형)과 실험군(S자형), 비교군을 직접 구성하고 멸균 온도·시간·곡률 변인을 체계적으로 통제함.' },
+        { id: 'micro', label: '#현미경_정량관찰', phrase: '배양 후 현미경 시야에서 미생물 개체 수를 높은 정확도로 정량화하여 결론의 신뢰도를 확보함.' },
+        { id: 'revise', label: '#반례기반_가설수정', phrase: '초기 가설과 어긋나는 무균 실험군 데이터를 반례로 인식하고 자연발생설 오개념을 스스로 기각·수정함.' },
+        { id: 'coop', label: '#협력적_데이터해석', phrase: '학급 공동 실험 통계와 자신의 관찰 결과를 비교하며 과학적 재현성과 증거 기반 추론의 가치를 이해함.' }
+      ],
+      periodic: [
+        { id: 'pattern', label: '#주기적규칙성_발견', phrase: '원자량뿐만 아니라 산화물 일반식과 결합 방식의 유사성을 종합해 원소의 주기적 규칙성을 체계적으로 파악함.' },
+        { id: 'exception', label: '#원자량역전_해결', phrase: '원자량 순서와 화학적 성질이 어긋나는 구간에서 성질의 주기성을 우선 적용해 배치 기준을 논리적으로 수정함.' },
+        { id: 'predict', label: '#미지원소_성질추론', phrase: '인접한 족과 주기의 물리·화학적 경향성을 근거로 미발견 원소의 원자량과 결합 특성을 정확히 예측함.' },
+        { id: 'persist', label: '#오배치_스스로교정', phrase: '초기 배치 검증에서 확인된 오배치 카드를 근거 자료와 대조하며 끝까지 교정하는 끈기 있는 탐구 태도를 보임.' }
+      ]
+    };
+
+    const PROHIBITED_RULES = [
+      { type: '주관적·내면 추측 표현', words: ['느낌', '느꼈', '깨달음', '깨달았', '다짐함', '다짐하였', '감동', '천재적', '매우 뛰어남', '최고의', '완벽함', '훌륭함', '열정적임'], tip: '관찰 가능한 구체적 행동·근거 중심 표현으로 변경하세요.' },
+      { type: '기재 금지(대학·기관·사교육)', words: ['서울대', '연세대', '고려대', '카이스트', 'KAIST', '포스텍', '학원', '과외', '토익', '토플', '텝스', '특허', '논문'], tip: '특정 대학명, 사교육, 공인어학성적, 논문·특허 기재는 불가합니다.' },
+      { type: '기재 금지(교외대회·수상·가족)', words: ['올림피아드', '교외 대회', '수상', '입상', '금상', '은상', '동상', '부모', '아버지', '어머니'], tip: '교외 수상 실적 및 부모의 사회·경제적 지위 암시 표현은 금지됩니다.' }
+    ];
+
+    // =========================================================
+    // 3. 기본 학급 데이터 (실시간 체험 + 가상 학생 5명)
+    // =========================================================
+    function getDefaultStudents() {
+      return [
+        {
+          id: 'live-climate',
+          isLive: true,
+          saved: false,
+          manualEdited: false,
+          num: '실시간',
+          name: '학생 A (기후변화 체험)',
+          moduleId: 'climate',
+          stdCode: '[10과탐1-02-04]',
+          stdDesc: '기후변화 관련 실측 자료를 수집·해석하고, 미래 기후 변화 시나리오에 따른 대응 방안을 탐색할 수 있다.',
+          level: '중',
+          selectedTags: ['quant', 'policy'],
+          summary: {
+            phase: 1, completed: false, score: 0,
+            mathPassedCount: 0, mathMistakes: 0,
+            calcPassed: false, calcMistakes: 0,
+            essayText: '', matchedKeywords: [],
+            policyAdjustCount: 0, budgetUsed: 0, budgetLimit: 160, budgetOverCount: 0,
+            strategyType: '탐색 중', policyEssayText: '', actionPlanText: '', policyKeywords: [],
+            simParams: { peakYear: 2050, reductionRate: 0, forest: 0, efficiency: 0 },
+            finalTempRise: 4.7, heatwave2100: 104, tropical2100: 117, neutralAchieved: false
+          },
+          logs: [
+            { time: '대기중', category: '안내', message: '상단 [학생 탐구실]에서 1-2-4 기후변화 대시보드를 조작하면 이곳에 탐구 로그가 실시간으로 기록됩니다.' }
+          ],
+          seotuk: ''
+        },
+        {
+          id: 'stu-10101',
+          isLive: false, saved: false, manualEdited: false,
+          num: '10101', name: '김OO', moduleId: 'climate',
+          stdCode: '[10과탐1-02-04]',
+          stdDesc: '기후변화 관련 실측 자료를 수집·해석하고, 미래 기후 변화 시나리오에 따른 대응 방안을 탐색할 수 있다.',
+          level: '상',
+          selectedTags: ['quant', 'geo', 'policy'],
+          summary: {
+            phase: 3, completed: true, score: 97,
+            mathPassedCount: 3, mathMistakes: 0, calcPassed: true, calcMistakes: 0,
+            essayText: '한반도는 급속한 도시화로 인한 열섬 현상과 북반구 중위도 대륙 동안에 위치한 지리적 특성 때문에 전 세계 평균보다 기온 상승률이 가파르게 나타난다.',
+            matchedKeywords: ['도시화', '열섬', '북반구', '대륙', '위도'],
+            policyAdjustCount: 8, budgetUsed: 155, budgetLimit: 160, budgetOverCount: 1,
+            strategyType: '에너지 효율·산림 흡수원 중심형',
+            policyEssayText: '제한된 예산(160pt) 안에서 연간 배출 감축률만 무리하게 높이면 산업 전환 비용이 초과되므로, 비용 대비 효율이 뛰어난 에너지 효율(95%)과 산림 회복(85%)을 우선 확보하고 배출 정점(2030년)·감축률(5%)을 조율해 155pt로 +1.7°C 목표를 달성했다.',
+            actionPlanText: '폭염(39일)·열대야(38일)에 대비해 교실 냉난방 적정 온도 유지, 대기전력 차단, 교내 녹지 공간 확대 활동에 참여할 계획이다.',
+            policyKeywords: ['예산', '비용', '효율', '감축', '산림', '정점', '녹지'],
+            simParams: { peakYear: 2030, reductionRate: 5, forest: 85, efficiency: 95 },
+            finalTempRise: 1.7, heatwave2100: 39, tropical2100: 38, neutralAchieved: true
+          },
+          logs: [
+            { time: '09:12:04', category: '데이터계산', message: '1960·1990·2020년 3개년 한반도 평균 기온을 오차 없이 산출함' },
+            { time: '09:16:31', category: '데이터계산', message: '90년간 상승폭(전 세계 +1.16℃, 한반도 +2.8℃, 약 2.4배 차이) 정량 비교 완료' },
+            { time: '09:22:18', category: '원인분석', message: '도시화·열섬·북반구 중위도 대륙 요인을 연결해 분석 리포트 제출' },
+            { time: '09:27:09', category: '오류수정', message: '정책 예산 한도 초과(174/160pt) 발생 → 에너지 효율 중심 조합으로 재조율' },
+            { time: '09:31:45', category: '목표달성', message: '에너지 효율·산림 흡수원 중심형(155/160pt)으로 2100년 +1.7℃ 탄소 중립 달성' },
+            { time: '09:34:12', category: '정책근거', message: '예산 내 정책 트레이드오프 근거 및 폭염 대비 실천 방안 작성 완료' }
+          ],
+          seotuk: ''
+        },
+        {
+          id: 'stu-10102',
+          isLive: false, saved: false, manualEdited: false,
+          num: '10102', name: '이OO', moduleId: 'climate',
+          stdCode: '[10과탐1-02-04]',
+          stdDesc: '기후변화 관련 실측 자료를 수집·해석하고, 미래 기후 변화 시나리오에 따른 대응 방안을 탐색할 수 있다.',
+          level: '중',
+          selectedTags: ['errfix', 'sustain'],
+          summary: {
+            phase: 3, completed: true, score: 83,
+            mathPassedCount: 3, mathMistakes: 2, calcPassed: true, calcMistakes: 1,
+            essayText: '우리나라는 인구가 밀집된 도시화가 빠르게 진행되어 열섬 현상이 커졌고, 이로 인해 여름철 폭염과 열대야가 늘어나는 경향을 보인다.',
+            matchedKeywords: ['도시화', '열섬'],
+            policyAdjustCount: 6, budgetUsed: 158, budgetLimit: 160, budgetOverCount: 2,
+            strategyType: '조기 탄소 감축 우선형',
+            policyEssayText: '탄소 배출 정점을 2024년으로 앞당기고 감축률을 8%로 설정하는 데 예산 대부분을 투입했다. 산림 회복 비중이 줄어 2100년 +2.1°C가 예측되었으나 조기 감축의 중요성을 확인했다.',
+            actionPlanText: '대중교통 이용 확대와 일회용품 줄이기 등 일상 속 탄소 배출 절감을 실천하겠다.',
+            policyKeywords: ['예산', '감축', '정점', '탄소', '산림'],
+            simParams: { peakYear: 2024, reductionRate: 8, forest: 40, efficiency: 65 },
+            finalTempRise: 2.1, heatwave2100: 49, tropical2100: 49, neutralAchieved: false
+          },
+          logs: [
+            { time: '09:13:10', category: '오류수정', message: '1990년 평균 기온 산출 중 오차 발생 → 재계산으로 정확히 교정함' },
+            { time: '09:18:20', category: '오류수정', message: '한반도 총 상승량 뺄셈 재검토 후 +2.8℃ 도출' },
+            { time: '09:24:05', category: '원인분석', message: '도시화·열섬 현상 중심 원인 분석 리포트 제출' },
+            { time: '09:31:12', category: '정책근거', message: '조기 탄소 감축 우선형(158/160pt) 전략 선택 근거 및 실천 계획 제출' }
+          ],
+          seotuk: ''
+        },
+        {
+          id: 'stu-10103',
+          isLive: false, saved: false, manualEdited: false,
+          num: '10103', name: '박OO', moduleId: 'periodic',
+          stdCode: '[10과탐1-01-03]',
+          stdDesc: '원소의 주기적 성질을 바탕으로 주기율표를 구성하고, 미발견 원소의 성질을 예측할 수 있다.',
+          level: '상',
+          selectedTags: ['pattern', 'exception', 'predict'],
+          summary: {
+            phase: 'RESULT', completed: true, score: 93,
+            step1ErrorChecks: 1, step2Mistakes: 1, solvedCount: 3, elapsedTimeMs: 41200
+          },
+          logs: [
+            { time: '11:04:10', category: '오류수정', message: '1단계 배치 검증 중 원자량 역전 구간(18·19번) 2건 오배치 확인 → 산화물 규칙으로 수정' },
+            { time: '11:07:25', category: '배치완료', message: '1단계 20개 미지 원소 주기율표 배치 성공 (오배치 수정 1회)' },
+            { time: '11:08:06', category: '탐구완료', message: '2단계 미지 원소 3종 성질 예측 완료 (소요 시간 00:41.2, 오답 1회)' }
+          ],
+          seotuk: ''
+        },
+        {
+          id: 'stu-10104',
+          isLive: false, saved: false, manualEdited: false,
+          num: '10104', name: '최OO', moduleId: 'pasteur',
+          stdCode: '[10과탐1-02-02]',
+          stdDesc: '역사적 과학 탐구 사례를 재현하여 가설 설정과 변인 통제에 기반한 연역적 탐구 방법을 수행할 수 있다.',
+          level: '상',
+          selectedTags: ['hypo', 'control', 'micro'],
+          summary: {
+            step: 'report', completed: true, score: 96,
+            designScore: 30, accuracyScore: 33, conclusionScore: 33,
+            grade: '수석 연구원', success: true,
+            hypothesisCorrect: true, studentDecision: 'accept', decisionLogical: true,
+            hasControl: true, hasPerfectSwan: true, hasComparisonFail: true,
+            predictionMatchCount: 4,
+            hypothesisText: '미생물은 자연발생하지 않으며, 목의 모양을 변형하여 외부 미생물의 유입을 물리적으로 차단하면 증식하지 않을 것이다.',
+            conclusionText: '대조군(일자형)에서는 미생물이 증식했으나, 100°C·10분 멸균 및 곡률 90%로 외부 유입을 차단한 S자형 실험군에서는 0마리가 관찰되었다. 멸균 온도가 낮거나 곡률이 부족한 비교군에서는 부패가 발생해 초기 가설을 채택하였다.',
+            conclusionKeywords: ['대조군', '멸균', '곡률', '유입', '차단', '실험군'],
+            totalDiff: 1
+          },
+          logs: [
+            { time: '10:08:12', category: '가설수립', message: '외부 미생물 유입 차단 관점의 연역적 가설 선택' },
+            { time: '10:12:44', category: '변인통제', message: '중립 4구역에 대조군·완벽통제 S자형·저곡률/저온 비교군 직접 설계' },
+            { time: '10:15:10', category: '결과예측', message: '배양 전 4구역 결과 예측 기록 완료 (#1:부패, #2:무균, #3:부패, #4:부패)' },
+            { time: '10:18:05', category: '정량관찰', message: '현미경 4개 시야 정량화 오차 1마리 이내(33/35점) 달성' },
+            { time: '10:21:30', category: '가설채택', message: '예측 4/4 일치 및 관찰 수치 근거 결론 서술 완료 · 수석 연구원(96점)' }
+          ],
+          seotuk: ''
+        },
+        {
+          id: 'stu-10105',
+          isLive: false, saved: false, manualEdited: false,
+          num: '10105', name: '정OO', moduleId: 'pasteur',
+          stdCode: '[10과탐1-02-02]',
+          stdDesc: '역사적 과학 탐구 사례를 재현하여 가설 설정과 변인 통제에 기반한 연역적 탐구 방법을 수행할 수 있다.',
+          level: '중',
+          selectedTags: ['revise', 'control', 'coop'],
+          summary: {
+            step: 'report', completed: true, score: 89,
+            designScore: 30, accuracyScore: 31, conclusionScore: 28,
+            grade: '수석 연구원', success: true,
+            hypothesisCorrect: false, studentDecision: 'reject', decisionLogical: true,
+            hasControl: true, hasPerfectSwan: true, hasComparisonFail: true,
+            predictionMatchCount: 3,
+            hypothesisText: '고깃국물을 오래 방치하면 플라스크 목의 모양과 관계없이 생명력이 작용하여 미생물이 자연발생할 것이다.',
+            conclusionText: '모든 플라스크가 부패할 것이라 예측했으나, 완전 멸균 후 곡률 90% S자형 실험군에서 미생물이 0마리인 반례가 확인되었다. 따라서 기존 자연발생설 가설을 기각하고 생물속생설로 수정하였다.',
+            conclusionKeywords: ['멸균', '곡률', '실험군', '반례', '자연발생', '기각', '생물속생설'],
+            totalDiff: 2
+          },
+          logs: [
+            { time: '10:09:05', category: '가설수립', message: '초기 가설로 자연발생설 관점 선택(실험을 통한 반증 검증 진행)' },
+            { time: '10:14:22', category: '변인통제', message: 'S자형 멸균(100℃·10분·곡률 90%)과 저온(60℃) 비교 실험군 구성' },
+            { time: '10:16:08', category: '결과예측', message: '초기 가설에 따라 4구역 모두 부패 예상 기록' },
+            { time: '10:20:11', category: '가설기각', message: '완전 멸균 S자형 무균(0마리) 반례 확인 → 초기 가설 논리적 기각 및 생물속생설 수정' }
+          ],
+          seotuk: ''
+        }
+      ];
+    }
+
+    const appState = {
+      activeView: 'hub',
+      activeStudentModule: 'climate',
+      moduleFilter: 'all',
+      selectedStudentId: 'live-climate',
+      draftLength: 'standard',
+      storageAvailable: true,
+      students: []
+    };
+
+    // =========================================================
+    // 4. 세특 초안 자동 생성 엔진 + AI 프롬프트 조립기
+    // =========================================================
+    function formatMs(ms) {
+      const sec = Math.floor((ms || 0) / 1000);
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const d = Math.floor(((ms || 0) % 1000) / 100);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${d}`;
+    }
+
+    function buildSeotukDraft(student, lengthMode = 'standard') {
+      const s = student.summary;
+      const tags = (OBS_TAGS_BY_MODULE[student.moduleId] || [])
+        .filter(t => student.selectedTags.includes(t.id))
+        .map(t => t.phrase);
+
+      let parts = [];
+
+      if (student.moduleId === 'climate') {
+        if (student.isLive && s.phase === 1 && s.mathPassedCount === 0 && !s.completed) {
+          return '기후변화 데이터 분석 탐구 활동에 참여하여 대한민국 과거 기온 및 강수량 관측 자료의 시계열 변화를 탐색 중임. (학생 탐구실에서 1~3단계 미션 및 정책 결정서를 완료하면 실제 예산 조합과 근거 서술 로그가 이 문장에 자동 반영됨.)';
+        }
+
+        if (s.calcPassed) {
+          parts.push('기후변화 데이터 분석 탐구에서 1931~2020년 한반도와 전 세계 평균 기온 관측 자료를 비교하여 한반도의 기온 상승폭(+2.8℃)이 전 세계 평균(+1.16℃)보다 약 2.4배 가파름을 정량적으로 도출함.');
+        } else {
+          parts.push(`기후변화 데이터 분석 탐구에서 1931~2020년 한반도 기온 및 강수량 시계열 자료를 탐색하며 ${s.mathPassedCount}개 구간의 3개년 평균 기온을 산출하고 장기 온난화 경향을 파악함.`);
+        }
+
+        if (s.matchedKeywords && s.matchedKeywords.length > 0) {
+          parts.push(`한반도 온난화 가속의 배경으로 ${s.matchedKeywords.slice(0, 3).join(', ')} 등의 지리적·환경적 요인을 근거 자료와 연결해 논리적으로 서술함.`);
+        } else if (s.essayText && s.essayText.length >= 10) {
+          parts.push('그래프 변화 추세를 바탕으로 한반도 기온 상승 현상과 생활 속 기상 변화의 연관성을 자신의 언어로 정리함.');
+        }
+
+        if (s.phase >= 3 || s.policyAdjustCount > 0) {
+          const p = s.simParams || { peakYear: 2050, reductionRate: 0, forest: 0, efficiency: 0 };
+          const bUsed = s.budgetUsed || 0;
+          const bLimit = s.budgetLimit || 160;
+          const strat = s.strategyType && s.strategyType !== '탐색 중' && s.strategyType !== '미설정' ? `'${s.strategyType}' 전략으로 ` : '';
+
+          if (s.neutralAchieved && bUsed <= bLimit) {
+            parts.push(`MIT C-ROADS 미래 시뮬레이션에서 제한된 정책 예산(${bUsed}/${bLimit}pt) 내 트레이드오프를 조율하며 ${strat}배출 정점(${p.peakYear}년)·감축률(${p.reductionRate}%)·산림(${p.forest}%)·에너지 효율(${p.efficiency}%)을 조합해 2100년 지구 기온 상승을 +${Number(s.finalTempRise).toFixed(1)}℃로 억제하는 탄소 중립 시나리오를 설계함.`);
+          } else {
+            parts.push(`미래 기후 시뮬레이션에서 제한된 정책 예산(${bUsed}/${bLimit}pt) 조건 하에 ${strat}정책 변인 변화에 따른 2100년 기온(+${Number(s.finalTempRise).toFixed(1)}℃) 및 폭염(${s.heatwave2100}일)·열대야(${s.tropical2100}일) 변화를 비교 분석함.`);
+          }
+        }
+
+        if (lengthMode !== 'short' && (s.budgetOverCount > 0 || s.mathMistakes > 0 || s.calcMistakes > 0)) {
+          parts.push(
+            s.budgetOverCount > 0
+              ? `초기 정책 예산 초과(${s.budgetOverCount}회) 및 수치 오차를 스스로 점검·재조정하며 실현 가능한 대안을 모색함.`
+              : `자료 산출 중 발생한 ${s.mathMistakes + s.calcMistakes}회의 수치 오차를 재계산하여 수정함으로써 분석의 정확성을 확보함.`
+          );
+        }
+
+        if (s.policyEssayText && s.policyEssayText.length >= 15 && lengthMode === 'detailed') {
+          const pKw = (s.policyKeywords || []).slice(0, 3).join(', ');
+          parts.push(`정책 결정서에서 ${pKw ? pKw + ' 관점을 중심으로 ' : ''}선택한 전략의 타당성을 논리적으로 정리하고, 폭염·열대야 증가에 대비한 일상 및 지역사회 실천 방안을 구체적으로 제안함.`);
+        }
+      } else if (student.moduleId === 'pasteur') {
+        if (s.studentDecision === 'reject' && s.decisionLogical) {
+          parts.push('파스퇴르의 생물속생설 재현 탐구에서 초기 자연발생설 가설과 배양 전 예측을 직접 실험으로 검증한 뒤, 무균 상태가 유지된 실험군 데이터를 반례로 삼아 기존 가설을 객관적으로 기각하고 생물속생설 관점으로 수정함.');
+        } else if (s.hypothesisCorrect) {
+          parts.push('파스퇴르의 생물속생설 재현 탐구에서 외부 미생물 유입 차단을 핵심으로 하는 연역적 가설을 수립하고 배양 전 결과를 사전 예측한 뒤 다중 실험으로 검증함.');
+        } else {
+          parts.push('파스퇴르의 생물속생설 재현 탐구에서 가설 수립과 배양 전 결과 예측을 거쳐 4구역 실험 데이터를 수집하고 가설 타당성을 점검함.');
+        }
+
+        if (s.hasControl && s.hasPerfectSwan) {
+          parts.push(`중립 상태의 4구역에 대조군(일자형)과 S자형 실험군${s.hasComparisonFail ? ' 및 불완전 통제 비교군' : ''}을 직접 구성하고 가열 온도(100℃ 이상), 가열 시간(5분 이상), 유리관 곡률(80% 이상) 변인을 체계적으로 통제함.`);
+        } else {
+          parts.push('4구역 플라스크 조건을 다양하게 변형하며 멸균 온도·시간과 유리관 곡률이 배양액 부패 여부에 미치는 영향을 비교 관찰함.');
+        }
+
+        if (lengthMode !== 'short') {
+          const predStr = typeof s.predictionMatchCount === 'number' ? `사전 예측과 실제 결과를 대조(일치 ${s.predictionMatchCount}/4구역)하고 ` : '';
+          parts.push(`72시간 배양 후 ${predStr}현미경 시야에서 미생물 개체 수를 정량 측정(정확도 ${s.accuracyScore}/35점)하여 증거 기반 결론을 도출함.`);
+        }
+
+        if (s.conclusionText && s.conclusionText.length >= 15 && lengthMode === 'detailed') {
+          const cKw = (s.conclusionKeywords || []).slice(0, 3).join(', ');
+          parts.push(`최종 연구 보고서에서 ${cKw ? cKw + ' 등의 핵심 개념과 ' : ''}4구역 관찰 수치를 연결해 연역적 탐구 결론을 명료하게 정리함.`);
+        }
+      } else {
+        // 주기율표 (periodic)
+        if (s.completed) {
+          parts.push('멘델레예프 주기율표 구성 탐구에서 원자번호와 원소기호가 가려진 20개 미지 원소의 원자량, 산화물 일반식, 결합 방식, 반응성 단서를 종합 분석해 주기율표 배열을 완성함.');
+          if (s.step1ErrorChecks > 0) {
+            parts.push(`초기 배열 검증에서 확인된 ${s.step1ErrorChecks}회의 오배치를 산화물 일반식과 화학적 성질의 주기성을 기준으로 스스로 교정하며 원자량 역전 구간까지 정확히 배치함.`);
+          }
+          parts.push(`심화 예측 단계에서 주변 원소의 경향성을 토대로 가려진 미지 원소 3종의 원자량과 결합 성질을 정확히 추론함(소요 시간 ${formatMs(s.elapsedTimeMs)}, 예측 오답 ${s.step2Mistakes}회).`);
+        } else {
+          parts.push(`멘델레예프 주기율표 구성 탐구에서 20개 미지 원소의 산화물 일반식과 원자량 규칙을 분석하며 주기적 배열을 탐색 중임(현재 2단계 해결 ${s.solvedCount || 0}/3종).`);
+        }
+      }
+
+      if (lengthMode === 'short') {
+        const base = parts.slice(0, 2);
+        if (tags[0]) base.push(tags[0]);
+        return base.join(' ');
+      } else if (lengthMode === 'standard') {
+        const base = parts.slice(0, 3);
+        if (tags.length > 0) base.push(tags[0]);
+        return base.join(' ');
+      } else {
+        const extraTags = tags.slice(0, 2);
+        return [...parts, ...extraTags].join(' ');
+      }
+    }
+
+    // [신규] 실제 아이스크림 AI(LLM) 전달용 프롬프트 자동 조립기
+    function buildAiPromptForStudent(stu) {
+      const lengthGuide = appState.draftLength === 'short'
+        ? '간결형 (약 300~450 Byte, 2~3문장)'
+        : appState.draftLength === 'standard'
+        ? '표준형 (약 500~750 Byte, 3~4문장)'
+        : '심화형 (약 800~1,100 Byte, 4~6문장)';
+
+      const selectedTagLabels = (OBS_TAGS_BY_MODULE[stu.moduleId] || [])
+        .filter(t => stu.selectedTags.includes(t.id))
+        .map(t => `${t.label}(${t.phrase})`);
+
+      const s = stu.summary;
+      let evidenceBlock = '';
+
+      if (stu.moduleId === 'climate') {
+        const p = s.simParams || {};
+        evidenceBlock = [
+          `- 탐구 진행 단계 및 점수: ${s.phase}단계 / ${s.score}점`,
+          `- 1단계 30년 평균 기온 계산: ${s.mathPassedCount}/3 통과 (오차 재계산 ${s.mathMistakes}회)`,
+          `- 2단계 상승폭 비교(전 세계 +1.16℃ vs 한반도 +2.8℃): ${s.calcPassed ? '완료' : '미완료'} (오차 수정 ${s.calcMistakes}회)`,
+          `- 2단계 학생 원인 분석 서술 원문: ${s.essayText ? `"${s.essayText}"` : '(미작성)'}`,
+          `- 3단계 정책 예산 및 전략: ${s.budgetUsed || 0}/${s.budgetLimit || 160}pt (예산 초과 수정 ${s.budgetOverCount || 0}회), 전략 유형: ${s.strategyType || '탐색 중'}`,
+          `- 최종 정책 변인 조합: 배출 정점 ${p.peakYear || '-'}년, 연간 감축률 ${p.reductionRate ?? '-'}%, 산림 회복 ${p.forest ?? '-'}%, 에너지 효율 ${p.efficiency ?? '-'}%`,
+          `- 2100년 예측 결과: 지구 기온 +${Number(s.finalTempRise || 0).toFixed(1)}℃ (${s.neutralAchieved ? '파리협정 목표 달성' : '목표 미달'}), 폭염 ${s.heatwave2100 || '-'}일, 열대야 ${s.tropical2100 || '-'}일`,
+          `- 3단계 학생 정책 결정 근거 서술 원문: ${s.policyEssayText ? `"${s.policyEssayText}"` : '(미작성)'}`,
+          `- 폭염·열대야 대비 학생 실천 방안 원문: ${s.actionPlanText ? `"${s.actionPlanText}"` : '(미작성)'}`
+        ].join('\n');
+      } else if (stu.moduleId === 'pasteur') {
+        evidenceBlock = [
+          `- 종합 점수 및 연구 등급: ${s.score}점 / ${s.grade}`,
+          `- 학생이 수립한 초기 가설: "${s.hypothesisText || '미선택'}" (${s.hypothesisCorrect ? '생물속생설 가설' : '비생물속생설 초기 가설'})`,
+          `- 4구역 변인 통제 설계: ${s.designScore}/30점 (대조군:${s.hasControl ? '포함' : '누락'}, 완벽통제 S자형:${s.hasPerfectSwan ? '포함' : '누락'}, 비교 실패군:${s.hasComparisonFail ? '포함' : '누락'})`,
+          `- 배양 전 결과 예측 일치율: ${s.predictionMatchCount ?? '-'} / 4구역`,
+          `- 현미경 정량 관찰 정확도: ${s.accuracyScore}/35점 (실제 개체 수와 총 오차 ${s.totalDiff}마리)`,
+          `- 학생의 최종 가설 판정: ${s.studentDecision === 'accept' ? '초기 가설 채택' : s.studentDecision === 'reject' ? '초기 가설 기각 및 수정' : '미판정'} (논리적 타당성: ${s.decisionLogical ? '타당' : '재검토 필요'})`,
+          `- 학생 결론 서술 원문: ${s.conclusionText ? `"${s.conclusionText}"` : '(미작성)'}`
+        ].join('\n');
+      } else {
+        evidenceBlock = [
+          `- 탐구 완료 상태 및 점수: ${s.completed ? '완료' : '진행 중'} / ${s.score}점`,
+          `- 1단계 20개 미지 원소 배치 오배치 수정 횟수: ${s.step1ErrorChecks || 0}회`,
+          `- 2단계 미지 원소 3종 성질 예측 해결: ${s.solvedCount || 0}/3종 (예측 오답 ${s.step2Mistakes || 0}회, 소요 시간 ${formatMs(s.elapsedTimeMs)})`
+        ].join('\n');
+      }
+
+      const timelineText = stu.logs
+        .filter(l => l.category !== '안내')
+        .slice(-8)
+        .map(l => `  · [${l.category}] ${l.message}`)
+        .join('\n') || '  · (기록된 탐구 로그 없음)';
+
+      return `[역할]
+당신은 대한민국 고등학교 과학교사이며, 학생의 디지털 탐구 과정 로그와 직접 작성한 서술 원문을 근거로 학교생활기록부 '교과 세부능력 및 특기사항(세특)'을 작성합니다.
+
+[작성 규칙 — NEIS 기재 요령 엄수]
+1. 문체 및 시점: 반드시 교사 관찰자 시점의 객관적 문장으로 작성하고, '학생은', '그는' 같은 3인칭 주어를 생략할 것.
+2. 종결어미: 모든 문장은 '~함.', '~임.', '~음.', '~보임.' 형태의 명사형 종결로 마무리할 것.
+3. 형식: 줄바꿈 없는 단일 문단으로 작성하며, 마크다운 기호(**, *, # 등)나 불필요한 특수문자를 사용하지 말 것. 숫자는 아라비아 숫자로 표기할 것.
+4. 금지 사항: 학생 실명, 학교명, 특정 대학·기관명, 교외 대회·수상, 사교육·논문·특허, 주관적 내면 추측 표현('깊이 깨달음', '느낌', '다짐함', '매우 뛰어남' 등)을 절대 포함하지 말 것.
+5. 개별화 원칙: 아래 제공된 '학생 서술 원문'에 담긴 고유한 논리와 표현을 교사의 관찰 언어로 재구성하여 학생만의 탐구 특성이 드러나게 작성할 것.
+6. 희망 분량: ${lengthGuide} (최대 1,500 Byte 이내, 한글 3B·영문/공백 1B 기준)
+
+[교과 및 성취기준 정보]
+- 과목/단원: 고등학교 과학탐구실험 1 / ${stu.moduleId === 'climate' ? '1-2-4 기후변화 데이터 분석 및 예측' : stu.moduleId === 'pasteur' ? '1-2-2 연역적 탐구 파스퇴르 실험 재현' : '1-1-3 주기율표 배치 및 예측하기'}
+- 2022 개정 성취기준: ${stu.stdCode} ${stu.stdDesc}
+- 교사 평가 수준: ${stu.level}
+- 교사 선택 관찰 태그: ${selectedTagLabels.length > 0 ? selectedTagLabels.join(' / ') : '선택 없음'}
+
+[학생 탐구 과정 데이터 및 서술 원문]
+${evidenceBlock}
+
+[주요 탐구 타임라인]
+${timelineText}
+
+[출력 요청]
+위 근거와 규칙을 바탕으로 과목별 세부능력 및 특기사항 최종 문장(단일 문단)만 출력하고, 맨 마지막 줄에 예상 NEIS 바이트 수를 함께 안내해 주세요.`;
+    }
+
+    // =========================================================
+    // 5. 브라우저 저장 안전장치 (file:// 감지 + JSON 백업)
+    // =========================================================
+    function checkStorageAvailability() {
+      try {
+        const testKey = '__lablog_test__';
+        localStorage.setItem(testKey, '1');
+        localStorage.removeItem(testKey);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function updateSaveBadge(customMsg = null, isWarn = false) {
+      const badge = document.getElementById('browserSaveBadge');
+      if (!badge) return;
+      badge.classList.toggle('warn', isWarn);
+      if (customMsg) {
+        badge.innerText = customMsg;
+        return;
+      }
+      if (!appState.storageAvailable) {
+        badge.classList.add('warn');
+        badge.innerText = '로컬 저장 차단됨 · [백업(JSON)] 사용 권장';
+      } else if (window.location.protocol === 'file:') {
+        badge.innerText = '로컬 저장 중 · 장기 보관 시 [백업(JSON)] 권장';
+      } else {
+        badge.innerText = `브라우저 자동 저장됨 (${new Date().toTimeString().slice(0, 8)})`;
+      }
+    }
+
+    function saveStudentsToBrowser() {
+      if (!appState.storageAvailable) {
+        updateSaveBadge(null, true);
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY_STUDENTS, JSON.stringify(appState.students));
+        const t = new Date().toTimeString().slice(0, 8);
+        if (window.location.protocol === 'file:') {
+          updateSaveBadge(`저장됨 (${t}) · file:// 환경은 JSON 백업 병행 권장`, false);
+        } else {
+          updateSaveBadge(`브라우저 저장됨 (${t})`, false);
+        }
+      } catch (e) {
+        appState.storageAvailable = false;
+        updateSaveBadge('저장 공간 제한 · [백업(JSON)]으로 저장하세요', true);
+      }
+    }
+
+    function initStudentsData() {
+      appState.storageAvailable = checkStorageAvailability();
+      let loaded = null;
+      if (appState.storageAvailable) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_STUDENTS);
+          if (raw) loaded = JSON.parse(raw);
+        } catch (e) { loaded = null; }
+      }
+
+      if (Array.isArray(loaded) && loaded.length > 0) {
+        appState.students = loaded;
+      } else {
+        appState.students = getDefaultStudents();
+        appState.students.forEach(stu => {
+          stu.seotuk = buildSeotukDraft(stu, 'standard');
+        });
+      }
+      updateSaveBadge();
+    }
+
+    // =========================================================
+    // 6. NEIS 바이트 · 금지어 · 유사도 검증 로직
+    // =========================================================
+    function calcNeisBytes(str) {
+      let bytes = 0;
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const code = str.charCodeAt(i);
+        if (ch === '\n') bytes += 2;
+        else if (code <= 0x7f) bytes += 1;
+        else bytes += 3;
+      }
+      return bytes;
+    }
+
+    function checkProhibited(text) {
+      const issues = [];
+      PROHIBITED_RULES.forEach(rule => {
+        const found = rule.words.filter(w => text.includes(w));
+        if (found.length > 0) {
+          issues.push({
+            severity: rule.type.includes('금지') ? 'err' : 'warn',
+            text: `[${rule.type}] '${found.join("', '")}' 발견 → ${rule.tip}`
+          });
+        }
+      });
+
+      const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+      const badEndings = sentences.filter(s => /(다|요|습니다|했다|한다)\.?$/.test(s));
+      if (badEndings.length > 0) {
+        issues.push({
+          severity: 'warn',
+          text: `[어투 점검] 평서형 종결어미(${badEndings.length}문장)가 감지됨 → 나이스 권장 명사형 종결(~함, ~임)을 권장합니다.`
+        });
+      }
+      return issues;
+    }
+
+    function getTrigrams(text) {
+      const clean = text.replace(/[^가-힣a-zA-Z0-9]/g, '');
+      const set = new Set();
+      for (let i = 0; i <= clean.length - 3; i++) {
+        set.add(clean.slice(i, i + 3));
+      }
+      return set;
+    }
+
+    function calcJaccardSimilarity(textA, textB) {
+      const a = getTrigrams(textA);
+      const b = getTrigrams(textB);
+      if (a.size === 0 || b.size === 0) return 0;
+      let inter = 0;
+      a.forEach(g => { if (b.has(g)) inter++; });
+      const union = a.size + b.size - inter;
+      return union === 0 ? 0 : Math.round((inter / union) * 100);
+    }
+
+    function getMaxSimilarityForStudent(text, currentStuId) {
+      let maxSim = 0;
+      let maxStuName = '';
+      appState.students.forEach(other => {
+        if (other.id === currentStuId || !other.seotuk) return;
+        const sim = calcJaccardSimilarity(text, other.seotuk);
+        if (sim > maxSim) {
+          maxSim = sim;
+          maxStuName = `${other.name}(${other.num})`;
+        }
+      });
+      return { maxSim, maxStuName };
+    }
+
+    function studentNeedsReview(stu) {
+      const text = stu.seotuk || '';
+      const bytes = calcNeisBytes(text);
+      const issues = checkProhibited(text);
+      const { maxSim } = getMaxSimilarityForStudent(text, stu.id);
+      return bytes > 1500 || issues.length > 0 || maxSim >= 45;
+    }
+
+    function evaluateVerification(text, currentStuId) {
+      const bytes = calcNeisBytes(text);
+      const pct = Math.min(100, Math.round((bytes / 1500) * 100));
+      const byteLabel = document.getElementById('byteCountLabel');
+      const byteFill = document.getElementById('byteBarFill');
+      byteLabel.innerHTML = `<strong style="color:${bytes > 1500 ? '#e11d48' : '#0f1f3d'}">${bytes.toLocaleString()}</strong> / 1,500 Byte (${text.length}자)`;
+      byteFill.style.width = `${pct}%`;
+      byteFill.style.background = bytes > 1500 ? '#e11d48' : bytes > 1200 ? '#f59e0b' : '#2563eb';
+
+      const issues = checkProhibited(text);
+      if (bytes > 1500) {
+        issues.unshift({ severity: 'err', text: `[바이트 초과] 나이스 한도(1,500B)를 ${bytes - 1500}B 초과했습니다.` });
+      }
+
+      const pBox = document.getElementById('prohibitBox');
+      const pBadge = document.getElementById('prohibitStatusBadge');
+      const pList = document.getElementById('prohibitIssueList');
+
+      pBox.className = 'verify-box';
+      if (issues.length === 0) {
+        pBox.classList.add('verify-ok');
+        pBadge.innerText = '통과';
+        pList.innerHTML = '<li>기재 금지어, 주관적 표현, 어미 오류가 발견되지 않았습니다.</li>';
+      } else {
+        const hasErr = issues.some(i => i.severity === 'err');
+        pBox.classList.add(hasErr ? 'verify-err' : 'verify-warn');
+        pBadge.innerText = hasErr ? `위반 ${issues.length}건` : `주의 ${issues.length}건`;
+        pList.innerHTML = issues.map(i => `<li>${i.text}</li>`).join('');
+      }
+
+      const { maxSim, maxStuName } = getMaxSimilarityForStudent(text, currentStuId);
+      const sBox = document.getElementById('similarityBox');
+      const sBadge = document.getElementById('similarityBadge');
+      const sDetail = document.getElementById('similarityDetail');
+
+      sBox.className = 'verify-box';
+      sBadge.innerText = `${maxSim}%`;
+      if (maxSim >= 45) {
+        sBox.classList.add('verify-err');
+        sDetail.innerHTML = `<strong>${maxStuName}</strong> 학생과 문장 중복률이 높습니다(${maxSim}%). 개별 관찰 태그나 구체적 수치를 추가해 차별화하세요.`;
+      } else if (maxSim >= 25) {
+        sBox.classList.add('verify-warn');
+        sDetail.innerHTML = `<strong>${maxStuName}</strong> 학생과 일부 표현이 유사합니다(${maxSim}%). 무난하나 개별 사례를 보강하면 좋습니다.`;
+      } else {
+        sBox.classList.add('verify-ok');
+        sDetail.innerHTML = maxStuName
+          ? `최고 유사 대상(${maxStuName}) 대비 ${maxSim}%로 학생별 개별성이 우수하게 유지됩니다.`
+          : '비교 대상 대비 개별성이 잘 드러납니다.';
+      }
+
+      updateTopStats();
+    }
+
+    // =========================================================
+    // 7. UI 렌더링 함수
+    // =========================================================
+    function renderHubModules() {
+      const grid = document.getElementById('moduleGrid');
+      grid.innerHTML = CURRICULUM_MODULES.map(m => `
+        <div class="module-card ${m.live ? 'featured' : ''}">
+          <div class="card-top">
+            <span class="code-chip">${m.code} · ${m.std}</span>
+            <span class="status-chip ${m.live ? 'chip-live' : 'chip-play'}">
+              ${m.live ? '⚡ 실시간 로그·세특 연동' : '🧪 가상 탐구 체험'}
+            </span>
+          </div>
+          <h3>${m.icon} ${m.title}</h3>
+          <p>${m.desc}</p>
+          <div class="card-meta"><strong>수집 로그:</strong> ${m.logSpec}</div>
+          <div class="card-btn-row">
+            <button class="btn ${m.live ? 'btn-primary' : 'btn-teal'} btn-main" onclick="launchStudentModule('${m.id}')">
+              🧪 가상 탐구 실행
+            </button>
+            ${!m.live ? `<button class="btn btn-soft" style="padding:10px 12px; font-size:0.8rem;" onclick="openPreviewModal('${m.id}')">세특 예시</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStudentModPills() {
+      const wrap = document.getElementById('studentModPills');
+      wrap.innerHTML = CURRICULUM_MODULES.map(m => `
+        <button class="mod-pill ${appState.activeStudentModule === m.id ? 'active' : ''}" data-mod="${m.id}" onclick="launchStudentModule('${m.id}')">
+          ${m.icon} ${m.shortLabel}${m.live ? ' ⚡' : ''}
+        </button>
+      `).join('');
+    }
+
+    function updateTopStats() {
+      const total = appState.students.length;
+      document.getElementById('statTotalStu').innerText = `${total}명`;
+      document.getElementById('exportCountNum').innerText = total;
+
+      const liveCount = appState.students
+        .filter(s => s.isLive)
+        .reduce((sum, s) => sum + s.logs.filter(l => l.category !== '안내').length, 0);
+      document.getElementById('statLiveLogs').innerText = `${liveCount}건`;
+      document.getElementById('navLiveBadge').innerText = liveCount > 0 ? `실시간 ${liveCount}` : '실시간';
+
+      const syncBadge = document.getElementById('studentSyncStatus');
+      const curMod = CURRICULUM_MODULES.find(m => m.id === appState.activeStudentModule);
+      if (curMod && curMod.live) {
+        syncBadge.className = 'live-sync-pill';
+        syncBadge.innerHTML = `● 실시간 로그 <strong id="studentLogCount">${liveCount}</strong>건 수집됨`;
+      } else {
+        syncBadge.className = 'live-sync-pill play-only';
+        syncBadge.innerHTML = `🧪 가상 탐구 체험 모드 (실시간 연동: 기후·파스퇴르·주기율표)`;
+      }
+
+      let needReviewCount = 0;
+      appState.students.forEach(stu => {
+        if (studentNeedsReview(stu)) needReviewCount++;
+      });
+      const passCount = total - needReviewCount;
+      document.getElementById('statPassRate').innerText = `${Math.round((passCount / Math.max(1, total)) * 100)}%`;
+
+      const reviewVal = document.getElementById('statNeedReview');
+      const reviewIcon = document.getElementById('statNeedReviewIcon');
+      reviewVal.innerText = `${needReviewCount}명`;
+      reviewVal.style.color = needReviewCount > 0 ? '#e11d48' : '#0f1f3d';
+      reviewIcon.style.background = needReviewCount > 0 ? '#fff1f2' : '#f8fafc';
+      reviewIcon.style.color = needReviewCount > 0 ? '#e11d48' : '#475569';
+    }
+
+    function renderStudentList() {
+      const container = document.getElementById('studentList');
+      const filtered = appState.students.filter(s =>
+        appState.moduleFilter === 'all' ? true : s.moduleId === appState.moduleFilter
+      );
+
+      container.innerHTML = filtered.map(stu => {
+        const isSelected = stu.id === appState.selectedStudentId;
+        const modLabel = stu.moduleId === 'climate'
+          ? '1-2-4 기후변화'
+          : stu.moduleId === 'pasteur'
+          ? '1-2-2 파스퇴르'
+          : '1-1-3 주기율표';
+        const needsReview = studentNeedsReview(stu);
+        const badgeHtml = needsReview
+          ? `<span class="mini-badge badge-warn">검수 필요</span>`
+          : stu.saved
+          ? `<span class="mini-badge badge-saved">${stu.level} · 저장됨</span>`
+          : stu.isLive
+          ? `<span class="mini-badge badge-live">${stu.summary.completed ? '전송 완료' : '실시간 연동'}</span>`
+          : `<span class="mini-badge badge-done">${stu.level} · 완료</span>`;
+
+        return `
+          <div class="student-item ${stu.isLive ? 'live-card' : ''} ${isSelected ? 'active' : ''}" onclick="selectStudent('${stu.id}')">
+            <div class="stu-row1">
+              <span class="stu-name">${stu.name}</span>
+              <span class="stu-score">${stu.summary.score}점</span>
+            </div>
+            <div class="stu-row2">
+              <span>${stu.num} · ${modLabel}</span>
+              ${badgeHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSelectedStudent() {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId) || appState.students[0];
+      if (!stu) return;
+
+      document.getElementById('centerPanelTitle').innerText = `🔍 ${stu.name} (${stu.num}) 탐구 과정`;
+      document.getElementById('centerStdCode').innerText = stu.stdCode;
+      document.getElementById('stdBanner').innerHTML = `<strong>2022 개정 성취기준 ${stu.stdCode}</strong><br />${stu.stdDesc}`;
+
+      const s = stu.summary;
+      const metricGrid = document.getElementById('metricGrid');
+      const w1Box = document.getElementById('studentWorkBox1');
+      const w2Box = document.getElementById('studentWorkBox2');
+      const w1Title = document.getElementById('workBox1Title');
+      const w1Text = document.getElementById('workBox1Text');
+      const w1Kw = document.getElementById('workBox1Keywords');
+      const w2Title = document.getElementById('workBox2Title');
+      const w2Text = document.getElementById('workBox2Text');
+      const w2Sub = document.getElementById('workBox2Sub');
+      const w2Kw = document.getElementById('workBox2Keywords');
+
+      w1Box.style.display = 'block';
+      w2Box.style.display = 'block';
+
+      if (stu.moduleId === 'climate') {
+        const bUsed = s.budgetUsed || 0;
+        const bLimit = s.budgetLimit || 160;
+        metricGrid.innerHTML = `
+          <div class="metric-box">
+            <div class="m-label">현재 단계 / 수행 점수</div>
+            <div class="m-val">${s.phase}단계 · ${s.score}점</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">2100년 예측 기온 상승</div>
+            <div class="m-val" style="color:${s.neutralAchieved ? '#059669' : '#d97706'}">+${Number(s.finalTempRise).toFixed(1)}°C ${s.neutralAchieved ? '(목표 달성)' : ''}</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">정책 예산 / 설계 전략</div>
+            <div class="m-val">${bUsed}/${bLimit}pt · ${s.strategyType || '탐색 중'}</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">오차·예산 조율 / 폭염 예측</div>
+            <div class="m-val">수정 ${(s.mathMistakes || 0) + (s.calcMistakes || 0) + (s.budgetOverCount || 0)}회 · 폭염 ${s.heatwave2100}일</div>
+          </div>
+        `;
+
+        w1Title.innerHTML = `<span>📝 2단계: 한반도 온난화 원인 분석 서술</span>`;
+        w1Text.innerText = s.essayText ? `“${s.essayText}”` : '아직 2단계 원인 분석 리포트가 제출되지 않았습니다.';
+        w1Kw.innerHTML = (s.matchedKeywords || []).length > 0
+          ? s.matchedKeywords.map(k => `<span class="kw-pill">#${k}</span>`).join('')
+          : '<span style="font-size:0.73rem; color:#94a3b8;">추출된 과학 핵심어 없음</span>';
+
+        w2Title.innerHTML = `<span>🧭 3단계: C-ROADS 정책 결정 근거 및 실천 방안</span><span style="font-size:0.72rem; color:#047857;">${s.strategyType || ''}</span>`;
+        w2Text.innerText = s.policyEssayText
+          ? `“${s.policyEssayText}”`
+          : '아직 최종 정책 결정서가 제출되지 않았습니다. 학생 탐구실 3단계에서 결정서를 작성하면 원문이 표시됩니다.';
+        if (s.actionPlanText) {
+          w2Sub.style.display = 'block';
+          w2Sub.innerHTML = `<strong>🌱 폭염·열대야 대비 실천 방안:</strong> ${s.actionPlanText}`;
+        } else {
+          w2Sub.style.display = 'none';
+        }
+        w2Kw.innerHTML = (s.policyKeywords || []).length > 0
+          ? s.policyKeywords.map(k => `<span class="kw-pill green">#${k}</span>`).join('')
+          : '<span style="font-size:0.73rem; color:#94a3b8;">정책 근거 핵심어 대기 중</span>';
+      } else if (stu.moduleId === 'pasteur') {
+        const predStr = typeof s.predictionMatchCount === 'number' ? `${s.predictionMatchCount}/4구역 일치` : '예측 대기';
+        const decLabel = s.studentDecision === 'accept' ? '초기 가설 채택' : s.studentDecision === 'reject' ? '초기 가설 기각·수정' : '판정 대기';
+
+        metricGrid.innerHTML = `
+          <div class="metric-box">
+            <div class="m-label">연구 등급 / 종합 점수</div>
+            <div class="m-val">${s.grade} · ${s.score}점</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">배양 전 예측 / 판정 논리성</div>
+            <div class="m-val" style="color:${s.decisionLogical ? '#059669' : '#d97706'}">${predStr} · ${s.decisionLogical ? '타당' : '검토'}</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">변인 통제 / 생물속생설</div>
+            <div class="m-val">${s.designScore}/30점 · ${s.success ? '증명 완료' : '미완료'}</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">현미경 정량 정확도</div>
+            <div class="m-val">${s.accuracyScore}/35점 (오차 ${s.totalDiff}마리)</div>
+          </div>
+        `;
+
+        w1Title.innerHTML = `<span>🔬 1단계: 학생이 수립한 초기 가설</span>`;
+        w1Text.innerText = s.hypothesisText ? `“${s.hypothesisText}”` : '아직 가설이 선택되지 않았습니다.';
+        w1Kw.innerHTML = `
+          <span class="kw-pill">${s.hasControl ? '#대조군_포함' : '#대조군_누락'}</span>
+          <span class="kw-pill">${s.hasPerfectSwan ? '#멸균·곡률_완벽통제' : '#통제조건_보완필요'}</span>
+          ${s.hasComparisonFail ? '<span class="kw-pill">#비교군_설계</span>' : ''}
+        `;
+
+        w2Title.innerHTML = `<span>✍️ 6단계: 관찰 근거 가설 판정 및 결론 서술</span><span style="font-size:0.72rem; color:#047857;">${decLabel}</span>`;
+        w2Text.innerText = s.conclusionText ? `“${s.conclusionText}”` : '아직 최종 가설 판정 및 결론이 제출되지 않았습니다.';
+        w2Sub.style.display = 'none';
+        w2Kw.innerHTML = (s.conclusionKeywords || []).length > 0
+          ? s.conclusionKeywords.map(k => `<span class="kw-pill green">#${k}</span>`).join('')
+          : '<span style="font-size:0.73rem; color:#94a3b8;">결론 핵심어 대기 중</span>';
+      } else {
+        // 주기율표 (periodic)
+        metricGrid.innerHTML = `
+          <div class="metric-box">
+            <div class="m-label">진행 상태 / 수행 점수</div>
+            <div class="m-val">${s.completed ? '완료' : s.phase} · ${s.score}점</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">1단계 오배치 수정 횟수</div>
+            <div class="m-val">${s.step1ErrorChecks || 0}회</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">2단계 미지 원소 예측</div>
+            <div class="m-val">${s.solvedCount || 0}/3종 완료 (오답 ${s.step2Mistakes || 0}회)</div>
+          </div>
+          <div class="metric-box">
+            <div class="m-label">2단계 추론 소요 시간</div>
+            <div class="m-val">${formatMs(s.elapsedTimeMs)}</div>
+          </div>
+        `;
+        w1Title.innerHTML = `<span>⚗️ 주기율표 탐구 수행 요약</span>`;
+        w1Text.innerText = s.completed
+          ? '원자번호·원소기호가 숨겨진 20개 미지 원소를 산화물 일반식과 결합 방식, 원자량 경향성에 따라 배치하고, 가려진 3개 원소의 원자량·결합·상태를 추론 완료했습니다.'
+          : '20개 미지 원소 주기율표 배치 및 성질 예측 탐구를 진행 중입니다.';
+        w1Kw.innerHTML = `
+          <span class="kw-pill">#산화물_일반식</span>
+          <span class="kw-pill">#원자량_역전해결</span>
+          <span class="kw-pill green">#미지원소_성질예측</span>
+        `;
+        w2Box.style.display = 'none';
+      }
+
+      const logTimeline = document.getElementById('logTimeline');
+      document.getElementById('timelineCountLabel').innerText = `${stu.logs.length}건`;
+      logTimeline.innerHTML = stu.logs.map(l => {
+        let cls = 'log-cat';
+        if (['목표달성', '탐구완료', '정량관찰', '가설채택', '배치완료', '성질예측'].includes(l.category)) cls += ' cat-ok';
+        else if (['오류수정', '가설기각'].includes(l.category)) cls += ' cat-err';
+        else if (['데이터계산', '원인분석', '변인통제', '정책탐구', '정책근거', '결과예측'].includes(l.category)) cls += ' cat-main';
+        return `
+          <div class="log-entry">
+            <span class="log-time">${l.time}</span>
+            <span class="${cls}">${l.category}</span>
+            <span>${l.message}</span>
+          </div>
+        `;
+      }).join('');
+      logTimeline.scrollTop = logTimeline.scrollHeight;
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.className = 'level-btn';
+        const lv = btn.dataset.level;
+        if (lv === stu.level) {
+          btn.classList.add(lv === '상' ? 'active-high' : lv === '중' ? 'active-mid' : 'active-low');
+        }
+      });
+
+      const tagCloud = document.getElementById('obsTagCloud');
+      const availableTags = OBS_TAGS_BY_MODULE[stu.moduleId] || [];
+      tagCloud.innerHTML = availableTags.map(t => `
+        <button class="obs-tag ${stu.selectedTags.includes(t.id) ? 'selected' : ''}" onclick="toggleObsTag('${t.id}')">
+          ${t.label}
+        </button>
+      `).join('');
+
+      const editor = document.getElementById('seotukEditor');
+      editor.value = stu.seotuk;
+      evaluateVerification(stu.seotuk, stu.id);
+    }
+
+    // =========================================================
+    // 8. 사용자 인터랙션 핸들러
+    // =========================================================
+    window.switchView = function(viewName) {
+      appState.activeView = viewName;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.remove('active'));
+      document.getElementById(`view-${viewName}`).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.view === viewName);
+      });
+      if (viewName === 'student') {
+        ensureModuleFrameLoaded(appState.activeStudentModule);
+      } else if (viewName === 'teacher') {
+        syncFromLocalStorage();
+        renderStudentList();
+        renderSelectedStudent();
+      }
+    };
+
+    function ensureModuleFrameLoaded(moduleId) {
+      document.querySelectorAll('.sim-frame').forEach(f => f.classList.remove('active'));
+      const targetFrame = document.getElementById(`frame-${moduleId}`);
+      if (targetFrame) {
+        if (!targetFrame.getAttribute('src')) {
+          targetFrame.setAttribute('src', targetFrame.dataset.src);
+        }
+        targetFrame.classList.add('active');
+      }
+      renderStudentModPills();
+      updateTopStats();
+    }
+
+    window.launchStudentModule = function(moduleId) {
+      appState.activeStudentModule = moduleId;
+      switchView('student');
+      ensureModuleFrameLoaded(moduleId);
+    };
+
+    window.reloadActiveModuleFrame = function() {
+      const targetFrame = document.getElementById(`frame-${appState.activeStudentModule}`);
+      if (targetFrame) {
+        targetFrame.setAttribute('src', targetFrame.dataset.src);
+      }
+    };
+
+    window.openLiveStudentInDashboard = function() {
+      document.getElementById('liveToast').classList.remove('show');
+      appState.moduleFilter = 'all';
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      const candidateId = `live-${appState.activeStudentModule}`;
+      if (appState.students.some(s => s.id === candidateId)) {
+        appState.selectedStudentId = candidateId;
+      } else {
+        const firstLive = appState.students.find(s => s.isLive);
+        if (firstLive) appState.selectedStudentId = firstLive.id;
+      }
+      switchView('teacher');
+    };
+
+    window.setModuleFilter = function(filter) {
+      appState.moduleFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
+      renderStudentList();
+    };
+
+    window.selectStudent = function(stuId) {
+      appState.selectedStudentId = stuId;
+      renderStudentList();
+      renderSelectedStudent();
+    };
+
+    window.setStudentLevel = function(level) {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      stu.level = level;
+      saveStudentsToBrowser();
+      renderStudentList();
+      renderSelectedStudent();
+    };
+
+    window.toggleObsTag = function(tagId) {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      if (stu.selectedTags.includes(tagId)) {
+        stu.selectedTags = stu.selectedTags.filter(id => id !== tagId);
+      } else {
+        stu.selectedTags.push(tagId);
+      }
+      stu.seotuk = buildSeotukDraft(stu, appState.draftLength);
+      stu.manualEdited = false;
+      saveStudentsToBrowser();
+      renderSelectedStudent();
+    };
+
+    window.setDraftLength = function(mode) {
+      appState.draftLength = mode;
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.dataset.len === mode));
+      regenerateDraftForCurrent();
+    };
+
+    window.regenerateDraftForCurrent = function() {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      stu.seotuk = buildSeotukDraft(stu, appState.draftLength);
+      stu.manualEdited = false;
+      saveStudentsToBrowser();
+      renderSelectedStudent();
+    };
+
+    // AI 프롬프트 미리보기 · 복사 모달
+    window.openAiPromptModal = function() {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId) || appState.students[0];
+      if (!stu) return;
+      const promptText = buildAiPromptForStudent(stu);
+      document.getElementById('aiPromptTitle').innerText = `🤖 ${stu.name} (${stu.num}) — AI 세특 생성용 프롬프트`;
+      document.getElementById('aiPromptOutput').value = promptText;
+      document.getElementById('aiPromptMeta').innerText = `프롬프트 길이: ${promptText.length.toLocaleString()}자 · 학생 서술 원문 및 NEIS 규칙 자동 포함`;
+      document.getElementById('aiPromptModal').classList.add('open');
+    };
+
+    window.closeAiPromptModal = function() {
+      document.getElementById('aiPromptModal').classList.remove('open');
+    };
+
+    window.copyAiPrompt = function() {
+      const ta = document.getElementById('aiPromptOutput');
+      navigator.clipboard.writeText(ta.value).then(() => {
+        showToast('AI 세특 생성 프롬프트가 클립보드에 복사되었습니다. AI 채팅창에 바로 붙여넣어 사용해 보세요!', false);
+      }).catch(() => {
+        ta.select();
+        document.execCommand('copy');
+        showToast('AI 프롬프트가 복사되었습니다.', false);
+      });
+    };
+
+    window.insertTestProhibitedPhrase = function() {
+      const editor = document.getElementById('seotukEditor');
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      const sampleBad = ' 탐구 활동의 중요성을 깊이 깨달았으며 교외 대회에서 수상할 만큼 매우 뛰어남. 서울대 진학을 다짐했다.';
+      if (!editor.value.includes('교외 대회')) {
+        editor.value = editor.value.trim() + sampleBad;
+        stu.seotuk = editor.value;
+        stu.manualEdited = true;
+        saveStudentsToBrowser();
+        evaluateVerification(editor.value, stu.id);
+        renderStudentList();
+      }
+    };
+
+    window.autoFixEndings = function() {
+      const editor = document.getElementById('seotukEditor');
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      let text = editor.value
+        .replace(/깊이 깨달았으며/g, '구체적 근거를 통해 파악하였으며')
+        .replace(/깨달음/g, '이해함')
+        .replace(/느낌/g, '관찰 결과를 정리함')
+        .replace(/다짐했다\.?/g, '탐구 의지를 보임.')
+        .replace(/다짐함\.?/g, '지속적 탐구 태도를 보임.')
+        .replace(/매우 뛰어남/g, '우수한 분석 역량을 보임')
+        .replace(/교외 대회에서 수상할 만큼\s*/g, '')
+        .replace(/서울대 진학을\s*/g, '관련 진로 분야에 대한 ')
+        .replace(/하였다\./g, '함.')
+        .replace(/했다\./g, '함.')
+        .replace(/한다\./g, '함.')
+        .replace(/이다\./g, '임.');
+
+      editor.value = text;
+      stu.seotuk = text;
+      stu.manualEdited = true;
+      saveStudentsToBrowser();
+      evaluateVerification(text, stu.id);
+      renderStudentList();
+      showToast('금지어·주관적 표현 및 종결어미를 나이스 기준에 맞게 교정했습니다.', false);
+    };
+
+    window.saveCurrentSeotuk = function() {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      stu.seotuk = document.getElementById('seotukEditor').value;
+      stu.saved = true;
+      stu.manualEdited = true;
+      saveStudentsToBrowser();
+      renderStudentList();
+      evaluateVerification(stu.seotuk, stu.id);
+      showToast(`${stu.name}(${stu.num}) 학생의 세특이 저장되었습니다. (로컬 file:// 환경에서 영구 보관하려면 상단 [백업(JSON)]도 이용해 주세요)`, false);
+    };
+
+    window.copyCurrentSeotuk = function() {
+      const text = document.getElementById('seotukEditor').value;
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('현재 학생의 세특 문장이 클립보드에 복사되었습니다.', false);
+      }).catch(() => {
+        document.getElementById('seotukEditor').select();
+        document.execCommand('copy');
+        showToast('세특 문장이 복사되었습니다.', false);
+      });
+    };
+
+    // JSON 백업 및 불러오기
+    window.exportBackupJSON = function() {
+      const blob = new Blob([JSON.stringify(appState.students, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LabLog_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('전체 학생 탐구·세특 기록이 JSON 파일로 백업되었습니다.', false);
+    };
+
+    document.getElementById('jsonImportInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed) || parsed.length === 0) throw new Error('형식 오류');
+          appState.students = parsed;
+          appState.selectedStudentId = parsed[0].id;
+          saveStudentsToBrowser();
+          renderStudentList();
+          renderSelectedStudent();
+          showToast(`백업 파일에서 ${parsed.length}명의 학생 기록을 복원했습니다.`, false);
+        } catch (err) {
+          showToast('올바른 LabLog JSON 백업 파일이 아닙니다.', false);
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    });
+
+    // 새 학생 기록으로 학급 명단에 누적 추가
+    window.openArchiveModal = function() {
+      const nextIdx = 10101 + appState.students.filter(s => !s.isLive).length;
+      document.getElementById('newStuNum').value = String(nextIdx);
+      document.getElementById('newStuName').value = '';
+      document.getElementById('archiveModal').classList.add('open');
+    };
+    window.closeArchiveModal = function() {
+      document.getElementById('archiveModal').classList.remove('open');
+    };
+    window.confirmArchiveStudent = function() {
+      const num = document.getElementById('newStuNum').value.trim();
+      const name = document.getElementById('newStuName').value.trim();
+      if (!num || !name) {
+        showToast('학번과 성명을 모두 입력해 주세요.', false);
+        return;
+      }
+      const sourceStu = appState.students.find(s => s.id === appState.selectedStudentId) || appState.students[0];
+      const cloned = JSON.parse(JSON.stringify(sourceStu));
+      cloned.id = `stu-${Date.now()}`;
+      cloned.isLive = false;
+      cloned.saved = true;
+      cloned.manualEdited = true;
+      cloned.num = num;
+      cloned.name = name;
+      cloned.seotuk = document.getElementById('seotukEditor').value;
+
+      appState.students.push(cloned);
+      appState.selectedStudentId = cloned.id;
+      saveStudentsToBrowser();
+      closeArchiveModal();
+      renderStudentList();
+      renderSelectedStudent();
+      showToast(`${name}(${num}) 학생이 학급 명단에 저장되었습니다.`, false);
+    };
+
+    window.resetAllDemoData = function() {
+      if (!confirm('브라우저에 저장된 편집 기록과 추가 학생 데이터를 초기화할까요?')) return;
+      try {
+        localStorage.removeItem(STORAGE_KEY_STUDENTS);
+        localStorage.removeItem('lablog_climate_latest');
+        localStorage.removeItem('lablog_pasteur_latest');
+        localStorage.removeItem('lablog_periodic_latest');
+      } catch (e) {}
+      initStudentsData();
+      appState.selectedStudentId = 'live-climate';
+      renderStudentList();
+      renderSelectedStudent();
+      showToast('초기 데모 상태로 복원되었습니다.', false);
+    };
+
+    function getSummaryTextForExcel(stu) {
+      const s = stu.summary;
+      if (stu.moduleId === 'climate') {
+        return `단계:${s.phase}단계 / 예산:${s.budgetUsed || 0}/${s.budgetLimit || 160}pt(${s.strategyType || '-'}) / 2100년:+${Number(s.finalTempRise).toFixed(1)}C / 폭염:${s.heatwave2100}일 / 목표달성:${s.neutralAchieved ? 'Y' : 'N'}`;
+      }
+      if (stu.moduleId === 'pasteur') {
+        const dec = s.studentDecision === 'accept' ? '채택' : s.studentDecision === 'reject' ? '기각수정' : '미판정';
+        return `등급:${s.grade} / 예측일치:${s.predictionMatchCount ?? '-'}/4 / 가설판정:${dec}(${s.decisionLogical ? '타당' : '검토'}) / 변인:${s.designScore}점 / 정량:${s.accuracyScore}점`;
+      }
+      return `상태:${s.completed ? '완료' : s.phase} / 오배치수정:${s.step1ErrorChecks || 0}회 / 성질예측:${s.solvedCount || 0}/3(오답 ${s.step2Mistakes || 0}회)`;
+    }
+
+    function getStudentWritingForExcel(stu) {
+      const s = stu.summary;
+      if (stu.moduleId === 'climate') {
+        const parts = [];
+        if (s.essayText) parts.push(`[원인분석] ${s.essayText}`);
+        if (s.policyEssayText) parts.push(`[정책근거] ${s.policyEssayText}`);
+        if (s.actionPlanText) parts.push(`[실천방안] ${s.actionPlanText}`);
+        return parts.join(' / ');
+      }
+      if (stu.moduleId === 'pasteur') {
+        return s.conclusionText ? `[결론서술] ${s.conclusionText}` : '';
+      }
+      return '';
+    }
+
+    window.exportClassCSV = function() {
+      const header = ['학번', '성명', '탐구 단원', '성취기준', '수행점수', '수준', '탐구 로그 요약', '학생 서술 원문', 'NEIS 바이트', '과목별 세부능력 및 특기사항'];
+      const rows = appState.students.map(stu => {
+        const modName = stu.moduleId === 'climate'
+          ? '1-2-4 기후변화 데이터 분석'
+          : stu.moduleId === 'pasteur'
+          ? '1-2-2 파스퇴르 연역적 탐구'
+          : '1-1-3 주기율표 배치 및 예측';
+        const bytes = calcNeisBytes(stu.seotuk || '');
+        const summaryNote = getSummaryTextForExcel(stu).replace(/"/g, '""');
+        const writingNote = getStudentWritingForExcel(stu).replace(/"/g, '""').replace(/\r?\n/g, ' ');
+        const cleanText = (stu.seotuk || '').replace(/"/g, '""').replace(/\r?\n/g, ' ');
+        return [
+          `"${stu.num}"`, `"${stu.name}"`, `"${modName}"`, `"${stu.stdCode}"`,
+          stu.summary.score, `"${stu.level}"`, `"${summaryNote}"`, `"${writingNote}"`, bytes, `"${cleanText}"`
+        ].join(',');
+      });
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `LabLog_학급세특_${appState.students.length}명_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`총 ${appState.students.length}명의 탐구 기록·서술 원문·세특 엑셀(CSV) 파일이 다운로드되었습니다.`, false);
+    };
+
+    window.openPreviewModal = function(modId) {
+      const m = CURRICULUM_MODULES.find(item => item.id === modId);
+      if (!m) return;
+      document.getElementById('modalStdCode').innerText = `${m.code} · ${m.std}`;
+      document.getElementById('modalTitle').innerText = `${m.icon} ${m.title}`;
+      document.getElementById('modalDesc').innerText = m.desc;
+      document.getElementById('modalLogs').innerText = m.logSpec;
+      document.getElementById('modalSeotuk').innerText = m.sampleSeotuk;
+      document.getElementById('btnPreviewLaunch').onclick = () => {
+        closePreviewModal();
+        launchStudentModule(m.id);
+      };
+      document.getElementById('previewModal').classList.add('open');
+    };
+    window.closePreviewModal = function() {
+      document.getElementById('previewModal').classList.remove('open');
+    };
+
+    let toastTimer = null;
+    function showToast(msg, showActionBtn = true) {
+      const toast = document.getElementById('liveToast');
+      document.getElementById('toastMessage').innerText = msg;
+      toast.querySelector('.toast-btn').style.display = showActionBtn ? 'inline-block' : 'none';
+      toast.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 4800);
+    }
+
+    // =========================================================
+    // 9. 실시간 탐구 로그 수신기 (덮어쓰기 방지 로직 포함)
+    // =========================================================
+    function applyLivePayload(payload) {
+      if (!payload || payload.type !== 'LABLOG_UPDATE') return;
+      if (!['climate', 'pasteur', 'periodic'].includes(payload.moduleId)) return;
+
+      const targetId = `live-${payload.moduleId}`;
+      let stu = appState.students.find(s => s.id === targetId);
+
+      // [버그 수정] 실험 창을 새로 열 때 발생하는 초기 접속(탐구시작) 1건 신호가 기존 저장 기록을 덮어쓰지 않도록 보호
+      const incomingLogs = Array.isArray(payload.logs) ? payload.logs : [];
+      const isInitPingOnly = !payload.isFinalSubmit &&
+        incomingLogs.length <= 1 &&
+        (incomingLogs.length === 0 || incomingLogs[0].category === '탐구시작');
+
+      if (stu && isInitPingOnly) {
+        const existingMeaningfulLogs = stu.logs.filter(l => l.category !== '안내' && l.category !== '탐구시작').length;
+        if (existingMeaningfulLogs > 0 || stu.saved || stu.manualEdited || stu.summary.completed) {
+          return;
+        }
+      }
+
+      if (!stu) {
+        const metaMap = {
+          climate: {
+            name: '학생 A (기후변화 체험)',
+            stdCode: '[10과탐1-02-04]',
+            stdDesc: '기후변화 관련 실측 자료를 수집·해석하고, 미래 기후 변화 시나리오에 따른 대응 방안을 탐색할 수 있다.',
+            tags: ['quant', 'policy']
+          },
+          pasteur: {
+            name: '학생 A (파스퇴르 체험)',
+            stdCode: '[10과탐1-02-02]',
+            stdDesc: '역사적 과학 탐구 사례를 재현하여 가설 설정과 변인 통제에 기반한 연역적 탐구 방법을 수행할 수 있다.',
+            tags: ['hypo', 'control']
+          },
+          periodic: {
+            name: '학생 A (주기율표 체험)',
+            stdCode: '[10과탐1-01-03]',
+            stdDesc: '원소의 주기적 성질을 바탕으로 주기율표를 구성하고, 미발견 원소의 성질을 예측할 수 있다.',
+            tags: ['pattern', 'predict']
+          }
+        };
+        const m = metaMap[payload.moduleId];
+        stu = {
+          id: targetId,
+          isLive: true,
+          saved: false,
+          manualEdited: false,
+          num: '실시간',
+          name: m.name,
+          moduleId: payload.moduleId,
+          stdCode: payload.standardCode || m.stdCode,
+          stdDesc: m.stdDesc,
+          level: '중',
+          selectedTags: [...m.tags],
+          summary: payload.summary,
+          logs: incomingLogs,
+          seotuk: ''
+        };
+        appState.students.unshift(stu);
+      } else {
+        stu.summary = payload.summary;
+        if (incomingLogs.length > 0) stu.logs = incomingLogs;
+      }
+
+      const sc = Number(stu.summary.score || 0);
+      stu.level = sc >= 85 ? '상' : sc >= 60 ? '중' : '하';
+
+      if (stu.moduleId === 'climate') {
+        if ((stu.summary.mathMistakes > 0 || stu.summary.calcMistakes > 0 || stu.summary.budgetOverCount > 0) && !stu.selectedTags.includes('errfix')) {
+          stu.selectedTags.push('errfix');
+        }
+        if ((stu.summary.actionPlanText || '').length >= 10 && !stu.selectedTags.includes('sustain')) {
+          stu.selectedTags.push('sustain');
+        }
+      } else if (stu.moduleId === 'pasteur') {
+        if (stu.summary.studentDecision === 'reject' && stu.summary.decisionLogical && !stu.selectedTags.includes('revise')) {
+          stu.selectedTags.push('revise');
+        }
+      } else if (stu.moduleId === 'periodic') {
+        if (stu.summary.step1ErrorChecks > 0 && !stu.selectedTags.includes('persist')) {
+          stu.selectedTags.push('persist');
+        }
+      }
+
+      // 교사가 수동 저장해 둔 문장이 없을 때만 초안 자동 갱신
+      if (!stu.manualEdited) {
+        stu.seotuk = buildSeotukDraft(stu, appState.draftLength);
+      }
+      saveStudentsToBrowser();
+
+      if (appState.activeView === 'teacher') {
+        renderStudentList();
+        if (appState.selectedStudentId === stu.id) {
+          renderSelectedStudent();
+        }
+      } else if (payload.isFinalSubmit) {
+        const modLabel = payload.moduleId === 'pasteur' ? '파스퇴르 실험' : payload.moduleId === 'periodic' ? '주기율표 탐구' : '기후변화 탐구';
+        showToast(`${modLabel} 최종 탐구 로그(${stu.logs.length}건)가 수신되었습니다. 교사 대시보드에서 확인하세요.`, true);
+      }
+      updateTopStats();
+    }
+
+    function syncFromLocalStorage() {
+      if (!appState.storageAvailable) return;
+      ['lablog_climate_latest', 'lablog_pasteur_latest', 'lablog_periodic_latest'].forEach(key => {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.logs && parsed.logs.length > 0) {
+              applyLivePayload(parsed);
+            }
+          }
+        } catch (e) {}
+      });
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.data && event.data.type === 'LABLOG_UPDATE') {
+        applyLivePayload(event.data);
+      }
+    });
+
+    // 에디터 입력 시 즉시 자동 저장
+    document.getElementById('seotukEditor').addEventListener('input', (e) => {
+      const stu = appState.students.find(s => s.id === appState.selectedStudentId);
+      if (!stu) return;
+      stu.seotuk = e.target.value;
+      stu.manualEdited = true;
+      saveStudentsToBrowser();
+      evaluateVerification(e.target.value, stu.id);
+      renderStudentList();
+    });
+
+    // 초기화
+    initStudentsData();
+    renderHubModules();
+    renderStudentModPills();
+    syncFromLocalStorage();
+    renderStudentList();
+    renderSelectedStudent();
+    updateTopStats();
+  </script>
+</body>
+</html>

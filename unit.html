@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>도량형 연대기: 유척의 비밀</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Nanum+Myeongjo:wght@700&display=swap');
+        
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            margin: 0;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        .myeongjo { font-family: 'Nanum Myeongjo', serif; }
+        
+        .glass-panel {
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        #ui-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            z-index: 50;
+        }
+
+        .pointer-events-auto { pointer-events: auto; }
+
+        .brass-gradient {
+            background: linear-gradient(135deg, #e5c07b 0%, #d4a017 50%, #8b6d13 100%);
+            border: 2px solid #5d4a11;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .error-shake { animation: shake 0.2s ease-in-out 0s 2; }
+    </style>
+</head>
+<body>
+
+    <canvas id="mainCanvas"></canvas>
+
+    <div id="ui-layer">
+        <!-- 상단 네비게이션 및 대화창 통합 배치 -->
+        <div class="w-full max-w-4xl flex flex-col gap-4 pointer-events-auto">
+            <div class="flex justify-between items-center">
+                <button id="prev-btn" class="px-4 py-2 bg-white/10 hover:bg-white/20 rounded-xl text-sm transition-all border border-white/20 text-white shadow-lg">← 이전</button>
+                <div class="flex flex-col items-center">
+                    <h1 id="stage-title" class="text-xl font-bold text-yellow-400 drop-shadow-md">Step 1: 측정의 혼돈</h1>
+                    <p id="stage-desc" class="text-[10px] text-gray-300">과학적 표준의 필요성을 알아봅시다.</p>
+                </div>
+                <div class="glass-panel px-4 py-2 text-right">
+                    <span class="text-[10px] uppercase text-gray-400">현재 단위</span>
+                    <div id="unit-tag" class="text-sm font-bold text-white">뼘 (Span)</div>
+                </div>
+            </div>
+
+            <!-- 중앙 상단 대화창 -->
+            <div id="dialog-box" class="glass-panel p-5 border border-yellow-500/40 shadow-2xl">
+                <p id="dialog-text" class="text-center text-lg leading-relaxed text-white font-medium">캐릭터를 클릭하여 비단 길이를 재보세요.</p>
+                <div class="flex justify-center mt-3">
+                    <button id="action-btn" class="px-12 py-3 bg-yellow-500 hover:bg-yellow-600 text-black font-bold rounded-full transition-all shadow-xl shadow-yellow-500/30 transform hover:scale-105 active:scale-95">다음 단계로</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Intro Modal (Step 3) -->
+    <div id="info-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center hidden z-[300] p-6">
+        <div class="bg-[#fdfbf7] text-gray-900 w-full max-w-lg p-8 rounded-2xl shadow-2xl border-t-8 border-yellow-600 pointer-events-auto">
+            <h2 class="text-2xl font-bold text-center myeongjo mb-4 text-yellow-900">암행어사의 비밀 무기: 유척(鍮尺)</h2>
+            <div class="text-md leading-relaxed mb-8 space-y-4">
+                <p>조선의 탐관오리들은 세금을 더 걷기 위해 <b>'눈금이 긴 가짜 자'</b>를 사용하여 실제보다 더 많은 양을 걷었고,</p>
+                <p><b>'부피가 큰 그릇(되)'</b>을 사용하여 표준 양지에 옮겨 담은 뒤 남는 쌀들을 몰래 횡령했습니다.</p>
+                <p>이제 국왕이 하사한 <b>표준 유척</b>을 사용하여 탐관오리가 백성들의 고혈을 얼마나 빨아먹었는지 증명하십시오!</p>
+            </div>
+            <button id="close-info" class="w-full py-4 bg-yellow-600 text-white font-bold rounded-xl hover:bg-yellow-700 transition-all shadow-lg">수사 시작하기</button>
+        </div>
+    </div>
+
+    <!-- Final Report Modal -->
+    <div id="report-modal" class="fixed inset-0 bg-black/95 flex items-center justify-center hidden z-[200] p-4">
+        <div id="report-container" class="bg-[#f4ece1] text-gray-900 w-full max-w-md p-8 rounded-lg shadow-2xl border-4 border-yellow-800 pointer-events-auto">
+            <h2 class="text-2xl font-bold text-center myeongjo border-b-2 border-gray-400 pb-2 mb-6 text-yellow-900">암행어사 수사 최종 보고서</h2>
+            <div class="space-y-4 mb-6">
+                <div class="flex justify-between">
+                    <span>수사 대상:</span>
+                    <span class="font-bold">악덕 사또의 도량형</span>
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>횡령 비단 길이(m):</span>
+                    <input id="input-m" type="number" step="0.1" class="w-32 border-b-2 border-yellow-800 bg-transparent text-right outline-none font-bold" placeholder="0.0">
+                </div>
+                <div class="flex justify-between items-center">
+                    <span>횡령 쌀 무게(kg):</span>
+                    <input id="input-kg" type="number" step="0.1" class="w-32 border-b-2 border-yellow-800 bg-transparent text-right outline-none font-bold" placeholder="0.0">
+                </div>
+                
+                <p id="report-error" class="hidden text-red-600 text-xs font-bold text-center bg-red-50 p-2 rounded border border-red-200"></p>
+
+                <p class="text-[11px] text-gray-600 text-center leading-tight bg-yellow-50 p-2 rounded">
+                    * 힌트: 비단 1.5자 횡령 (현대 기준 1자 = 0.3m) <br> 
+                    * 힌트: 쌀 5되 횡령 (현대 기준 1되 = 1.8kg)
+                </p>
+            </div>
+            <button id="submit-report" class="w-full py-4 brass-gradient text-white font-bold rounded shadow-lg hover:brightness-110 transition-all">보고서 제출 (마패 출두)</button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * 도량형 연대기: 유척의 비밀
+         * 과학탐구실험 연계 원리:
+         * 1. 비표준 신체 단위(뼘)의 한계와 측정값의 불일치
+         * 2. 단위 혼용(미터 vs 야드)이 초래하는 정밀 과학·공학 프로젝트 실패
+         * 3. 표준 도량형(유척, 양지)을 통한 부정 측정 적발 및 SI 단위 변환
+         */
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const stageTitle = document.getElementById('stage-title');
+        const stageDesc = document.getElementById('stage-desc');
+        const dialogText = document.getElementById('dialog-text');
+        const actionBtn = document.getElementById('action-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const unitTag = document.getElementById('unit-tag');
+        const reportModal = document.getElementById('report-modal');
+        const infoModal = document.getElementById('info-modal');
+        const closeInfo = document.getElementById('close-info');
+        const reportError = document.getElementById('report-error');
+        const reportContainer = document.getElementById('report-container');
+
+        let width, height;
+        let step = 1;
+        let subStep = 0;
+        let particles = [];
+        let mouse = { x: 0, y: 0, isDown: false };
+        let launchTime = 0;
+
+        // 1단계 캐릭터 및 뼘 데이터
+        const characters = [
+            { id: 0, name: '어린이', emoji: '👶', span: 40, x: 0, y: 0, text: "내가 재면 15뼘이나 된다구!" },
+            { id: 1, name: '성인', emoji: '👨', span: 80, x: 0, y: 0, text: "나는 딱 7.5뼘이야!" },
+            { id: 2, name: '거인', emoji: '👹', span: 150, x: 0, y: 0, text: "난 4뼘이면 충분하지." }
+        ];
+        let selectedChar = null;
+
+        // 2단계 화성 탐사선 대화 시퀀스
+        const marsDialogs = [
+            { side: 'L', text: "화성 탐사를 위해 길이를 1000으로 맞춰줘!" },
+            { side: 'R', text: "알겠어, 완벽하게 다 만들었어. 그럼 발사한다!" },
+            { side: 'A', text: "LAUNCH" }, 
+            { side: 'L', text: "아니! 왜 화성에 가기도 전에 공중분해 된 거야?!" },
+            { side: 'R', text: "난 '야드'로 만들었는데? 넌 '미터'였어?!" },
+            { side: 'L', text: "단위 하나 틀린 거로 수많은 시간과 노력, 돈이 다 날아갔네..." }
+        ];
+
+        // 3단계 자 및 되(그릇) 상태
+        let rulers = {
+            standard: { x: 0, y: 0, w: 200, h: 40, isDragging: false },
+            fake: { x: 0, y: 0, w: 320, h: 45 }
+        };
+        let bowls = {
+            fake: { x: 0, y: 0, amount: 100 },
+            standard: { x: 0, y: 0, amount: 0 },
+            isPouring: false
+        };
+
+        // 이벤트 및 초기화 설정
+        function init() {
+            resize();
+            window.addEventListener('resize', resize);
+            canvas.addEventListener('mousedown', handleStart);
+            canvas.addEventListener('mousemove', handleMove);
+            canvas.addEventListener('mouseup', handleEnd);
+            canvas.addEventListener('touchstart', (e) => { e.preventDefault(); handleStart(e.touches[0]); });
+            canvas.addEventListener('touchmove', (e) => { e.preventDefault(); handleMove(e.touches[0]); });
+            canvas.addEventListener('touchend', handleEnd);
+
+            actionBtn.onclick = nextStep;
+            prevBtn.onclick = prevStep;
+            closeInfo.onclick = () => infoModal.classList.add('hidden');
+            
+            requestAnimationFrame(animate);
+        }
+
+        // 화면 크기에 맞춰 캔버스 및 요소 좌표 재계산
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            
+            characters.forEach((c, i) => {
+                c.x = (width / 4) * (i + 1);
+                c.y = height * 0.55;
+            });
+            
+            if (step === 3) {
+                rulers.fake.x = (width - rulers.fake.w) / 2;
+                rulers.fake.y = height * 0.5;
+                if (!rulers.standard.isDragging) {
+                    rulers.standard.x = width * 0.15;
+                    rulers.standard.y = height * 0.4;
+                }
+                bowls.fake.x = width * 0.35;
+                bowls.fake.y = height * 0.72;
+                bowls.standard.x = width * 0.65;
+                bowls.standard.y = height * 0.72;
+            }
+        }
+
+        // 다음 단계 또는 대화 진행
+        function nextStep() {
+            if (step === 2) {
+                if (subStep < marsDialogs.length - 1) {
+                    subStep++;
+                    if (subStep === 2) launchTime = Date.now();
+                    return;
+                }
+            }
+            step++;
+            subStep = 0;
+            updateStageUI();
+        }
+
+        // 이전 단계로 복귀
+        function prevStep() {
+            if (step > 1) {
+                step--;
+                subStep = 0;
+                updateStageUI();
+            }
+        }
+
+        // 단계별 UI 텍스트 및 모달 상태 갱신
+        function updateStageUI() {
+            selectedChar = null;
+            actionBtn.style.display = 'block';
+            
+            if (step === 1) {
+                stageTitle.innerText = "Step 1: 측정의 혼돈";
+                stageDesc.innerText = "비단을 각자의 기준으로 측정해볼까요?";
+                dialogText.innerText = "캐릭터를 클릭하여 비단 길이를 재보세요.";
+                unitTag.innerText = "뼘 (Span)";
+            } else if (step === 2) {
+                stageTitle.innerText = "Step 2: 화성 탐사선의 비극";
+                stageDesc.innerText = "단위 불일치가 초래한 대참사";
+                dialogText.innerText = "과학자들의 대화를 지켜보세요. (클릭하여 진행)";
+                unitTag.innerText = "Meter / Yard";
+            } else if (step === 3) {
+                stageTitle.innerText = "Step 3: 조선 과학 수사대";
+                stageDesc.innerText = "탐관오리의 가짜 도량형을 찾아내세요!";
+                dialogText.innerText = "유척을 드래그하여 가짜 자와 겹쳐보세요.";
+                actionBtn.style.display = 'none';
+                unitTag.innerText = "자(尺) / 되";
+                infoModal.classList.remove('hidden');
+                resize();
+            }
+        }
+
+        // 포인터 다운 / 터치 시작 처리
+        function handleStart(e) {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+            mouse.isDown = true;
+
+            if (step === 1) {
+                characters.forEach(c => {
+                    if (Math.hypot(mouse.x - c.x, mouse.y - c.y) < 60) selectedChar = c;
+                });
+            } else if (step === 3) {
+                if (mouse.x > rulers.standard.x && mouse.x < rulers.standard.x + rulers.standard.w &&
+                    mouse.y > rulers.standard.y && mouse.y < rulers.standard.y + rulers.standard.h) {
+                    rulers.standard.isDragging = true;
+                }
+                if (!bowls.isPouring && Math.hypot(mouse.x - bowls.fake.x, mouse.y - (bowls.fake.y + 40)) < 70) {
+                    if (bowls.fake.amount > 0) pourRice();
+                }
+            }
+        }
+
+        // 포인터 이동 / 터치 이동 처리
+        function handleMove(e) {
+            const rect = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - rect.left;
+            mouse.y = e.clientY - rect.top;
+
+            if (step === 3 && rulers.standard.isDragging) {
+                rulers.standard.x = mouse.x - rulers.standard.w / 2;
+                rulers.standard.y = mouse.y - rulers.standard.h / 2;
+            }
+        }
+
+        // 포인터 업 / 터치 종료 처리
+        function handleEnd() {
+            mouse.isDown = false;
+            if (step === 3) {
+                rulers.standard.isDragging = false;
+                if (Math.abs(rulers.standard.y - rulers.fake.y) < 40 && Math.abs(rulers.standard.x - rulers.fake.x) < 100) {
+                    dialogText.innerHTML = "<b>[적발]</b> 가짜 자가 표준 유척보다 훨씬 깁니다! <br> 이렇게 <b>더 많이 재서 백성의 비단을 횡령</b>했습니다. <br> 이제 <b>가짜 되(왼쪽)</b>를 클릭해 쌀을 옮겨보세요.";
+                }
+            }
+        }
+
+        // 가짜 되에서 표준 양지로 쌀 옮기기 애니메이션
+        function pourRice() {
+            bowls.isPouring = true;
+            const interval = setInterval(() => {
+                if (bowls.fake.amount > 0) {
+                    bowls.fake.amount -= 2;
+                    bowls.standard.amount += 1.3; 
+                    for (let i = 0; i < 3; i++) {
+                        particles.push({
+                            x: (bowls.fake.x + bowls.standard.x) / 2 + (Math.random() - 0.5) * 40,
+                            y: bowls.fake.y + (Math.random() * 20),
+                            vx: (Math.random() - 0.5) * 2,
+                            vy: 4,
+                            life: 1,
+                            color: '#f1f2f6'
+                        });
+                    }
+                } else {
+                    clearInterval(interval);
+                    bowls.isPouring = false;
+                    dialogText.innerHTML = "<b>[적발]</b> 가득 찬 가짜 되의 쌀을 표준 양지에 옮기니 남습니다! <br> 이 <b>남는 쌀들은 모두 탐관오리가 가로챈 횡령물</b>입니다. <br> 이제 보고서를 작성하여 처벌하십시오.";
+                    actionBtn.style.display = 'block';
+                    actionBtn.innerText = "수사 보고서 작성";
+                    actionBtn.onclick = () => reportModal.classList.remove('hidden');
+                }
+            }, 50);
+        }
+
+        // 메인 애니메이션 루프
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            ctx.globalAlpha = 1.0;
+
+            if (step === 1) renderStep1();
+            else if (step === 2) renderStep2();
+            else if (step === 3) renderStep3();
+            
+            particles.forEach((p, i) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.03;
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+                if (p.life <= 0) particles.splice(i, 1);
+            });
+
+            ctx.globalAlpha = 1.0;
+            requestAnimationFrame(animate);
+        }
+
+        // 말풍선 렌더링 함수
+        function drawBubble(text, x, y, color = 'white') {
+            ctx.globalAlpha = 1.0;
+            ctx.font = 'bold 16px Noto Sans KR';
+            const metrics = ctx.measureText(text);
+            const w = metrics.width + 30;
+            const h = 45;
+            const bx = x - w / 2;
+            const by = y - 110;
+
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 65);
+            ctx.lineTo(x - 10, y - 80);
+            ctx.lineTo(x + 10, y - 80);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.roundRect(bx, by, w, h, 12);
+            ctx.fill();
+            
+            ctx.fillStyle = 'black';
+            ctx.textAlign = 'center';
+            ctx.fillText(text, bx + w / 2, by + 28);
+        }
+
+        // Step 1 렌더링: 캐릭터별 뼘 비교
+        function renderStep1() {
+            ctx.fillStyle = '#1e272e';
+            ctx.fillRect(0, 0, width, height);
+
+            const clothW = width * 0.7 > 600 ? 600 : width * 0.7;
+            const startX = (width - clothW) / 2;
+            const centerY = height * 0.8;
+
+            const grad = ctx.createLinearGradient(startX, centerY, startX, centerY + 100);
+            grad.addColorStop(0, '#c0392b');
+            grad.addColorStop(0.5, '#e74c3c');
+            grad.addColorStop(1, '#962d22');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(startX, centerY, clothW, 100, 5);
+            ctx.fill();
+            
+            ctx.strokeStyle = 'rgba(255, 215, 0, 0.15)';
+            for (let i = 0; i < clothW; i += 25) {
+                ctx.beginPath();
+                ctx.moveTo(startX + i, centerY);
+                ctx.lineTo(startX + i + 15, centerY + 100);
+                ctx.stroke();
+            }
+
+            characters.forEach(c => {
+                ctx.globalAlpha = 1.0;
+                ctx.font = '80px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(c.emoji, c.x, c.y);
+                ctx.font = '18px Noto Sans KR';
+                ctx.fillStyle = 'white';
+                ctx.fillText(c.name, c.x, c.y + 45);
+                
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.fillRect(c.x - c.span / 2, c.y + 60, c.span, 10);
+                ctx.font = '12px Arial';
+                ctx.fillText(`1뼘: ${c.span}px`, c.x, c.y + 85);
+            });
+
+            if (selectedChar) {
+                drawBubble(selectedChar.text, selectedChar.x, selectedChar.y);
+                const count = Math.floor(clothW / selectedChar.span);
+                for (let i = 0; i < count; i++) {
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                    ctx.strokeRect(startX + i * selectedChar.span, centerY, selectedChar.span, 100);
+                    ctx.fillStyle = 'white';
+                    ctx.font = '11px Arial';
+                    ctx.fillText(i + 1, startX + i * selectedChar.span + selectedChar.span / 2, centerY + 20);
+                }
+            }
+        }
+
+        // Step 2 렌더링: 화성 탐사선 발사 및 단위 불일치 폭발
+        function renderStep2() {
+            ctx.fillStyle = '#050510';
+            ctx.fillRect(0, 0, width, height);
+            
+            ctx.beginPath();
+            ctx.arc(width * 0.85, height * 0.5, 130, 0, Math.PI * 2);
+            ctx.fillStyle = '#d35400';
+            ctx.fill();
+
+            ctx.font = '100px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('👨‍🔬', width * 0.2, height * 0.85);
+            ctx.fillText('🧑‍🔬', width * 0.4, height * 0.85);
+
+            const d = marsDialogs[subStep];
+            if (d.side === 'L') drawBubble(d.text, width * 0.2, height * 0.85, '#ecf0f1');
+            if (d.side === 'R') drawBubble(d.text, width * 0.4, height * 0.85, '#ecf0f1');
+
+            if (subStep >= 2) {
+                const elapsed = (Date.now() - launchTime) / 1000;
+                const shipX = width * 0.1 + elapsed * 200;
+                const shipY = height * 0.5 + Math.sin(elapsed * 2) * 30;
+
+                if (shipX > width * 0.5) {
+                    createExplosion(shipX, shipY, 'orange');
+                    ctx.font = '90px Arial';
+                    ctx.fillText('💥', shipX, shipY);
+                } else {
+                    ctx.font = '50px Arial';
+                    ctx.fillText('🚀', shipX, shipY);
+                }
+            }
+        }
+
+        // Step 3 렌더링: 유척 vs 가짜 자, 표준 양지 vs 가짜 되
+        function renderStep3() {
+            ctx.fillStyle = '#fdfbf7';
+            ctx.fillRect(0, 0, width, height);
+
+            // 가짜 자
+            ctx.fillStyle = '#8d6e63';
+            ctx.fillRect(rulers.fake.x, rulers.fake.y, rulers.fake.w, rulers.fake.h);
+            ctx.strokeStyle = '#3d3d3d';
+            for (let i = 0; i <= 10; i++) {
+                const mx = rulers.fake.x + (rulers.fake.w / 10) * i;
+                ctx.beginPath();
+                ctx.moveTo(mx, rulers.fake.y);
+                ctx.lineTo(mx, rulers.fake.y + 15);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#3d3d3d';
+            ctx.font = 'bold 15px Noto Sans KR';
+            ctx.textAlign = 'left';
+            ctx.fillText("탐관오리의 가짜 자 (눈금이 길어 더 많이 측정함)", rulers.fake.x, rulers.fake.y - 15);
+
+            // 표준 유척
+            const g = ctx.createLinearGradient(rulers.standard.x, rulers.standard.y, rulers.standard.x, rulers.standard.y + rulers.standard.h);
+            g.addColorStop(0, '#f9ca24');
+            g.addColorStop(1, '#f0932b');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.roundRect(rulers.standard.x, rulers.standard.y, rulers.standard.w, rulers.standard.h, 5);
+            ctx.fill();
+            ctx.strokeStyle = '#5d4a11';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            for (let i = 0; i <= 10; i++) {
+                const mx = rulers.standard.x + (rulers.standard.w / 10) * i;
+                ctx.beginPath();
+                ctx.moveTo(mx, rulers.standard.y);
+                ctx.lineTo(mx, rulers.standard.y + 10);
+                ctx.stroke();
+            }
+            ctx.fillStyle = '#5d4a11';
+            ctx.font = 'bold 16px myeongjo';
+            ctx.fillText("표준 유척(鍮尺)", rulers.standard.x + 10, rulers.standard.y + 30);
+
+            renderBowl(bowls.fake.x, bowls.fake.y, bowls.fake.amount, "가짜 되 (큼)", '#8d6e63');
+            renderBowl(bowls.standard.x, bowls.standard.y, bowls.standard.amount, "표준 양지", '#d4a017');
+
+            if (!bowls.isPouring && bowls.fake.amount === 100) {
+                ctx.fillStyle = 'rgba(0,0,0,0.6)';
+                ctx.font = 'bold 14px Noto Sans KR';
+                ctx.textAlign = 'center';
+                ctx.fillText("▲ 가짜 되를 클릭하여 쌀을 옮기세요", bowls.fake.x, bowls.fake.y + 150);
+            }
+        }
+
+        // 그릇(되/양지) 및 쌀 렌더링
+        function renderBowl(x, y, amount, label, color) {
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.ellipse(x, y, 70, 35, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillRect(x - 70, y, 140, 90);
+            ctx.beginPath();
+            ctx.ellipse(x, y + 90, 70, 35, 0, 0, Math.PI * 2);
+            ctx.fill();
+            
+            if (amount > 0) {
+                ctx.fillStyle = '#f1f2f6';
+                ctx.beginPath();
+                ctx.ellipse(x, y + 90 - amount * 0.8, 65, 30, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(x - 65, y + 90 - amount * 0.8, 130, amount * 0.8);
+            }
+            ctx.fillStyle = '#2c3e50';
+            ctx.font = 'bold 18px myeongjo';
+            ctx.textAlign = 'center';
+            ctx.fillText(label, x, y + 135);
+        }
+
+        // 파티클 생성 함수
+        function createExplosion(x, y, color) {
+            for (let i = 0; i < 15; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 12,
+                    vy: (Math.random() - 0.5) * 12,
+                    life: 1,
+                    color: color
+                });
+            }
+        }
+
+        // 최종 보고서 제출 및 SI 단위 정답 판정
+        document.getElementById('submit-report').onclick = () => {
+            const m = parseFloat(document.getElementById('input-m').value);
+            const kg = parseFloat(document.getElementById('input-kg').value);
+            
+            const targetM = 1.5 * 0.3; // 0.45m
+            const targetKg = 5 * 1.8;  // 9.0kg
+            
+            if (Math.abs(m - targetM) < 0.05 && Math.abs(kg - targetKg) < 0.1) {
+                reportError.classList.add('hidden');
+                reportModal.innerHTML = `
+                    <div class="text-center py-6">
+                        <div class="text-8xl mb-6">🔱</div>
+                        <h2 class="text-3xl font-bold myeongjo text-yellow-900 mb-6">암행어사 출두야!</h2>
+                        <p class="text-lg mb-8 leading-relaxed">
+                            정확한 <b>SI 단위 변환</b>으로 탐관오리의 죄를 입증했습니다.<br>
+                            비단 1.5자(${m.toFixed(2)}m)와 쌀 5되(${kg.toFixed(1)}kg)의 횡령을 <br> 낱낱이 밝혀 백성들의 억울함을 풀어주었습니다.
+                        </p>
+                        <div class="bg-yellow-100 p-5 rounded-xl mb-8 text-sm text-yellow-800 border border-yellow-200">
+                            "과학의 기초는 공정한 측정과 통일된 단위에 있습니다."
+                        </div>
+                        <button onclick="location.reload()" class="w-full py-4 brass-gradient text-white font-bold rounded-xl shadow-xl hover:brightness-110">새로운 수사 시작</button>
+                    </div>
+                `;
+                for (let i = 0; i < 5; i++) createExplosion(width / 2, height / 2, 'gold');
+            } else {
+                reportContainer.classList.add('error-shake');
+                setTimeout(() => reportContainer.classList.remove('error-shake'), 400);
+                
+                reportError.innerText = "수치가 정확하지 않습니다. 다시 계산해보세요!\n(힌트: 비단 1.5자 x 0.3m / 쌀 5되 x 1.8kg)";
+                reportError.classList.remove('hidden');
+            }
+        };
+
+        init();
+    </script>
+</body>
+</html>

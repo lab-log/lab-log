@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>우주 대환장 파티: 프톨레마이오스의 톱니바퀴 (천동설의 붕괴)</title>
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #0f172a; /* 우주 배경색 */
+            color: white;
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            touch-action: none;
+        }
+        #app-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #ui-header {
+            width: 100%;
+            max-width: 1000px;
+            padding: 0.8rem;
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+        
+        /* 캔버스 래퍼 및 캔버스 */
+        #canvas-wrapper {
+            width: 100%;
+            max-width: 1000px;
+            flex-grow: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            padding: 0 0.5rem;
+            min-height: 0;
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            background: #1e293b;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        /* 두 과학자의 대화 UI */
+        #dialogue-container {
+            width: 100%;
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid #475569;
+            border-radius: 0.8rem;
+            padding: 1rem;
+            margin-top: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .avatar {
+            font-size: 2.5rem;
+            background: #334155;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .speech-bubble {
+            background: #334155;
+            padding: 0.8rem 1.2rem;
+            border-radius: 1rem;
+            position: relative;
+            flex-grow: 1;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            border-style: solid;
+            border-width: 10px;
+            margin-top: -10px;
+        }
+        /* 왼쪽 화자 (프톨레마이오스) */
+        .speaker-left .speech-bubble {
+            background: #451a1a; border: 1px solid #7f1d1d; color: #fca5a5;
+        }
+        .speaker-left .speech-bubble::before {
+            left: -19px; border-color: transparent #7f1d1d transparent transparent;
+        }
+        /* 오른쪽 화자 (코페르니쿠스) */
+        .speaker-right { flex-direction: row-reverse; }
+        .speaker-right .speech-bubble {
+            background: #082f49; border: 1px solid #0c4a6e; color: #7dd3fc;
+        }
+        .speaker-right .speech-bubble::before {
+            right: -19px; border-color: transparent transparent transparent #0c4a6e;
+        }
+
+        /* 컨트롤 패널 */
+        .controls-panel {
+            width: 100%;
+            max-width: 1000px;
+            background: #1e293b;
+            padding: 1.2rem;
+            border-radius: 1rem;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 0.8rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid #334155;
+        }
+        
+        /* 슬라이더 스타일 */
+        input[type=range] { -webkit-appearance: none; width: 100%; background: transparent; }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; height: 28px; width: 28px; border-radius: 50%;
+            background: #38bdf8; cursor: pointer; margin-top: -10px;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5); transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 8px; cursor: pointer; background: #475569; border-radius: 4px;
+        }
+
+        /* 팝업 모달 */
+        #modal-overlay {
+            display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.8); z-index: 40; backdrop-filter: blur(5px);
+        }
+        #modal {
+            display: none; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #1e293b; padding: 2rem; border-radius: 1.5rem;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); z-index: 50;
+            max-width: 90%; width: 550px; border: 1px solid #475569; color: white;
+        }
+
+        /* 버튼 효과 */
+        .glow-btn { animation: pulse-glow 1.5s infinite alternate; }
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 10px #fcd34d, 0 0 20px #fcd34d; }
+            to { box-shadow: 0 0 20px #fbbf24, 0 0 40px #fbbf24; transform: scale(1.02); }
+        }
+        
+        .hidden-panel { display: none !important; }
+        
+        /* 결론 다시보기 버튼 */
+        #reviewBtn {
+            position: absolute; right: 1rem; top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="app-container">
+    <!-- UI 헤더 -->
+    <div id="ui-header">
+        <h1 id="title-text" class="text-2xl sm:text-3xl font-extrabold text-sky-400 mb-1">🪐 스테이지 1: 천동설의 늪</h1>
+        <p id="desc-text" class="text-sm sm:text-base text-gray-300">과학자들의 논쟁을 보며 슬라이더를 올려 관측 궤도를 맞춰보세요.</p>
+        
+        <button id="reviewBtn" class="hidden-panel bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2 px-4 rounded-lg shadow-lg text-sm transition border border-indigo-400">
+            📖 결론 다시 보기
+        </button>
+    </div>
+
+    <!-- 캔버스와 대화창 래퍼 -->
+    <div id="canvas-wrapper">
+        <!-- 우주 캔버스 -->
+        <canvas id="spaceCanvas" width="1000" height="450"></canvas>
+
+        <!-- 두 과학자의 대화 UI -->
+        <div id="dialogue-container" class="speaker-left">
+            <div class="avatar" id="speaker-emoji">🧔🏽‍♂️</div>
+            <div class="speech-bubble">
+                <p id="speaker-name" class="font-bold mb-1 text-xs opacity-75">프톨레마이오스 (천동설 지지자)</p>
+                <p id="speaker-text" class="font-medium">"음하하! 지구가 우주의 중심이라는 건 절대 진리요! 노란색 점선(역행 현상) 따위는 원을 추가해서 설명할 수 있소!"</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- [스테이지 1 컨트롤 패널] 천동설 -->
+    <div id="stage1-controls" class="controls-panel hidden-panel">
+        <div class="flex justify-between items-center px-2">
+            <span class="font-bold text-gray-200">덧붙인 억지 주전원(Epicycle): <span id="epicycleLevel" class="text-sky-400 text-2xl font-bold">0</span>개</span>
+        </div>
+        <input type="range" id="epicycleSlider" min="0" max="3" value="0" step="1">
+        
+        <button id="shiftBtn" class="hidden-panel mt-2 w-full bg-yellow-500 hover:bg-yellow-400 text-gray-900 font-bold py-3 px-4 rounded-xl transition-colors glow-btn text-lg shadow-lg">
+            💡 패러다임 전환: 중심을 태양으로 바꾸기 (지동설)
+        </button>
+    </div>
+
+    <!-- [스테이지 2 컨트롤 패널] 지동설 -->
+    <div id="stage2-controls" class="controls-panel hidden-panel">
+        <div class="grid grid-cols-2 gap-6">
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold text-blue-300">🌍 지구 공전 속도</span>
+                </div>
+                <input type="range" id="earthSpeedSlider" min="0.5" max="3" value="1.5" step="0.1">
+            </div>
+            <div>
+                <div class="flex justify-between items-center mb-2">
+                    <span class="font-bold text-red-400">🔴 화성 공전 속도</span>
+                </div>
+                <input type="range" id="marsSpeedSlider" min="0.2" max="1.5" value="0.8" step="0.1">
+            </div>
+        </div>
+        <div class="text-center mt-2 text-sm text-gray-300 bg-slate-800 p-2 rounded">
+            지구(안쪽 궤도)가 화성(바깥쪽 궤도)을 추월할 때, <b>상대적 시차</b>로 인해 역행 현상이 자연스럽게 나타납니다.
+        </div>
+    </div>
+</div>
+
+<!-- 팝업 모달 -->
+<div id="modal-overlay"></div>
+<div id="modal">
+    <h2 id="modal-title" class="text-2xl font-bold mb-4">결과</h2>
+    <div id="modal-desc" class="text-gray-200 mb-6 leading-relaxed text-[15px] sm:text-[16px] space-y-3">내용</div>
+    <button id="modal-close" class="w-full bg-sky-600 text-white font-bold py-3 rounded-lg hover:bg-sky-500 transition shadow-lg text-lg">확인</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('spaceCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // UI Elements
+    const epicycleSlider = document.getElementById('epicycleSlider');
+    const epicycleLevelText = document.getElementById('epicycleLevel');
+    const shiftBtn = document.getElementById('shiftBtn');
+    
+    const stage1Controls = document.getElementById('stage1-controls');
+    const stage2Controls = document.getElementById('stage2-controls');
+    const earthSpeedSlider = document.getElementById('earthSpeedSlider');
+    const marsSpeedSlider = document.getElementById('marsSpeedSlider');
+    
+    const titleText = document.getElementById('title-text');
+    const descText = document.getElementById('desc-text');
+    
+    // Dialogue Elements
+    const dialogueContainer = document.getElementById('dialogue-container');
+    const speakerEmoji = document.getElementById('speaker-emoji');
+    const speakerName = document.getElementById('speaker-name');
+    const speakerText = document.getElementById('speaker-text');
+
+    // Modal Elements
+    const modal = document.getElementById('modal');
+    const modalOverlay = document.getElementById('modal-overlay');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const reviewBtn = document.getElementById('reviewBtn');
+
+    // --- 앱 상태 변수 ---
+    let currentStage = 0; // 0: 인트로, 1: 천동설, 2: 지동설
+    let time = 0;
+    let obsTime = 0; // 실제 관측 데이터(유령 화성) 이동용 시간
+    let animationId = null;
+    let particles = [];
+    let stage1ModalTimer = null;
+    let stage2ModalTimer = null;
+    
+    // 궤적 배열
+    let marsTrailStage1 = [];
+    let apparentTrailStage2 = [];
+    
+    // 목표 궤적 (천동설에서 맞춰야 할 실제 관측 데이터)
+    let targetTrailPath = [];
+
+    // --- 변수 설정 (천동설 - Stage 1) ---
+    const s1_R0 = 120; // 대원(Deferent) 반지름
+    const s1_w0 = 0.5; // 대원 공전 속도
+    const epicycles = [
+        { r: 0, w: 0 },                                  // 0: 원본
+        { r: 40, w: 2 },                                 // 1: 주전원 1
+        { r: 40, w: 2, r2: 20, w2: -3 },                 // 2: 주전원 2
+        { r: 50, w: 2.5, r2: 25, w2: -4, r3: 15, w3: 6 } // 3: 주전원 3 (관측 데이터와 일치)
+    ];
+
+    // --- 변수 설정 (지동설 - Stage 2) ---
+    const s2_Re = 80;  // 지구 궤도
+    const s2_Rm = 160; // 화성 궤도
+    let s2_we = 1.5;   // 지구 속도
+    let s2_wm = 0.8;   // 화성 속도
+    let overtakeStatus = 0;
+
+    // 초기 목표 궤적 계산
+    function precalculateTargetTrail() {
+        for(let t = 0; t < Math.PI * 4; t += 0.02) {
+            let cx = canvas.width / 2;
+            let cy = canvas.height / 2;
+            let x = cx + s1_R0 * Math.cos(s1_w0 * t);
+            let y = cy + s1_R0 * Math.sin(s1_w0 * t);
+            
+            const epi = epicycles[3];
+            x += epi.r * Math.cos(epi.w * t);
+            y += epi.r * Math.sin(epi.w * t);
+            x += epi.r2 * Math.cos(epi.w2 * t);
+            y += epi.r2 * Math.sin(epi.w2 * t);
+            x += epi.r3 * Math.cos(epi.w3 * t);
+            y += epi.r3 * Math.sin(epi.w3 * t);
+            
+            targetTrailPath.push({x, y});
+        }
+    }
+    precalculateTargetTrail();
+
+    // --- 대화창 업데이트 함수 ---
+    function updateDialogue(speaker, text) {
+        dialogueContainer.classList.remove('speaker-left', 'speaker-right');
+        
+        if (speaker === 'ptolemy') {
+            dialogueContainer.classList.add('speaker-left');
+            speakerEmoji.innerText = '🧔🏽‍♂️';
+            speakerName.innerText = '프톨레마이오스 (천동설 지지자)';
+            speakerName.className = 'font-bold mb-1 text-xs opacity-75 text-red-200';
+        } else {
+            dialogueContainer.classList.add('speaker-right');
+            speakerEmoji.innerText = '👨‍🔬';
+            speakerName.innerText = '코페르니쿠스 (지동설 지지자)';
+            speakerName.className = 'font-bold mb-1 text-xs opacity-75 text-sky-200';
+        }
+        
+        speakerText.innerHTML = text;
+    }
+
+    // --- 모달 관리 함수 ---
+    function showModal(title, desc, typeColorClass, btnText, callback) {
+        modalTitle.innerHTML = title;
+        modalTitle.className = `text-2xl font-bold mb-4 ${typeColorClass}`;
+        modalDesc.innerHTML = desc;
+        
+        let oldBtn = document.getElementById('modal-close');
+        let newBtn = oldBtn.cloneNode(true);
+        newBtn.innerText = btnText;
+        oldBtn.parentNode.replaceChild(newBtn, oldBtn);
+        
+        newBtn.addEventListener('click', () => {
+            modal.style.display = 'none';
+            modalOverlay.style.display = 'none';
+            if (callback) callback();
+        });
+
+        modal.style.display = 'block';
+        modalOverlay.style.display = 'block';
+    }
+
+    // --- 렌더링 루프 ---
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
+        if (currentStage > 0) {
+            time += 0.015;
+            obsTime += 0.015; // 관측 데이터 유령 화성용 시간
+            if(obsTime >= Math.PI * 4) obsTime = 0; // 루프
+        }
+
+        if (currentStage === 0) drawIntroBackground();
+        else if (currentStage === 1) renderStage1();
+        else if (currentStage === 2) renderStage2();
+
+        drawParticles();
+        animationId = requestAnimationFrame(animate);
+    }
+
+    // --- [Stage 0] 인트로 ---
+    function drawIntroBackground() {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        ctx.beginPath(); ctx.arc(cx, cy, s1_R0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)'; ctx.stroke();
+        drawPlanet(cx, cy, 25, '🌍', '지구');
+        drawPlanet(cx + s1_R0, cy, 15, '🔴', '화성');
+    }
+
+    // --- [Stage 1] 천동설 렌더링 ---
+    function renderStage1() {
+        const cx = canvas.width / 2;
+        const cy = canvas.height / 2;
+        const level = parseInt(epicycleSlider.value);
+        const epi = epicycles[level];
+
+        // 1. 관측 데이터 (노란색 점선) - 절대 진리
+        ctx.beginPath();
+        for(let i = 0; i < targetTrailPath.length; i++) {
+            const p = targetTrailPath[i];
+            if(i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = 'rgba(252, 211, 77, 0.5)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        // 실제 관측된 유령 화성이 역행 궤도를 반복해서 이동
+        const obsIdx = Math.floor((obsTime / (Math.PI * 4)) * targetTrailPath.length);
+        if (targetTrailPath[obsIdx]) {
+            const obsP = targetTrailPath[obsIdx];
+            ctx.globalAlpha = 0.8;
+            drawPlanet(obsP.x, obsP.y, 18, '👻', '');
+            ctx.globalAlpha = 1.0;
+            ctx.fillStyle = '#fcd34d';
+            ctx.font = 'bold 12px Pretendard';
+            ctx.fillText('↑ 실제 관측된 거꾸로 가는 화성!', obsP.x, obsP.y - 30);
+        }
+
+        // 2. 중심 지구
+        drawPlanet(cx, cy, 25, '🌍', '지구 (고정)');
+
+        // 3. 천동설 기반의 대원(Deferent)
+        ctx.beginPath(); ctx.arc(cx, cy, s1_R0, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.4)'; ctx.lineWidth = 1; ctx.stroke();
+
+        let curX = cx + s1_R0 * Math.cos(s1_w0 * time);
+        let curY = cy + s1_R0 * Math.sin(s1_w0 * time);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(curX, curY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.stroke();
+
+        // 4. 주전원 누적 계산 (억지로 끼워맞추기)
+        if (level >= 1) {
+            ctx.beginPath(); ctx.arc(curX, curY, epi.r, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; ctx.stroke();
+            let nextX = curX + epi.r * Math.cos(epi.w * time); let nextY = curY + epi.r * Math.sin(epi.w * time);
+            ctx.beginPath(); ctx.moveTo(curX, curY); ctx.lineTo(nextX, nextY); ctx.stroke(); curX = nextX; curY = nextY;
+        }
+        if (level >= 2) {
+            ctx.beginPath(); ctx.arc(curX, curY, epi.r2, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; ctx.stroke();
+            let nextX = curX + epi.r2 * Math.cos(epi.w2 * time); let nextY = curY + epi.r2 * Math.sin(epi.w2 * time);
+            ctx.beginPath(); ctx.moveTo(curX, curY); ctx.lineTo(nextX, nextY); ctx.stroke(); curX = nextX; curY = nextY;
+        }
+        if (level >= 3) {
+            ctx.beginPath(); ctx.arc(curX, curY, epi.r3, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)'; ctx.stroke();
+            let nextX = curX + epi.r3 * Math.cos(epi.w3 * time); let nextY = curY + epi.r3 * Math.sin(epi.w3 * time);
+            ctx.beginPath(); ctx.moveTo(curX, curY); ctx.lineTo(nextX, nextY); ctx.stroke(); curX = nextX; curY = nextY;
+        }
+
+        // 5. 시뮬레이션 되는 궤적 (천동설 이론)
+        marsTrailStage1.push({x: curX, y: curY});
+        if (marsTrailStage1.length > 300) marsTrailStage1.shift();
+
+        ctx.beginPath();
+        for(let i = 0; i < marsTrailStage1.length; i++) {
+            const p = marsTrailStage1[i];
+            if(i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = '#f87171'; ctx.lineWidth = 3; ctx.stroke();
+
+        drawPlanet(curX, curY, 15, '🔴', '이론 속 화성');
+    }
+
+    // --- [Stage 2] 지동설 렌더링 ---
+    function renderStage2() {
+        const leftCx = canvas.width * 0.25;
+        const cy = canvas.height / 2 + 20;
+        const rightCx = canvas.width * 0.75;
+
+        // 분할선
+        ctx.beginPath(); ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+        ctx.strokeStyle = 'rgba(255,255,255,0.1)'; ctx.stroke();
+
+        ctx.fillStyle = '#94a3b8'; ctx.font = '16px Pretendard'; ctx.textAlign = 'center';
+        ctx.fillText('☀️ 태양 중심 (새로운 패러다임)', leftCx, 30);
+        ctx.fillText('🌍 지구에서 본 화성 (관측 결과)', rightCx, 30);
+
+        // --- 좌측: 태양 중심 ---
+        drawPlanet(leftCx, cy, 30, '☀️', '태양');
+        ctx.beginPath(); ctx.arc(leftCx, cy, s2_Re, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(56, 189, 248, 0.2)'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(leftCx, cy, s2_Rm, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(248, 113, 113, 0.2)'; ctx.stroke();
+
+        s2_we = parseFloat(earthSpeedSlider.value);
+        s2_wm = parseFloat(marsSpeedSlider.value);
+
+        const ex = leftCx + s2_Re * Math.cos(s2_we * time); const ey = cy + s2_Re * Math.sin(s2_we * time);
+        const mx = leftCx + s2_Rm * Math.cos(s2_wm * time); const my = cy + s2_Rm * Math.sin(s2_wm * time);
+
+        drawPlanet(ex, ey, 18, '🌍', '지구'); drawPlanet(mx, my, 15, '🔴', '화성');
+
+        ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(mx, my);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+
+        // --- 우측: 지구 중심 겉보기 궤적 ---
+        drawPlanet(rightCx, cy, 25, '🌍', '지구(관찰자)');
+        
+        const relX = mx - ex; const relY = my - ey;
+        const appX = rightCx + relX; const appY = cy + relY;
+
+        apparentTrailStage2.push({x: appX, y: appY});
+        if (apparentTrailStage2.length > 500) apparentTrailStage2.shift();
+
+        ctx.beginPath();
+        for(let i = 0; i < apparentTrailStage2.length; i++) {
+            const p = apparentTrailStage2[i];
+            if(i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+        }
+        ctx.strokeStyle = '#fcd34d'; ctx.lineWidth = 3; ctx.stroke(); // 관측 데이터와 동일한 노란색으로 강조
+
+        drawPlanet(appX, appY, 15, '🔴', '화성(관측된 역행)');
+
+        // --- 지동설 판정 로직 (10초 딜레이 적용) ---
+        let totalAngleE = s2_we * time; let totalAngleM = s2_wm * time;
+        if (totalAngleE > totalAngleM && overtakeStatus === 0) overtakeStatus = 1; 
+        
+        if (overtakeStatus === 1 && (totalAngleE - totalAngleM) > Math.PI / 2.5) {
+            overtakeStatus = 2; 
+            stage2ModalTimer = setTimeout(showEpilogueModal, 10000); // 10초 딜레이
+        }
+    }
+
+    // --- 유틸리티 ---
+    function drawPlanet(x, y, radius, emoji, label) {
+        ctx.font = `${radius*1.5}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(emoji, x, y);
+        if(label) {
+            ctx.font = '12px Pretendard'; ctx.fillStyle = '#cbd5e1'; ctx.fillText(label, x, y + radius + 10);
+        }
+    }
+
+    function spawnParticles(x, y) {
+        for (let i = 0; i < 150; i++) {
+            particles.push({
+                x: x, y: y, vx: (Math.random() - 0.5) * 25, vy: (Math.random() - 1) * 25,
+                color: `hsl(${Math.random() * 60 + 40}, 100%, 60%)`, life: 1.0, decay: Math.random() * 0.015 + 0.005
+            });
+        }
+    }
+
+    function drawParticles() {
+        for (let i = particles.length - 1; i >= 0; i--) {
+            let p = particles[i];
+            p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.life -= p.decay;
+            ctx.globalAlpha = Math.max(0, p.life); ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
+            if (p.life <= 0) particles.splice(i, 1);
+        }
+        ctx.globalAlpha = 1.0;
+    }
+
+    // --- 최종 에필로그 모달 (재활용을 위해 분리) ---
+    function showEpilogueModal() {
+        showModal(
+            "🎉 대세는 지동설로! (과학의 본성)", 
+            `<div class='space-y-3'>
+                <p>아무런 억지(주전원) 없이 그저 <b>'중심을 태양으로 바꾼 것'</b>만으로 우리가 관측했던 역행(S자 궤도)이 우측 화면에 완벽하게 설명되었습니다!</p>
+                <div class='bg-green-900 bg-opacity-30 p-3 rounded border border-green-700'>
+                    <p class='text-green-300 text-sm font-bold'>결론: 과학은 절대 불변의 진리가 아닙니다.</p>
+                    <p class='text-green-200 text-sm mt-1'>새로운 관측 증거가 나타나고(역행 현상, 금성 위상 변화), 이를 더 단순명쾌하게 설명할 수 있는 새로운 이론이 등장하면, <b>과학의 패러다임은 언제든 변화(진화)합니다.</b></p>
+                </div>
+                <p>프톨레마이오스의 복잡한 톱니바퀴는 오컴의 면도날에 의해 잘려나갔고, 지동설이라는 새로운 패러다임이 세상을 지배하게 되었습니다.</p>
+            </div>`, 
+            "text-green-400",
+            "실험 종료",
+            () => {
+                spawnParticles(canvas.width/2, canvas.height/2);
+                reviewBtn.classList.remove('hidden-panel'); // 다시보기 버튼 활성화
+            }
+        );
+    }
+
+    reviewBtn.addEventListener('click', showEpilogueModal);
+
+    // --- 이벤트 리스너 ---
+    epicycleSlider.addEventListener('input', (e) => {
+        const val = parseInt(e.target.value);
+        epicycleLevelText.innerText = val;
+        marsTrailStage1 = []; 
+        
+        // 기존 예약된 타이머 취소 (슬라이더를 다시 움직였을 때 중복 방지)
+        if (stage1ModalTimer) {
+            clearTimeout(stage1ModalTimer);
+            stage1ModalTimer = null;
+        }
+        
+        // 티키타카 대화 업데이트
+        if (val === 0) {
+            updateDialogue('ptolemy', "음하하! 지구가 우주의 중심이라는 건 절대 진리요! 노란색 점선(역행 현상) 따위는 원을 추가해서 설명할 수 있소!");
+        } else if (val === 1) {
+            updateDialogue('copernicus', "프톨레마이오스 선생님, 원 위에 작은 원을 덧붙이셨군요. 하지만 아직 실제 궤도와는 많이 다른데요?");
+        } else if (val === 2) {
+            updateDialogue('ptolemy', "크흠... 조금 오차가 있군. 그렇다면 작은 원 위에 더 작은 원을 하나 더 달면 해결되오! 우주는 원래 심오한 법이니까!");
+        } else if (val === 3) {
+            updateDialogue('copernicus', "원을 3개나 겹치다니... 관측 결과를 억지로 끼워 맞춘 느낌입니다. 이렇게 <b>비정상적으로 복잡하고 기괴한 우주</b>가 과연 진리일까요?");
+            
+            // 한계점 모달 표시 (10초 딜레이)
+            stage1ModalTimer = setTimeout(() => {
+                showModal(
+                    "천동설의 한계와 위기", 
+                    "<div class='space-y-3'><p>원 위에 원을 3개나 덧붙여서 <b>어떻게든 억지로 관측 결과와 맞추긴 했습니다.</b></p><p>하지만 이것을 우주의 섭리라고 부를 수 있을까요? 이론이 <b>너무 기괴하고 복잡해졌습니다.</b></p><div class='bg-red-900 bg-opacity-30 border border-red-800 p-3 rounded'><p class='text-red-300 text-sm'>게다가 시간이 흘러 갈릴레이가 관측한 <b>'금성의 위상 변화'</b> 같은 결정적인 증거들은 이 복잡한 천동설 기어만으로는 도저히 설명할 수 없었죠.</p></div><p>결국, 기존 패러다임(천동설)은 심각한 위기를 맞았습니다.</p></div>", 
+                    "text-red-400",
+                    "발상의 전환: 중심 바꾸기",
+                    () => { shiftBtn.classList.remove('hidden-panel'); }
+                );
+            }, 10000);
+        }
+    });
+
+    shiftBtn.addEventListener('click', () => {
+        if (stage1ModalTimer) clearTimeout(stage1ModalTimer);
+        currentStage = 2;
+        time = 0; 
+        overtakeStatus = 0;
+        apparentTrailStage2 = [];
+        
+        stage1Controls.classList.add('hidden-panel');
+        stage2Controls.classList.remove('hidden-panel');
+        titleText.innerText = "☀️ 스테이지 2: 지동설의 평화";
+        titleText.classList.replace('text-sky-400', 'text-yellow-400');
+        descText.innerText = "중심을 태양으로 바꾼 우주입니다. 지구가 화성을 추월할 때 우측 화면을 보세요.";
+        
+        updateDialogue('copernicus', "자, 억지로 원을 추가하는 대신 <b>중심을 태양으로</b> 바꿔보았습니다. 지구의 공전 속도가 화성보다 빠르니, 지구가 화성을 <b>안쪽에서 추월할 때</b> 자연스럽게 역행이 발생합니다!");
+        
+        ctx.fillStyle = 'white'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    });
+
+    earthSpeedSlider.addEventListener('input', () => {
+        if (stage2ModalTimer) clearTimeout(stage2ModalTimer);
+        apparentTrailStage2 = [];
+        overtakeStatus = 0;
+    });
+    marsSpeedSlider.addEventListener('input', () => {
+        if (stage2ModalTimer) clearTimeout(stage2ModalTimer);
+        apparentTrailStage2 = [];
+        overtakeStatus = 0;
+    });
+
+    // --- 앱 초기 시작 ---
+    window.onload = () => {
+        animationId = requestAnimationFrame(animate); 
+        
+        showModal(
+            "🌌 천동설의 예상과 실제",
+            "<div class='text-left space-y-3'><p>과거 학자들은 <b>지구가 우주의 중심</b>이며 모든 행성이 완벽한 원을 그리며 돈다고 믿었습니다.</p><p>하지만 밤하늘을 관찰하자 충격적인 현상이 목격되었습니다. 화성이 가다가 <b>갑자기 뒤로 돌아가는 S자 궤도(역행)</b>를 그린 것입니다!</p><div class='bg-slate-800 p-3 rounded-lg border border-slate-600'><p class='text-sm text-gray-300'>이 역행 현상을 설명하기 위해, 기존 이론(천동설)을 포기하지 못했던 학자들이 얼마나 억지스러운 과정을 거쳤는지 두 과학자의 대화를 보며 직접 체험해보세요.</p></div></div>",
+            "text-sky-400",
+            "실험 시작하기 ➡️",
+            () => {
+                currentStage = 1; 
+                stage1Controls.classList.remove('hidden-panel');
+            }
+        );
+    };
+
+</script>
+</body>
+</html>

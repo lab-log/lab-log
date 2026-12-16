@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>비글호의 탐험 일지: 핀치새 부리의 비밀</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@700;900&display=swap');
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: #fdf6e3;
+      color: #3e2723;
+      margin: 0;
+    }
+    .font-serif-kr { font-family: 'Noto Serif KR', Georgia, serif; }
+    .notebook-bg {
+      background-image: repeating-linear-gradient(0deg, transparent, transparent 19px, rgba(139, 115, 85, 0.14) 20px);
+    }
+    .grid-paper {
+      background-image:
+        linear-gradient(to right, rgba(226, 209, 179, 0.45) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 209, 179, 0.45) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .dot-pattern {
+      background-image: radial-gradient(#8b7355 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+    }
+    @keyframes finchFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .finch-flying { animation: finchFloat 0.9s ease-in-out infinite; }
+    .point-tooltip { display: none; }
+    .scatter-point:hover .point-tooltip { display: block; }
+  </style>
+</head>
+<body class="min-h-screen pb-8 selection:bg-[#d2b48c] selection:text-white">
+
+  <nav class="bg-[#3e2723] text-[#fdfaf3] px-5 py-3.5 shadow-md flex justify-between items-center">
+    <div class="flex items-center gap-2 font-serif-kr font-bold text-lg sm:text-xl">
+      <span class="text-[#d2b48c]">📖</span>
+      <span>비글호 탐험 일지 <span class="text-xs sm:text-sm font-normal text-gray-300 ml-1">1-2-1 귀납적 추론</span></span>
+    </div>
+    <button id="navResetBtn" class="hidden text-xs bg-[#5c4033] hover:bg-[#8b7355] px-3 py-1.5 rounded text-[#fdfaf3] font-bold transition">
+      ↺ 처음으로
+    </button>
+  </nav>
+
+  <main id="appRoot" class="container mx-auto mt-4 px-4 max-w-6xl"></main>
+
+  <script>
+    (function () {
+      const VARIABLES = {
+        foodHardness: { label: '먹이 단단함 (섬)', max: 10 },
+        temperature: { label: '평균 기온 (섬)', max: 10 },
+        vegetation: { label: '식생 밀도 (섬)', max: 10 },
+        beakThickness: { label: '부리 두께 (새)', max: 10 },
+        birdSize: { label: '몸집 크기 (새)', max: 10 },
+        wingLength: { label: '날개 길이 (새)', max: 10 },
+        colorBrightness: { label: '깃털 밝기 (새)', max: 10 },
+        eyeSize: { label: '눈 크기 (새)', max: 10 }
+      };
+
+      const ISLANDS = [
+        { id: 'espanola', name: '에스파뇰라 섬', foodName: '크고 단단한 씨앗', foodHardness: 9, targetBeak: 9, temperature: 8, vegetation: 3, bg: '#e6d5b8' },
+        { id: 'santacruz', name: '산타크루즈 섬', foodName: '나무 껍질 속 벌레', foodHardness: 3, targetBeak: 3, temperature: 5, vegetation: 8, bg: '#d8c3a5' },
+        { id: 'pinzon', name: '핀손 섬', foodName: '중간 크기의 씨앗', foodHardness: 6, targetBeak: 6, temperature: 6, vegetation: 5, bg: '#e2d1b3' },
+        { id: 'isabela', name: '이사벨라 섬', foodName: '선인장 꽃과 열매', foodHardness: 4, targetBeak: 4, temperature: 9, vegetation: 4, bg: '#dac7a8' },
+        { id: 'fernandina', name: '페르난디나 섬', foodName: '부드러운 새순', foodHardness: 1, targetBeak: 2, temperature: 4, vegetation: 9, bg: '#d1bfae' }
+      ];
+
+      const SCENARIOS = [
+        { title: '대기근 발발!', desc: '비가 내리지 않아 모든 식물이 말라죽고, 바닥에 떨어진 매우 단단한 씨앗만 남았습니다.', newHardness: 9 },
+        { title: '우기 지속', desc: '몇 달간 비가 내려 땅이 부드러워지고, 흙 속의 부드러운 벌레들이 폭발적으로 번식했습니다.', newHardness: 2 },
+        { title: '선인장 만발', desc: '다른 식물은 병들어 죽었지만, 중간 정도 단단함의 선인장만 섬을 뒤덮었습니다.', newHardness: 5 },
+        { title: '화산 폭발 후유증', desc: '화산재가 땅을 덮어 연약한 식물은 멸종하고, 매우 두껍고 질긴 껍질을 가진 화산 지대 특화 열매만 살아남았습니다.', newHardness: 8 },
+        { title: '외래종 애벌레 대발생', desc: '폭풍우에 휩쓸려 온 외래종의 부드러운 애벌레가 섬 전역의 나무껍질 속에 폭발적으로 번식했습니다.', newHardness: 3 },
+        { title: '온화한 기후와 덤불숲', desc: '몇 년간 기후가 매우 온화해져, 중간 정도 단단함의 베리류 열매가 덤불숲마다 풍성하게 열렸습니다.', newHardness: 6 }
+      ];
+
+      const state = {
+        stage: 'login', // login | sampling | analysis | simulation
+        startTime: null,
+        currentIslandIdx: 0,
+        collectedData: [],
+        islandFinches: [],
+        xAxis: 'birdSize',
+        yAxis: 'temperature',
+        q1: '',
+        q2: '',
+        hypoError: '',
+        scenario: null,
+        predictedBeak: 5,
+        simSurvivals: null,
+        feedbackData: null,
+        animTimer: null
+      };
+
+      const rootEl = document.getElementById('appRoot');
+      const navResetBtn = document.getElementById('navResetBtn');
+
+      function stopAnim() {
+        if (state.animTimer) {
+          clearInterval(state.animTimer);
+          state.animTimer = null;
+        }
+      }
+
+      function renderFinchSVG(beakThickness, birdSize = 5, colorBrightness = 5, isFlying = false, fixedSize = null) {
+        const baseSize = fixedSize || (42 + birdSize * 3.8);
+        const beakW = 10 + beakThickness * 1.5;
+        const beakH = 5 + beakThickness * 1.2;
+        const lightness = Math.max(15, Math.min(75, 20 + colorBrightness * 4));
+        const wingPath = isFlying ? 'M 40 50 Q 20 20 30 40 Z' : 'M 40 50 Q 60 70 30 65 Z';
+
+        return `
+          <svg width="${baseSize}" height="${baseSize}" viewBox="0 0 100 100"
+               class="overflow-visible ${isFlying ? 'finch-flying' : ''}"
+               style="filter: drop-shadow(2px 4px 2px rgba(0,0,0,0.22));">
+            <path d="M 20 60 L 5 45 L 5 70 Z" fill="hsl(30, 40%, ${lightness}%)" stroke="#3e2723" stroke-width="1.5" />
+            <path d="${wingPath}" fill="hsl(30, 30%, ${Math.max(10, lightness - 10)}%)" stroke="#3e2723" stroke-width="1.5" />
+            <ellipse cx="45" cy="55" rx="25" ry="20" fill="hsl(30, 40%, ${lightness}%)" stroke="#3e2723" stroke-width="2" />
+            <circle cx="65" cy="40" r="15" fill="hsl(30, 40%, ${lightness}%)" stroke="#3e2723" stroke-width="2" />
+            <circle cx="70" cy="35" r="2" fill="#000" />
+            <path d="M 78 40 Q ${78 + beakW} ${40 - beakH / 2} ${78 + beakW} 40 Q ${78 + beakW} ${40 + beakH / 2} 75 45 Z"
+                  fill="#b59470" stroke="#3e2723" stroke-width="1.5" />
+            <path d="M 40 45 L 45 50 M 50 45 L 55 55 M 62 32 L 65 35" stroke="#3e2723" stroke-width="0.6" opacity="0.6" />
+          </svg>
+        `;
+      }
+
+      function generateFinches(island) {
+        const finches = [];
+        const count = Math.floor(Math.random() * 2) + 4;
+        for (let i = 0; i < count; i++) {
+          let beak = island.targetBeak + (Math.random() * 4 - 2);
+          beak = Math.max(1, Math.min(10, Math.round(beak * 10) / 10));
+          finches.push({
+            id: `finch_${Date.now()}_${i}_${Math.floor(Math.random() * 1000)}`,
+            beakThickness: beak,
+            birdSize: Math.max(1, Math.min(10, Math.round(Math.random() * 10))),
+            wingLength: Math.max(1, Math.min(10, Math.round(Math.random() * 10))),
+            colorBrightness: Math.max(1, Math.min(10, Math.round(Math.random() * 10))),
+            eyeSize: Math.max(1, Math.min(10, Math.round(Math.random() * 10))),
+            x: Math.random() * 72 + 12,
+            y: Math.random() * 62 + 16,
+            vx: (Math.random() - 0.5) * 1.8,
+            vy: (Math.random() - 0.5) * 1.8
+          });
+        }
+        state.islandFinches = finches;
+      }
+
+      function startExploration() {
+        stopAnim();
+        state.startTime = Date.now();
+        state.currentIslandIdx = 0;
+        state.collectedData = [];
+        state.q1 = '';
+        state.q2 = '';
+        state.hypoError = '';
+        state.simSurvivals = null;
+        state.feedbackData = null;
+        state.predictedBeak = 5;
+        state.xAxis = 'birdSize';
+        state.yAxis = 'temperature';
+        generateFinches(ISLANDS[0]);
+        state.stage = 'sampling';
+        render();
+      }
+
+      function render() {
+        stopAnim();
+        navResetBtn.classList.toggle('hidden', state.stage === 'login');
+        if (state.stage === 'login') renderIntro();
+        else if (state.stage === 'sampling') renderSampling();
+        else if (state.stage === 'analysis') renderAnalysis();
+        else if (state.stage === 'simulation') renderSimulation();
+      }
+
+      // ---------- 0. 인트로 ----------
+      function renderIntro() {
+        rootEl.innerHTML = `
+          <div class="flex flex-col items-center justify-center min-h-[78vh] p-8 bg-[#fdfaf3] border-4 border-[#8b7355] rounded-xl shadow-2xl relative overflow-hidden notebook-bg">
+            <div class="text-6xl mb-5">📖</div>
+            <h1 class="text-3xl sm:text-4xl font-black text-[#3e2723] mb-2 font-serif-kr text-center">비글호의 탐험 일지</h1>
+            <h2 class="text-lg sm:text-xl text-[#5c4033] mb-6 font-serif-kr italic">진화의 증거를 찾아서 (귀납적 탐구)</h2>
+            <p class="max-w-lg text-center text-sm sm:text-base text-[#5c4033] bg-white/80 p-4 rounded-lg border border-[#d2b48c] mb-8 leading-relaxed">
+              갈라파고스 5개 섬을 항해하며 핀치새의 8가지 생물·환경 변인을 직접 표집하고,<br />
+              다중 산점도 분석을 통해 자연선택설의 규칙성을 귀납적으로 발견해 보세요.
+            </p>
+            <button id="btnStartExp" class="w-full max-w-sm py-4 bg-[#8b7355] hover:bg-[#5c4033] text-[#fdfaf3] font-bold rounded-lg text-lg transition shadow-lg">
+              🧭 생물 표본 수집하러 가기
+            </button>
+          </div>
+        `;
+        document.getElementById('btnStartExp').addEventListener('click', startExploration);
+      }
+
+      // ---------- 1. 표집 및 관측 ----------
+      function renderSampling() {
+        const island = ISLANDS[state.currentIslandIdx];
+        const caughtInThisIsland = state.collectedData.filter(d => d.islandName === island.name).length;
+        const canProceed = caughtInThisIsland >= 2;
+
+        rootEl.innerHTML = `
+          <div class="flex flex-col h-[82vh]">
+            <div class="bg-[#fdfaf3] p-4 border-b-2 border-[#d2b48c] rounded-t-xl flex justify-between items-center shadow-sm">
+              <div>
+                <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr">🗺️ 단계 1: 표집 및 관측</h2>
+                <p class="text-[#5c4033] mt-1 text-sm sm:text-base">
+                  현재 위치: <strong class="text-[#8b7355]">${island.name}</strong> (${state.currentIslandIdx + 1} / ${ISLANDS.length})
+                  <span class="ml-2 text-xs bg-[#f4ebd0] px-2 py-0.5 rounded border border-[#d2b48c]">주된 먹이: ${island.foodName}</span>
+                </p>
+              </div>
+              <div class="text-right">
+                <p class="text-xs font-bold text-[#5c4033]">누적 수집 표본</p>
+                <p class="text-2xl font-black text-[#8b7355]" id="totalCaughtText">${state.collectedData.length} 마리</p>
+              </div>
+            </div>
+
+            <div id="islandArena" class="flex-grow relative overflow-hidden border-4 border-[#8b7355] mt-3 rounded-xl shadow-inner dot-pattern"
+                 style="background-color: ${island.bg};">
+              <div class="absolute top-4 left-4 bg-white/90 p-3 rounded-lg border border-[#8b7355] shadow z-10 max-w-md">
+                <h3 class="font-bold text-[#3e2723] text-sm">🔍 관찰 미션</h3>
+                <p class="text-xs sm:text-sm text-[#5c4033] mt-0.5">
+                  섬마다 최소 2마리씩 클릭해 표본을 기록하세요. (<strong id="islandCaughtText">${caughtInThisIsland}</strong>/2)<br />
+                  <span class="text-xs text-[#7c5e48]">부리 두께 외 몸집·깃털 밝기·기온 등 8종 데이터가 함께 기록됩니다.</span>
+                </p>
+              </div>
+
+              <div id="finchLayer">
+                ${state.islandFinches.map(f => `
+                  <div id="el-${f.id}" data-fid="${f.id}"
+                       class="finch-item absolute cursor-crosshair transition-transform hover:scale-110 active:scale-95"
+                       style="left:${f.x}%; top:${f.y}%;">
+                    ${renderFinchSVG(f.beakThickness, f.birdSize, f.colorBrightness, true)}
+                  </div>
+                `).join('')}
+              </div>
+
+              <div id="nextIslandWrap" class="absolute bottom-5 right-5 z-10 ${canProceed ? '' : 'hidden'}">
+                <button id="btnNextIsland" class="py-3 px-6 bg-[#8b7355] text-white font-bold rounded-full shadow-xl hover:bg-[#5c4033] transition animate-bounce">
+                  ${state.currentIslandIdx < ISLANDS.length - 1 ? '다음 섬으로 항해하기 →' : '데이터 분석실로 이동 →'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        // 클릭 이벤트 연결
+        rootEl.querySelectorAll('.finch-item').forEach(el => {
+          el.addEventListener('click', () => {
+            const fid = el.dataset.fid;
+            const finch = state.islandFinches.find(item => item.id === fid);
+            if (!finch) return;
+
+            state.collectedData.push({
+              id: finch.id,
+              islandName: island.name,
+              foodHardness: island.foodHardness,
+              temperature: island.temperature,
+              vegetation: island.vegetation,
+              beakThickness: finch.beakThickness,
+              birdSize: finch.birdSize,
+              wingLength: finch.wingLength,
+              colorBrightness: finch.colorBrightness,
+              eyeSize: finch.eyeSize
+            });
+            state.islandFinches = state.islandFinches.filter(item => item.id !== fid);
+            el.remove();
+
+            const nowIslandCnt = state.collectedData.filter(d => d.islandName === island.name).length;
+            document.getElementById('totalCaughtText').innerText = `${state.collectedData.length} 마리`;
+            document.getElementById('islandCaughtText').innerText = nowIslandCnt;
+            if (nowIslandCnt >= 2) {
+              document.getElementById('nextIslandWrap').classList.remove('hidden');
+            }
+          });
+        });
+
+        document.getElementById('btnNextIsland').addEventListener('click', () => {
+          if (state.currentIslandIdx < ISLANDS.length - 1) {
+            state.currentIslandIdx += 1;
+            generateFinches(ISLANDS[state.currentIslandIdx]);
+            render();
+          } else {
+            state.stage = 'analysis';
+            render();
+          }
+        });
+
+        // 부드러운 이동 루프 (DOM 좌표만 직접 갱신)
+        state.animTimer = setInterval(() => {
+          state.islandFinches.forEach(f => {
+            f.x += f.vx;
+            f.y += f.vy;
+            if (f.x < 6 || f.x > 84) f.vx *= -1;
+            if (f.y < 14 || f.y > 78) f.vy *= -1;
+            if (Math.random() < 0.05) {
+              f.vx = (Math.random() - 0.5) * 2.4;
+              f.vy = (Math.random() - 0.5) * 2.4;
+            }
+            const domEl = document.getElementById(`el-${f.id}`);
+            if (domEl) {
+              domEl.style.left = `${f.x}%`;
+              domEl.style.top = `${f.y}%`;
+            }
+          });
+        }, 55);
+      }
+
+      // ---------- 2&3. 다중 산점도 및 귀납적 추론 ----------
+      function renderAnalysis() {
+        const varOptions = Object.entries(VARIABLES)
+          .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
+          .join('');
+
+        rootEl.innerHTML = `
+          <div class="flex flex-col gap-4">
+            <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr bg-[#fdfaf3] p-3.5 rounded-lg shadow-sm border border-[#d2b48c]">
+              📊 단계 2&3: 데이터 다중 시각화 및 귀납적 추론 (총 ${state.collectedData.length}개 표본)
+            </h2>
+
+            <div class="flex flex-col lg:flex-row gap-4">
+              <!-- 산점도 패널 -->
+              <div class="flex-[3] bg-white p-4 rounded-xl border-2 border-[#8b7355] shadow-inner flex flex-col min-h-[450px]">
+                <div class="flex flex-wrap gap-4 mb-2 justify-center items-center bg-[#f9f6f0] p-2.5 rounded-lg">
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="font-bold text-red-700">Y축 변인:</span>
+                    <select id="yAxisSelect" class="border border-[#d2b48c] rounded p-1.5 bg-white font-bold">${varOptions}</select>
+                  </div>
+                  <span class="text-gray-400 font-bold">vs</span>
+                  <div class="flex items-center gap-2 text-sm">
+                    <span class="font-bold text-blue-700">X축 변인:</span>
+                    <select id="xAxisSelect" class="border border-[#d2b48c] rounded p-1.5 bg-white font-bold">${varOptions}</select>
+                  </div>
+                </div>
+
+                <div class="flex-grow relative bg-[#fdfaf3] border-l-4 border-b-4 border-[#3e2723] ml-14 mr-6 mt-4 mb-12 grid-paper min-h-[320px]">
+                  <span id="yAxisLabel" class="absolute -left-24 top-1/2 -translate-y-1/2 -rotate-90 text-base sm:text-lg font-black text-red-700 whitespace-nowrap">
+                    ${VARIABLES[state.yAxis].label} (0~10)
+                  </span>
+                  <span id="xAxisLabel" class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-base sm:text-lg font-black text-blue-700 whitespace-nowrap">
+                    ${VARIABLES[state.xAxis].label} (0~10)
+                  </span>
+
+                  <div id="scatterLayer" class="absolute inset-0"></div>
+                </div>
+              </div>
+
+              <!-- 다윈의 연구 노트 -->
+              <div class="flex-[2] bg-[#fdfaf3] p-6 rounded-xl border-2 border-[#d2b48c] shadow-lg flex flex-col justify-center">
+                <div class="text-4xl text-center mb-2">🪶</div>
+                <h3 class="text-xl font-bold text-[#3e2723] mb-4 text-center font-serif-kr">다윈의 연구 노트 정리</h3>
+
+                <div class="bg-white p-5 rounded-lg border border-dashed border-[#8b7355] text-base leading-loose text-[#3e2723]">
+                  "수집한 8종의 데이터를 교차 분석해 본 결과, 대부분의 특성은 무작위로 분포되어 있었지만 특정 변인 간에는 규칙성이 존재했다.<br /><br />
+                  섬에 있는 주된 먹이가
+                  <select id="q1Select" class="mx-1 p-1 border-b-2 border-red-500 bg-[#f9f6f0] font-bold text-red-700">
+                    <option value="">[선택]</option>
+                    <option value="부드러울수록" ${state.q1 === '부드러울수록' ? 'selected' : ''}>부드러울수록</option>
+                    <option value="단단할수록" ${state.q1 === '단단할수록' ? 'selected' : ''}>단단할수록</option>
+                  </select>
+                  생존에 유리한 핀치새의 부리는
+                  <select id="q2Select" class="mx-1 p-1 border-b-2 border-red-500 bg-[#f9f6f0] font-bold text-red-700">
+                    <option value="">[선택]</option>
+                    <option value="작고 얇다" ${state.q2 === '작고 얇다' ? 'selected' : ''}>작고 얇다</option>
+                    <option value="크고 두껍다" ${state.q2 === '크고 두껍다' ? 'selected' : ''}>크고 두껍다</option>
+                  </select>
+                  라는 결론을 내릴 수 있다."
+                </div>
+
+                <div id="hypoErrorBox" class="${state.hypoError ? '' : 'hidden'} mt-4 p-3.5 bg-red-50 border-l-4 border-red-500 text-red-800 text-sm font-bold rounded">
+                  ℹ️ ${state.hypoError}
+                </div>
+
+                <button id="btnToSim" class="mt-6 py-3.5 px-6 bg-[#3e2723] w-full text-white font-bold rounded-lg shadow-md hover:bg-[#2a1a17] transition">
+                  ✅ 규칙성 발견 및 시뮬레이션 돌입
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const xSel = document.getElementById('xAxisSelect');
+        const ySel = document.getElementById('yAxisSelect');
+        xSel.value = state.xAxis;
+        ySel.value = state.yAxis;
+
+        function drawScatterPoints() {
+          const layer = document.getElementById('scatterLayer');
+          document.getElementById('xAxisLabel').innerText = `${VARIABLES[state.xAxis].label} (0~10)`;
+          document.getElementById('yAxisLabel').innerText = `${VARIABLES[state.yAxis].label} (0~10)`;
+
+          layer.innerHTML = state.collectedData.map(d => {
+            const leftPct = (d[state.xAxis] / VARIABLES[state.xAxis].max) * 100;
+            const bottomPct = (d[state.yAxis] / VARIABLES[state.yAxis].max) * 100;
+            return `
+              <div class="scatter-point absolute w-4 h-4 bg-[#8b7355] rounded-full -translate-x-1/2 translate-y-1/2 shadow-md border-2 border-white cursor-pointer hover:scale-150 transition-transform"
+                   style="left:${leftPct}%; bottom:${bottomPct}%;">
+                <div class="point-tooltip absolute bottom-full left-1/2 -translate-x-1/2 mb-2 p-2 bg-[#3e2723] text-white text-xs rounded whitespace-nowrap z-20 shadow-lg">
+                  <strong>${d.islandName}</strong><br />
+                  ${VARIABLES[state.xAxis].label}: ${Number(d[state.xAxis]).toFixed(1)}<br />
+                  ${VARIABLES[state.yAxis].label}: ${Number(d[state.yAxis]).toFixed(1)}
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        drawScatterPoints();
+
+        xSel.addEventListener('change', (e) => { state.xAxis = e.target.value; drawScatterPoints(); });
+        ySel.addEventListener('change', (e) => { state.yAxis = e.target.value; drawScatterPoints(); });
+        document.getElementById('q1Select').addEventListener('change', (e) => { state.q1 = e.target.value; });
+        document.getElementById('q2Select').addEventListener('change', (e) => { state.q2 = e.target.value; });
+
+        document.getElementById('btnToSim').addEventListener('click', () => {
+          if (state.q1 === '단단할수록' && state.q2 === '크고 두껍다') {
+            state.hypoError = '';
+            state.scenario = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
+            state.simSurvivals = null;
+            state.feedbackData = null;
+            state.stage = 'simulation';
+            render();
+          } else {
+            state.hypoError = '수집한 데이터를 바탕으로 X, Y축을 변경해가며 명확한 경향성(규칙성)을 찾아내세요. 관련이 적은 변인들을 묶으면 가설이 성립하지 않습니다!';
+            renderAnalysis();
+          }
+        });
+      }
+
+      // ---------- 4. 환경 변화와 자연선택 시뮬레이션 ----------
+      function renderSimulation() {
+        if (!state.simSurvivals) {
+          rootEl.innerHTML = `
+            <div class="flex flex-col gap-4">
+              <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr bg-[#fdfaf3] p-3.5 rounded-lg shadow-sm border border-[#d2b48c]">
+                ⚠️ 단계 4: 환경 변화와 자연선택 시뮬레이션
+              </h2>
+
+              <div class="flex flex-col items-center justify-center bg-[#fdfaf3] rounded-xl border-2 border-[#8b7355] shadow-inner p-6 sm:p-10">
+                <div class="bg-red-50 text-red-900 p-6 rounded-xl border border-red-200 shadow mb-7 max-w-2xl text-center">
+                  <h3 class="text-2xl font-black mb-2">${state.scenario.title}</h3>
+                  <p class="text-base sm:text-lg">${state.scenario.desc}</p>
+                </div>
+
+                <div class="bg-white p-7 rounded-xl shadow border border-[#d2b48c] w-full max-w-md text-center">
+                  <h4 class="font-bold text-xl text-[#3e2723] mb-3">가설 기반 생존 예측</h4>
+                  <p class="text-[#5c4033] mb-6 text-sm">
+                    앞서 찾아낸 규칙성을 바탕으로,<br />이 변화된 환경에서 번성할 핀치새의 부리 두께를 수치로 예측하세요.
+                  </p>
+
+                  <div class="mb-7">
+                    <input type="range" id="beakRange" min="1" max="10" step="0.5" value="${state.predictedBeak}"
+                           class="w-full h-3 bg-[#e2d1b3] rounded-lg cursor-pointer accent-[#8b7355]" />
+                    <div class="flex justify-between items-center mt-2 text-sm font-bold text-[#8b7355]">
+                      <span>얇음 (1)</span>
+                      <span id="beakValText" class="text-2xl text-[#3e2723] border-b-2 border-[#3e2723] px-2">${state.predictedBeak}</span>
+                      <span>두꺼움 (10)</span>
+                    </div>
+                  </div>
+
+                  <button id="btnRunNatural" class="w-full py-4 bg-red-800 text-white font-bold rounded-lg hover:bg-red-900 transition shadow-lg text-lg">
+                    자연 선택 시뮬레이션 가동
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('beakRange').addEventListener('input', (e) => {
+            state.predictedBeak = parseFloat(e.target.value);
+            document.getElementById('beakValText').innerText = state.predictedBeak;
+          });
+
+          document.getElementById('btnRunNatural').addEventListener('click', () => {
+            const optimalBeak = state.scenario.newHardness;
+            const diff = Math.abs(state.predictedBeak - optimalBeak);
+            const accuracyScore = Math.max(0, 100 - diff * 12);
+            const timeSpentSeconds = state.startTime ? Math.floor((Date.now() - state.startTime) / 1000) : 60;
+            const timeBonus = Math.max(0, 30 - Math.floor(timeSpentSeconds / 20));
+            const totalScore = Math.round(accuracyScore + timeBonus);
+
+            const survivals = Array.from({ length: 10 }).map((_, i) => {
+              let randBeak = Math.random() * 10;
+              let isSurviving = Math.abs(randBeak - optimalBeak) <= 2;
+              if (i < 3) {
+                randBeak = Math.max(1, Math.min(10, state.predictedBeak + (Math.random() * 2 - 1)));
+                isSurviving = Math.abs(randBeak - optimalBeak) <= 2.5;
+              }
+              return { id: i, beakThickness: randBeak, isSurviving };
+            });
+
+            state.simSurvivals = survivals;
+            state.feedbackData = {
+              accuracyScore: Math.round(accuracyScore),
+              timeBonus,
+              totalScore,
+              survivingCount: survivals.filter(s => s.isSurviving).length,
+              optimalBeak,
+              predictedBeak: state.predictedBeak,
+              diff: diff.toFixed(1)
+            };
+            renderSimulation();
+          });
+          return;
+        }
+
+        const fb = state.feedbackData;
+        rootEl.innerHTML = `
+          <div class="flex flex-col gap-4">
+            <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr bg-[#fdfaf3] p-3.5 rounded-lg shadow-sm border border-[#d2b48c]">
+              🧬 단계 4: 자연선택 시뮬레이션 결과 (${state.scenario.title})
+            </h2>
+
+            <div class="flex flex-col md:flex-row gap-5">
+              <div class="flex-[2] flex flex-col items-center justify-center bg-zinc-900 rounded-xl p-6 border border-zinc-700 shadow-xl">
+                <h3 class="text-xl sm:text-2xl font-black text-white mb-5">세대 교체 결과 (10마리 군집)</h3>
+                <div class="w-full min-h-[250px] border border-zinc-800 bg-zinc-800 rounded-xl grid grid-cols-5 gap-3 p-4 items-center justify-items-center shadow-inner">
+                  ${state.simSurvivals.map(f => `
+                    <div class="flex flex-col items-center transition-all duration-700 ${f.isSurviving ? 'scale-110' : 'scale-75 opacity-20 grayscale'}">
+                      ${renderFinchSVG(f.beakThickness, 5, 5, false, 62)}
+                      <span class="text-[11px] font-bold mt-1 ${f.isSurviving ? 'text-emerald-400' : 'text-zinc-500'}">
+                        부리 ${f.beakThickness.toFixed(1)}
+                      </span>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+
+              <div class="flex-[1] bg-white rounded-xl border-2 border-[#8b7355] p-6 shadow-lg flex flex-col justify-between">
+                <div>
+                  <h3 class="text-xl font-bold text-[#3e2723] border-b-2 border-[#d2b48c] pb-2 mb-4">✅ 결과 분석 리포트</h3>
+                  <div class="space-y-3 text-sm text-[#5c4033]">
+                    <p class="bg-[#fdfaf3] p-3 rounded border border-[#e2d1b3]">
+                      <span class="block font-bold mb-1">🎯 최종 생존 개체 수</span>
+                      총 10마리 중 <strong class="text-xl text-green-600">${fb.survivingCount}마리</strong>가 자연선택되어 살아남았습니다.
+                    </p>
+                    <p class="bg-[#fdfaf3] p-3 rounded border border-[#e2d1b3]">
+                      <span class="block font-bold mb-1">📊 예측 오차 분석</span>
+                      이상적인 부리 두께는 <strong>${fb.optimalBeak}</strong>이며,<br />
+                      예측치(<strong>${fb.predictedBeak}</strong>)와의 오차는 <strong class="text-red-600">${fb.diff}</strong>입니다.
+                    </p>
+                    <div class="bg-[#f9f6f0] p-3 rounded border border-[#e2d1b3]">
+                      <span class="block font-bold mb-1">⭐ 점수 산출 내역</span>
+                      <ul class="list-disc pl-5 space-y-1">
+                        <li>예측 정확도: ${fb.accuracyScore}점</li>
+                        <li>탐구 소요 시간 보너스: +${fb.timeBonus}점</li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-6 text-center">
+                  <p class="text-sm text-gray-500 mb-1">최종 획득 점수</p>
+                  <p class="text-5xl font-black text-[#8b7355] mb-5">${fb.totalScore} <span class="text-xl">점</span></p>
+                  <button id="btnRetryAll" class="w-full py-3 bg-[#e2d1b3] text-[#3e2723] font-bold rounded-lg hover:bg-[#d2b48c] transition">
+                    ↺ 다시 탐구하기
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnRetryAll').addEventListener('click', () => {
+          state.stage = 'login';
+          render();
+        });
+      }
+
+      navResetBtn.addEventListener('click', () => {
+        state.stage = 'login';
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>뉴턴의 방구석 연구소 (프리즘 레이저 퍼즐)</title>
+    <style>
+        /* 전체 화면을 가득 채우는 어두운 배경과 터치 선택 방지 설정 */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #0b0c10;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: crosshair;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 스마트폰(RGB 3원색) 분산 시 사용할 고정 색상 배열
+        const SPECTRUM_3 = ['#ff0000', '#00ff00', '#0000ff'];
+        // 파티클 폭죽 연출용 무지개 색상 배열
+        const SPECTRUM_7 = ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'];
+
+        let width, height;
+        let currentStage = 1;
+        let objects = [];
+        let particles = [];
+        let draggedObj = null;
+        let successTriggered = false;
+
+        // UI 영역 크기 상수
+        const HEADER_HEIGHT = 60;
+        const INVENTORY_HEIGHT = 120;
+
+        // 편지 및 결과 안내 모달 상태
+        let modal = { active: false, title: "", desc: "", btnRect: { x: 0, y: 0, w: 0, h: 0 } };
+        let tabs = [];
+
+        // 캔버스 크기를 창 크기에 맞추고 UI 좌표를 재계산
+        function resize() {
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = width;
+            canvas.height = height;
+            updateUI_Layout();
+        }
+        window.addEventListener('resize', resize);
+
+        // ------------------------------------------------------------------
+        // 스테이지별 탐구 시나리오 및 광학 도구 배치 데이터
+        // ------------------------------------------------------------------
+        const STAGE_DATA = {
+            1: {
+                title: "Stage 1: 빛의 분산 (가설 설정)",
+                letter: "[관찰] 백색광이 유리 조각을 통과하며 무지개색으로 퍼지는 것을 보았소.\n[가설] 백색광은 원래 여러 색의 빛이 섞여 있는 것이 아닐까?\n\n하단의 '프리즘'을 드래그해 빛의 경로에 놓아 관찰해 보시오.",
+                setup: () => [
+                    { id: 'prism1', type: 'prism', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: 0.25 }
+                ]
+            },
+            2: {
+                title: "Stage 2: 결정적 실험 (가설 검증)",
+                letter: "[의문] 프리즘이 색을 '만든' 것일까, 아니면 빛을 '분리'한 것일까?\n[실험 설계] 이미 분리된 빨간색 빛만 슬릿으로 통과시켰소. 만약 프리즘이 색을 만들어내는 것이라면, 이 빨간 불빛도 다시 여러 색으로 나뉘어야 하오.\n\n단색광(빨간색) 앞에 '두 번째 프리즘'을 놓아 결과를 관찰하시오.",
+                setup: () => {
+                    let prismX = width * 0.3;
+                    let slitX = width * 0.5;
+                    // 빨간색 광선이 슬릿 위치에 도달하는 Y좌표를 수식으로 미리 계산
+                    let baseRef = 0.05;
+                    let spread = 0.25;
+                    let refOffsetRed = baseRef - (spread / 2);
+                    let hitY_at_slit = (height / 2) + refOffsetRed * (slitX - prismX);
+                    return [
+                        { id: 'prism1', type: 'prism', placed: true, fixed: true, x: prismX, y: height / 2, r: 45, angle: 0.25 },
+                        { id: 'slit', type: 'slit', placed: true, fixed: true, x: slitX, y: hitY_at_slit, r: 40, angle: 0 },
+                        { id: 'prism2', type: 'prism', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: -0.15 }
+                    ];
+                }
+            },
+            3: {
+                title: "Stage 3: 빛의 합성 (결론 도출)",
+                letter: "[새로운 가설] 분산된 빛을 다시 하나로 모으면 원래의 백색광이 될 것이다.\n\n분산된 빛의 경로에 '볼록 렌즈'를 배치하여 빛을 하나로 모아보시오. 우리의 가설을 확고히 증명할 시간이오!",
+                setup: () => [
+                    { id: 'prism1', type: 'prism', placed: true, fixed: true, x: width * 0.25, y: height / 2, r: 45, angle: 0.25 },
+                    { id: 'target', type: 'target', placed: true, fixed: true, x: width * 0.85, y: height / 2, r: 30, angle: 0 },
+                    { id: 'lens', type: 'lens', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: 0 }
+                ]
+            },
+            4: {
+                title: "Stage 4: 스마트폰 빛의 비밀",
+                letter: "미래의 발명품인 '스마트폰'의 하얀 화면을 광원으로 사용해보겠소.\n태양빛(백색광)과는 무엇이 다른지 프리즘을 놓아 확인하시오.\n\n디지털 화면의 백색광이 어떻게 구성되는지 밝혀내시오!",
+                setup: () => [
+                    { id: 'prism1', type: 'prism', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: 0.25 }
+                ]
+            }
+        };
+
+        // ------------------------------------------------------------------
+        // 마우스 및 터치 입력 처리
+        // ------------------------------------------------------------------
+        function getPointerPos(e) {
+            let rect = canvas.getBoundingClientRect();
+            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function isInside(pos, rect) {
+            return pos.x >= rect.x && pos.x <= rect.x + rect.w &&
+                   pos.y >= rect.y && pos.y <= rect.y + rect.h;
+        }
+
+        function onDown(e) {
+            let pos = getPointerPos(e);
+
+            // 모달이 떠 있는 상태에서는 확인 버튼 클릭만 처리
+            if (modal.active) {
+                if (isInside(pos, modal.btnRect)) {
+                    modal.active = false;
+                }
+                return;
+            }
+
+            // 상단 스테이지 탭 클릭 판정
+            for (let i = 0; i < tabs.length; i++) {
+                if (isInside(pos, tabs[i])) {
+                    setStage(i + 1);
+                    return;
+                }
+            }
+
+            // 이동 가능한 광학 도구 선택
+            for (let obj of objects) {
+                if (obj.fixed) continue;
+                let drawX = obj.placed ? obj.x : obj.invX;
+                let drawY = obj.placed ? obj.y : height - INVENTORY_HEIGHT / 2;
+                let dist = Math.hypot(pos.x - drawX, pos.y - drawY);
+                if (dist < obj.r + 15) {
+                    draggedObj = obj;
+                    break;
+                }
+            }
+        }
+
+        function onMove(e) {
+            if (!draggedObj) return;
+            let pos = getPointerPos(e);
+            draggedObj.x = pos.x;
+            draggedObj.y = pos.y;
+            draggedObj.placed = true;
+        }
+
+        function onUp() {
+            if (!draggedObj) return;
+            // 하단 인벤토리 영역에 내려놓으면 다시 인벤토리 상태로 되돌림
+            if (draggedObj.y > height - INVENTORY_HEIGHT) {
+                draggedObj.placed = false;
+            }
+            draggedObj = null;
+        }
+
+        canvas.addEventListener('mousedown', onDown);
+        canvas.addEventListener('mousemove', onMove);
+        canvas.addEventListener('mouseup', onUp);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(e); }, { passive: false });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); onMove(e); }, { passive: false });
+        canvas.addEventListener('touchend', (e) => { e.preventDefault(); onUp(e); }, { passive: false });
+
+        // ------------------------------------------------------------------
+        // 캔버스 UI 및 안내 모달 렌더링
+        // ------------------------------------------------------------------
+        function updateUI_Layout() {
+            let tabWidth = width > 600 ? 150 : width / 4;
+            let startX = (width - (tabWidth * 4)) / 2;
+            tabs = [];
+            for (let i = 0; i < 4; i++) {
+                tabs.push({
+                    x: startX + i * tabWidth,
+                    y: 10,
+                    w: tabWidth - 10,
+                    h: 40,
+                    text: `Stage ${i + 1}`
+                });
+            }
+        }
+
+        function drawUI() {
+            // 상단 헤더 바
+            ctx.fillStyle = 'rgba(31, 40, 51, 0.9)';
+            ctx.fillRect(0, 0, width, HEADER_HEIGHT);
+            ctx.beginPath();
+            ctx.moveTo(0, HEADER_HEIGHT);
+            ctx.lineTo(width, HEADER_HEIGHT);
+            ctx.strokeStyle = '#45a29e';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            // 스테이지 탭 버튼
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = 0; i < tabs.length; i++) {
+                let tab = tabs[i];
+                let isActive = (currentStage === i + 1);
+
+                if (isActive) {
+                    ctx.fillStyle = 'rgba(102, 252, 241, 0.2)';
+                    ctx.fillRect(tab.x, tab.y, tab.w, tab.h);
+                    ctx.strokeStyle = '#66fcf1';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(tab.x, tab.y, tab.w, tab.h);
+                    ctx.fillStyle = '#66fcf1';
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = '#66fcf1';
+                } else {
+                    ctx.fillStyle = 'transparent';
+                    ctx.fillRect(tab.x, tab.y, tab.w, tab.h);
+                    ctx.fillStyle = '#c5c6c7';
+                    ctx.shadowBlur = 0;
+                }
+                ctx.fillText(tab.text, tab.x + tab.w / 2, tab.y + tab.h / 2);
+                ctx.shadowBlur = 0;
+            }
+
+            // 하단 인벤토리 영역
+            let invY = height - INVENTORY_HEIGHT;
+            ctx.fillStyle = 'rgba(31, 40, 51, 0.8)';
+            ctx.fillRect(0, invY, width, INVENTORY_HEIGHT);
+            ctx.beginPath();
+            ctx.moveTo(0, invY);
+            ctx.lineTo(width, invY);
+            ctx.strokeStyle = '#66fcf1';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.5)';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('도구를 드래그하여 빛의 경로에 배치하세요 ⬇️', width / 2, invY - 15);
+
+            // 가상 실험 한계 안내 문구
+            ctx.fillStyle = 'rgba(255, 200, 100, 0.7)';
+            ctx.font = '12px sans-serif';
+            ctx.fillText('💡 가상 실험 안내: 실제 빛의 분산은 분리된 선이 아니라 끊어짐 없는 연속적인 색의 띠(연속 스펙트럼)로 나타납니다.', width / 2, invY - 35);
+        }
+
+        // 줄바꿈이 적용된 텍스트의 총 높이를 계산
+        function measureWrapTextHeight(context, text, maxWidth, lineHeight) {
+            let lines = text.split('\n');
+            let totalHeight = 0;
+            for (let i = 0; i < lines.length; i++) {
+                let words = lines[i].split(' ');
+                let line = '';
+                for (let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' ';
+                    let metrics = context.measureText(testLine);
+                    if (metrics.width > maxWidth && n > 0) {
+                        line = words[n] + ' ';
+                        totalHeight += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                totalHeight += lineHeight;
+            }
+            return totalHeight;
+        }
+
+        // 여러 줄 텍스트를 너비에 맞춰 출력
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            let lines = text.split('\n');
+            for (let i = 0; i < lines.length; i++) {
+                let words = lines[i].split(' ');
+                let line = '';
+                for (let n = 0; n < words.length; n++) {
+                    let testLine = line + words[n] + ' ';
+                    let metrics = context.measureText(testLine);
+                    if (metrics.width > maxWidth && n > 0) {
+                        context.fillText(line, x, y);
+                        line = words[n] + ' ';
+                        y += lineHeight;
+                    } else {
+                        line = testLine;
+                    }
+                }
+                context.fillText(line, x, y);
+                y += lineHeight;
+            }
+        }
+
+        // 본문 길이에 따라 높이가 자동 조절되는 편지/결과 모달 그리기
+        function drawModal() {
+            if (!modal.active) return;
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+            ctx.fillRect(0, 0, width, height);
+
+            let boxW = Math.min(500, width * 0.9);
+            ctx.font = '18px sans-serif';
+            let textHeight = measureWrapTextHeight(ctx, modal.desc, boxW - 60, 26);
+
+            let boxH = 130 + textHeight + 90;
+            let boxX = (width - boxW) / 2;
+            let boxY = (height - boxH) / 2;
+
+            ctx.fillStyle = '#fdf6e3';
+            ctx.shadowBlur = 30;
+            ctx.shadowColor = 'rgba(255,255,255,0.2)';
+            ctx.fillRect(boxX, boxY, boxW, boxH);
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = '#8b7d6b';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(boxX, boxY, boxW, boxH);
+
+            ctx.font = '40px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('📜', boxX + boxW / 2, boxY + 40);
+
+            ctx.fillStyle = '#5c4a3d';
+            ctx.font = 'bold 24px sans-serif';
+            ctx.fillText(modal.title, boxX + boxW / 2, boxY + 80);
+
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.moveTo(boxX + 30, boxY + 100);
+            ctx.lineTo(boxX + boxW - 30, boxY + 100);
+            ctx.strokeStyle = '#ccc';
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = '#333';
+            ctx.font = '18px sans-serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            wrapText(ctx, modal.desc, boxX + 30, boxY + 130, boxW - 60, 26);
+
+            let btnW = 120, btnH = 40;
+            let btnX = boxX + (boxW - btnW) / 2;
+            let btnY = boxY + boxH - 70;
+            modal.btnRect = { x: btnX, y: btnY, w: btnW, h: btnH };
+
+            ctx.fillStyle = '#5c4a3d';
+            ctx.fillRect(btnX, btnY, btnW, btnH);
+            ctx.fillStyle = 'white';
+            ctx.font = '16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('확인', btnX + btnW / 2, btnY + btnH / 2);
+        }
+
+        // ------------------------------------------------------------------
+        // 광학 기기 및 빛의 경로 렌더링
+        // ------------------------------------------------------------------
+        function drawGlowLine(x1, y1, x2, y2, color, thickness, rayType) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+
+            if (rayType === 'white') {
+                // 백색광: 바깥쪽 은은한 빛 번짐 + 중앙 밝은 백색 코어
+                ctx.lineWidth = thickness + 8;
+                ctx.strokeStyle = 'rgba(150, 255, 255, 0.2)';
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = '#ccffff';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.lineWidth = thickness;
+                ctx.strokeStyle = '#ffffff';
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = '#ffffff';
+                ctx.stroke();
+            } else {
+                // 분산된 색광 및 단색 레이저 광선
+                ctx.lineWidth = thickness;
+                ctx.strokeStyle = color;
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = color;
+                ctx.stroke();
+
+                ctx.lineWidth = Math.max(1, thickness * 0.4);
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawObject(obj) {
+            let drawX = obj.placed ? obj.x : obj.invX;
+            let drawY = obj.placed ? obj.y : height - INVENTORY_HEIGHT / 2;
+
+            ctx.save();
+            ctx.translate(drawX, drawY);
+
+            if (obj.angle) {
+                ctx.rotate(obj.angle);
+            }
+
+            ctx.shadowBlur = 15;
+            ctx.shadowColor = obj.placed ? 'rgba(102, 252, 241, 0.5)' : 'rgba(255, 255, 255, 0.2)';
+            ctx.lineWidth = 2;
+
+            if (obj.type === 'prism') {
+                ctx.beginPath();
+                ctx.moveTo(0, -obj.r);
+                ctx.lineTo(obj.r, obj.r - 10);
+                ctx.lineTo(-obj.r, obj.r - 10);
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
+                ctx.strokeStyle = 'rgba(102, 252, 241, 0.8)';
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowBlur = 0;
+                ctx.fillText('🔺', 0, 5);
+            } else if (obj.type === 'slit') {
+                // 중앙 틈새(±6px)를 남기고 위아래 차폐판 배치
+                ctx.fillStyle = '#444';
+                ctx.strokeStyle = '#888';
+                ctx.fillRect(-10, -obj.r, 20, obj.r - 6);
+                ctx.fillRect(-10, 6, 20, obj.r - 6);
+                ctx.strokeRect(-10, -obj.r, 20, obj.r - 6);
+                ctx.strokeRect(-10, 6, 20, obj.r - 6);
+            } else if (obj.type === 'lens') {
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 15, obj.r, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(200, 255, 255, 0.15)';
+                ctx.strokeStyle = 'rgba(102, 252, 241, 0.8)';
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = '20px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowBlur = 0;
+                ctx.fillText('🔍', 0, 0);
+            } else if (obj.type === 'target') {
+                ctx.beginPath();
+                ctx.arc(0, 0, obj.r, 0, Math.PI * 2);
+                ctx.fillStyle = '#222';
+                ctx.strokeStyle = '#fff';
+                ctx.fill();
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, obj.r * 0.6, 0, Math.PI * 2);
+                ctx.strokeStyle = 'red';
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(0, 0, obj.r * 0.2, 0, Math.PI * 2);
+                ctx.fillStyle = 'red';
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawLightSource() {
+            let cy = height / 2;
+            ctx.save();
+            ctx.translate(50, cy);
+
+            if (currentStage === 4) {
+                // Stage 4: 스마트폰 백색 화면 광원
+                ctx.fillStyle = '#333';
+                ctx.strokeStyle = '#888';
+                ctx.lineWidth = 2;
+                ctx.fillRect(-20, -40, 40, 80);
+                ctx.strokeRect(-20, -40, 40, 80);
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(-16, -30, 32, 60);
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = 'white';
+                ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                ctx.fillRect(16, -20, 10, 40);
+            } else {
+                // Stage 1~3: 손전등 백색광 광원
+                ctx.fillStyle = '#555';
+                ctx.fillRect(-30, -10, 40, 20);
+                ctx.fillStyle = '#777';
+                ctx.beginPath();
+                ctx.moveTo(10, -10);
+                ctx.lineTo(20, -20);
+                ctx.lineTo(20, 20);
+                ctx.lineTo(10, 10);
+                ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.8)';
+                ctx.shadowBlur = 15;
+                ctx.shadowColor = 'white';
+                ctx.beginPath();
+                ctx.ellipse(20, 0, 5, 20, 0, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        // 왼쪽에서 오른쪽으로 진행하며 광학 기기와의 충돌 및 굴절/분산/수렴을 계산
+        function processRays() {
+            let startY = height / 2;
+            let startX = 70;
+
+            let rays = [{
+                x: startX, y: startY, dy: 0,
+                color: '#ffffff', thickness: 8,
+                rayType: 'white',
+                refractionOffset: 0
+            }];
+            let activeObjs = objects
+                .filter(o => o.placed && o.y < height - INVENTORY_HEIGHT)
+                .sort((a, b) => a.x - b.x);
+
+            // 빛이 겹칠 때 밝아지도록 가산 혼합 적용
+            ctx.globalCompositeOperation = "lighter";
+
+            let convergedCount = 0;
+            let dispersedCount = 0;
+            let refractedRed = false;
+
+            for (let obj of activeObjs) {
+                let nextRays = [];
+                for (let ray of rays) {
+                    if (obj.x <= ray.x) {
+                        nextRays.push(ray);
+                        continue;
+                    }
+
+                    let hitY = ray.y + ray.dy * (obj.x - ray.x);
+
+                    if (Math.abs(hitY - obj.y) < obj.r) {
+                        drawGlowLine(ray.x, ray.y, obj.x, hitY, ray.color, ray.thickness, ray.rayType);
+
+                        if (obj.type === 'prism') {
+                            if (ray.rayType === 'white') {
+                                // 백색광 분산: 일반 광원은 30가닥 연속 색광, 스마트폰은 RGB 3가닥
+                                let isRGB = (currentStage === 4);
+                                let rayCount = isRGB ? 3 : 30;
+                                let spread = isRGB ? 0.2 : 0.25;
+                                let baseRefraction = 0.05;
+
+                                for (let i = 0; i < rayCount; i++) {
+                                    let t = rayCount > 1 ? i / (rayCount - 1) : 0;
+                                    let colorStr = "";
+                                    let refOffset = baseRefraction - (spread / 2) + t * spread;
+
+                                    if (isRGB) {
+                                        colorStr = SPECTRUM_3[i];
+                                    } else {
+                                        let h = Math.floor(t * 270);
+                                        colorStr = `hsl(${h}, 100%, 50%)`;
+                                    }
+
+                                    nextRays.push({
+                                        x: obj.x, y: hitY,
+                                        dy: ray.dy + refOffset,
+                                        color: colorStr,
+                                        thickness: isRGB ? 4 : 2.5,
+                                        rayType: isRGB ? 'rgb' : 'spectrum',
+                                        refractionOffset: refOffset
+                                    });
+                                }
+                                dispersedCount = rayCount;
+                            } else {
+                                // 단색광 굴절: 새 색을 만들지 않고 고유 굴절률만큼 방향만 바뀜
+                                let newDy = ray.dy + ray.refractionOffset;
+                                nextRays.push({
+                                    x: obj.x, y: hitY, dy: newDy,
+                                    color: ray.color, thickness: ray.thickness,
+                                    rayType: ray.rayType,
+                                    refractionOffset: ray.refractionOffset
+                                });
+                                if (currentStage === 2 && ray.refractionOffset <= -0.05) {
+                                    refractedRed = true;
+                                }
+                            }
+                        } else if (obj.type === 'slit') {
+                            // 슬릿 틈새(±6px)를 통과한 광선만 유지
+                            let holeSize = 6;
+                            if (Math.abs(hitY - obj.y) <= holeSize) {
+                                nextRays.push({
+                                    x: obj.x, y: hitY, dy: ray.dy,
+                                    color: ray.color, thickness: ray.thickness,
+                                    rayType: 'single',
+                                    refractionOffset: ray.refractionOffset
+                                });
+                            }
+                        } else if (obj.type === 'lens') {
+                            // 볼록 렌즈: 과녁 위치를 향해 광선을 모음
+                            let targetObj = activeObjs.find(o => o.type === 'target');
+                            let targetX = targetObj ? targetObj.x : obj.x + 300;
+                            let targetY = targetObj ? targetObj.y : startY;
+
+                            let newDy = (targetY - hitY) / (targetX - obj.x);
+                            nextRays.push({
+                                x: obj.x, y: hitY, dy: newDy,
+                                color: ray.color, thickness: ray.thickness,
+                                rayType: ray.rayType,
+                                refractionOffset: ray.refractionOffset
+                            });
+                        } else if (obj.type === 'target') {
+                            if (ray.rayType !== 'white') convergedCount++;
+                        }
+                    } else {
+                        drawGlowLine(ray.x, ray.y, obj.x, hitY, ray.color, ray.thickness, ray.rayType);
+                        nextRays.push({ ...ray, x: obj.x, y: hitY });
+                    }
+                }
+                rays = nextRays;
+            }
+
+            // 화면 오른쪽 끝까지 남은 광선 연장
+            for (let ray of rays) {
+                let endX = width;
+                let endY = ray.y + ray.dy * (endX - ray.x);
+                drawGlowLine(ray.x, ray.y, endX, endY, ray.color, ray.thickness, ray.rayType);
+            }
+
+            ctx.globalCompositeOperation = "source-over";
+
+            // 스테이지별 탐구 목표 달성 판정
+            if (!successTriggered) {
+                if (currentStage === 1 && dispersedCount >= 30) {
+                    triggerSuccess("[관찰 결과]\n빛이 색(파장)에 따라 꺾이는 정도(굴절률)가 달라 여러 갈래로 분산되었습니다.\n\n하지만 이것만으로는 프리즘이 색을 '만들어낸' 것인지, 원래 섞여 있던 빛이 '분리'된 것인지 확신할 수 없습니다. 다음 단계에서 이를 검증해 봅시다!");
+                } else if (currentStage === 2 && refractedRed) {
+                    triggerSuccess("[결론 도출]\n결과: 단색광(빨간색)은 두 번째 프리즘을 통과해도 굴절만 할 뿐, 다른 색으로 분산되지 않았습니다.\n\n결론: 프리즘은 색을 만드는 것이 아닙니다. 백색광은 처음부터 여러 색의 빛이 혼합된 상태였음이 완벽히 증명되었습니다!");
+                } else if (currentStage === 3 && convergedCount >= 15) {
+                    let t = activeObjs.find(o => o.type === 'target');
+                    if (t) {
+                        ctx.save();
+                        ctx.translate(t.x, t.y);
+                        ctx.shadowBlur = 40;
+                        ctx.shadowColor = '#ffffff';
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 25, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.restore();
+                        createParticles(t.x, t.y);
+                    }
+                    triggerSuccess("[최종 결론]\n분산되었던 여러 파장의 빛을 볼록 렌즈로 한 점에 모으면 다시 눈부신 백색광이 됩니다(빛의 합성).\n\n뉴턴의 백색광 가설이 완벽하게 증명되었습니다!");
+                } else if (currentStage === 4 && dispersedCount === 3) {
+                    triggerSuccess("성공!\n스마트폰 화면은 연속적인 무지개가 아닌 딱 3가지 색(Red, Green, Blue)의 픽셀로 이루어져 있습니다.\n\n[추가 탐구] 왜 3가지 색만으로 충분할까요?\n우리 눈의 망막에는 색을 감지하는 '원뿔세포(원추세포)'가 딱 3종류(R, G, B 담당)뿐이기 때문입니다. 스마트폰은 이 세포들을 적절한 비율로 자극하여 우리 뇌가 모든 색을 본다고 착각하게 만드는 마술 상자입니다!");
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 파티클 연출 및 게임 루프 제어
+        // ------------------------------------------------------------------
+        function createParticles(x, y) {
+            for (let i = 0; i < 60; i++) {
+                let angle = Math.random() * Math.PI * 2;
+                let speed = Math.random() * 6 + 2;
+                let hue = Math.floor(Math.random() * 270);
+                particles.push({
+                    x: x, y: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    color: `hsl(${hue}, 100%, 50%)`,
+                    life: 1.0
+                });
+            }
+        }
+
+        function updateAndDrawParticles() {
+            for (let i = particles.length - 1; i >= 0; i--) {
+                let p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= 0.02;
+                if (p.life <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.globalCompositeOperation = "lighter";
+                    ctx.globalAlpha = p.life;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1.0;
+                    ctx.globalCompositeOperation = "source-over";
+                }
+            }
+        }
+
+        function showModal(title, desc) {
+            modal.title = title;
+            modal.desc = desc;
+            modal.active = true;
+        }
+
+        function triggerSuccess(msg) {
+            successTriggered = true;
+            setTimeout(() => {
+                showModal("실험 성공!", msg);
+            }, 800);
+        }
+
+        function setStage(stageNum) {
+            currentStage = stageNum;
+            successTriggered = false;
+            particles = [];
+            draggedObj = null;
+
+            const data = STAGE_DATA[stageNum];
+            objects = data.setup();
+            showModal(data.title, data.letter);
+        }
+
+        function gameLoop() {
+            ctx.clearRect(0, 0, width, height);
+
+            drawUI();
+            drawLightSource();
+            processRays();
+
+            for (let obj of objects) {
+                drawObject(obj);
+            }
+
+            updateAndDrawParticles();
+            drawModal();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // 초기 화면 크기 설정 및 1스테이지 시작
+        resize();
+        setStage(1);
+        gameLoop();
+    </script>
+</body>
+</html>
