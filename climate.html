@@ -209,11 +209,11 @@
           <div class="grid grid-cols-2 gap-2.5 text-xs">
             <div>
               <label class="block text-slate-300 font-bold mb-1">한반도 90년 상승폭 (°C)</label>
-              <input type="number" step="0.1" id="inputKoreaRise" placeholder="예: 2.8" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-sm font-bold" />
+              <input type="number" step="0.1" id="inputKoreaRise" placeholder="상승폭 입력 (°C)" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-sm font-bold" />
             </div>
             <div>
               <label class="block text-slate-300 font-bold mb-1">전 세계 대비 배율 (배)</label>
-              <input type="number" step="0.1" id="inputRatio" placeholder="예: 2.4" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-sm font-bold" />
+              <input type="number" step="0.1" id="inputRatio" placeholder="배율 입력 (배)" class="w-full p-2 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-sm font-bold" />
             </div>
           </div>
 
@@ -230,7 +230,7 @@
             <p class="text-xs text-slate-400 mb-2 leading-relaxed">
               힌트 자료: ① 1960년대 이후 급격한 산업화·도시화(열섬 현상), ② 육지가 바다보다 비열이 작아 빨리 데워지는 북반구 중위도 대륙 동안의 지리적 특성
             </p>
-            <textarea id="phase2Essay" rows="4" placeholder="예: 한반도는 급속한 도시화로 인한 열섬 현상과 북반구 중위도 대륙에 위치한 지리적 특성 때문에 전 세계 평균보다 기온 상승률이 약 2.4배 가파르게 나타난다."
+            <textarea id="phase2Essay" rows="4" placeholder="예: 한반도는 급속한 도시화로 인한 열섬 현상과 북반구 중위도 대륙에 위치한 지리적 특성 때문에 전 세계 평균보다 기온 상승률이 훨씬 가파르게 나타난다."
               class="w-full p-3 rounded-xl bg-slate-950 border border-slate-600 focus:border-sky-400 outline-none text-sm text-white leading-relaxed"></textarea>
           </div>
 
@@ -778,9 +778,9 @@
         });
         ctx.strokeStyle = '#fb923c'; ctx.lineWidth = 3.5; ctx.stroke();
 
-        // 끝점 라벨
+        // 끝점 라벨 (상승폭 계산 통과 전에는 정답 비노출)
         ctx.fillStyle = '#fdba74'; ctx.font = 'bold 12px Noto Sans KR'; ctx.textAlign = 'right';
-        ctx.fillText('한반도 +2.8°C', xOf(2020) - 6, yOf(2.8) - 10);
+        ctx.fillText(state.calcPassed ? '한반도 +2.8°C' : '한반도 (상승폭 산출 필요)', xOf(2020) - 6, yOf(2.8) - 10);
         ctx.fillStyle = '#7dd3fc';
         ctx.fillText('전 세계 +1.16°C', xOf(2020) - 6, yOf(1.16) - 10);
 
@@ -805,6 +805,7 @@
         state.calcPassed = true;
         msg.className = 'text-xs m-0 text-emerald-300 font-bold';
         msg.innerText = '✔ 정확합니다! 한반도는 90년간 +2.8°C 상승해 전 세계(+1.16°C)보다 약 2.4배 가파릅니다.';
+        drawPhase2Chart();
         emitLabLog('데이터계산', `90년간 상승폭(전 세계 +1.16°C, 한반도 +2.8°C, 약 2.4배 차이) 정량 비교 완료`);
         updateNavDone();
       };
