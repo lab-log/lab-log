@@ -294,9 +294,14 @@
 
     .std-banner {
       background: var(--primary-soft); border: 1px solid #bfdbfe; border-radius: 10px;
-      padding: 11px 14px; margin-bottom: 14px; font-size: 0.82rem; line-height: 1.5;
+      padding: 11px 14px; margin-bottom: 12px; font-size: 0.82rem; line-height: 1.5;
     }
     .std-banner strong { color: var(--primary); }
+    .partial-warn-banner {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px;
+      padding: 9px 13px; margin-bottom: 12px; font-size: 0.78rem; line-height: 1.5;
+      color: #92400e; display: none;
+    }
     .metric-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
     .metric-box { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
     .metric-box .m-label { font-size: 0.72rem; color: var(--text-muted); margin-bottom: 3px; }
@@ -521,7 +526,7 @@
           </div>
           <div class="flow-step">
             <div class="flow-num">3</div>
-            <div><strong>서술 원문 반영 · AI 프롬프트:</strong> 학생의 실제 논증 문장을 세특 초안 및 AI 프롬프트에 직접 반영</div>
+            <div><strong>서술 원문 반영 · AI 프롬프트:</strong> 실제 수행한 활동과 서술 문장만 세특·프롬프트에 정확히 반영</div>
           </div>
           <div class="flow-step">
             <div class="flow-num">4</div>
@@ -666,6 +671,7 @@
 
           <div class="panel-body">
             <div class="std-banner" id="stdBanner"></div>
+            <div class="partial-warn-banner" id="partialWarnBanner"></div>
             <div class="metric-grid" id="metricGrid"></div>
 
             <!-- 학생 서술 원문 1 -->
@@ -731,7 +737,7 @@
               <span class="ai-notice-icon">🤖</span>
               <div>
                 <strong>학생 서술 원문 직접 반영 + AI(LLM) 확장 구조</strong><br />
-                무서버 환경에서도 학생이 직접 쓴 핵심 서술 문장을 나이스 명사형 어조로 자동 변환해 아래 초안에 반영합니다. 실제 플랫폼에서는 <strong>아이스크림 AI</strong>가 전체 서술 원문을 종합해 더욱 자연스럽게 재구성하며, 상단 <strong>[AI 프롬프트 미리보기·복사]</strong>로 실제 입력 프롬프트를 바로 사용할 수 있습니다.
+                무서버 시연 환경에서도 <strong>실제 완료된 활동과 학생이 쓴 완결 문장만</strong> 나이스 명사형 어조로 변환해 초안에 반영합니다. 실제 플랫폼에서는 <strong>아이쌤지피티(issamGPT)</strong>와 연계해 전체 서술 원문을 종합·재구성하며, 상단 <strong>[AI 프롬프트 미리보기·복사]</strong>로 실제 입력 프롬프트를 바로 사용할 수 있습니다.
               </div>
             </div>
 
@@ -808,7 +814,7 @@
       </div>
       <h3 id="aiPromptTitle">학생별 탐구 포트폴리오 기반 세특 생성 프롬프트</h3>
       <p style="margin:0 0 8px; font-size:0.83rem; color:var(--text-muted);">
-        현재 선택한 범위(<strong>현재 단원</strong> 또는 <strong>전체 단원 통합</strong>)에 맞춰 학생의 탐구 수치, 서술 원문 전체, 관찰 태그, 나이스(NEIS) 기재 규칙이 자동 조합되어 있습니다.
+        현재 선택한 범위(<strong>현재 단원</strong> 또는 <strong>전체 단원 통합</strong>)에 맞춰 학생의 실제 완료 수치, 서술 원문 전체, 관찰 태그, 나이스(NEIS) 기재 규칙이 자동 조합되어 있습니다.
       </p>
       <textarea id="aiPromptOutput" class="prompt-preview-area" readonly></textarea>
       <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -848,7 +854,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v5';
+    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v6';
     const ALL_MODULE_IDS = ['paradigm', 'unit', 'periodic', 'darwin', 'pasteur', 'prism', 'climate'];
 
     // =========================================================
@@ -972,23 +978,104 @@
     ];
 
     // =========================================================
-    // 3. 학생 서술 원문 -> 나이스(NEIS) 명사형 관찰 어조 직접 변환기
+    // 3. 실제 완료 플래그 기반 관찰 태그 자동 추천 & 미완료 단계 감지
     // =========================================================
-    function extractCoreSentence(rawText, maxLen = 110) {
-      if (!rawText) return '';
-      const cleaned = rawText.replace(/\s+/g, ' ').replace(/^["'“”]+|["'“”]+$/g, '').trim();
-      if (cleaned.length < 10) return '';
-      const sentences = cleaned.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-      let pick = sentences[0] || cleaned;
-      if (pick.length < 36 && sentences[1] && (pick.length + sentences[1].length + 1) <= maxLen) {
-        pick = `${pick} ${sentences[1]}`;
+    function getAutoTagsForRecord(moduleId, s = {}) {
+      const tags = [];
+      if (moduleId === 'paradigm') {
+        if ((s.epicycleMaxReached || 0) >= 3) tags.push('occam');
+        if (s.venusQuizPassed) tags.push('venus');
+        if ((s.missionsDoneCount || 0) >= 2) tags.push('retro');
+        if ((s.essayNOS || '').length >= 12) tags.push('nos');
+      } else if (moduleId === 'unit') {
+        if (s.s1QuizPassed) tags.push('span');
+        if (s.marsSuccessDone) tags.push('mars');
+        if (s.joseonReportPassed) tags.push('yucheok');
+        if ((s.siScore || 0) >= 4) tags.push('repro');
+      } else if (moduleId === 'periodic') {
+        if (s.phase && s.phase !== 'STEP1') tags.push('pattern');
+        if (s.inversionQuizPassed) tags.push('exception');
+        if ((s.solvedCount || 0) >= 3) tags.push('predict');
+        if ((s.step1ErrorChecks || 0) >= 1) tags.push('persist');
+      } else if (moduleId === 'darwin') {
+        if ((s.excludedNoiseCount || 0) >= 2) tags.push('noise');
+        if (s.patternCorrect) tags.push('induct');
+        if (s.optimalBeak != null) tags.push('predict');
+        if ((s.essaySelection || '').length >= 15) tags.push('select');
+      } else if (moduleId === 'pasteur') {
+        if (typeof s.predictionMatchCount === 'number' && s.predictionMatchCount >= 1) tags.push('hypo');
+        if (s.hasControl && s.hasPerfectSwan) tags.push('control');
+        if ((s.accuracyScore || 0) >= 20) tags.push('micro');
+        if (s.neckBreakTested) tags.push('neckbreak');
+        if (s.studentDecision === 'reject' && s.decisionLogical) tags.push('revise');
+      } else if (moduleId === 'prism') {
+        if (s.s2Prediction) tags.push('crucis');
+        if ((s.clearedCount || 0) >= 3) tags.push('focus');
+        if ((s.clearedCount || 0) >= 4) tags.push('rgb');
+      } else if (moduleId === 'climate') {
+        if (s.calcPassed) tags.push('quant');
+        if (((s.mathMistakes || 0) + (s.calcMistakes || 0) + (s.budgetOverCount || 0)) >= 1) tags.push('errfix');
+        if ((s.matchedKeywords || []).some(k => ['도시화', '열섬', '북반구', '대륙', '중위도', '비열'].includes(k))) tags.push('geo');
+        if (s.abCompared) tags.push('abcomp');
+        if ((s.actionPlanText || '').length >= 10) tags.push('sustain');
       }
-      if (pick.length > maxLen) {
-        const cut = pick.slice(0, maxLen);
-        const lastSpace = cut.lastIndexOf(' ');
-        pick = (lastSpace > 40 ? cut.slice(0, lastSpace) : cut).replace(/[,·\s]+$/, '');
+      return tags;
+    }
+
+    function getIncompleteStages(modRec) {
+      if (!modRec || modRec.isPlaceholder) return [];
+      const s = modRec.summary || {};
+      const missing = [];
+      if (modRec.moduleId === 'paradigm') {
+        if ((s.epicycleMaxReached || 0) < 3) missing.push('1단계(주전원 한계)');
+        if (!s.venusQuizPassed) missing.push('2단계(금성 위상 반례)');
+        if ((s.missionsDoneCount || 0) < 3) missing.push(`3단계(지동설 미션 ${s.missionsDoneCount || 0}/3)`);
+        if ((s.rubricScore || 0) < 3) missing.push('4단계(이론 평가표)');
+        if (!s.completed) missing.push('4단계(논증서 제출)');
+      } else if (modRec.moduleId === 'unit') {
+        if (!s.s1QuizPassed) missing.push('1단계(뼘 오차 판별)');
+        if (!s.marsSuccessDone) missing.push('2단계(화성 궤도선 SI 통일)');
+        if (!s.joseonReportPassed) missing.push('3단계(유척·양지 수사)');
+        if ((s.siScore || 0) < 4) missing.push('4단계(SI 기본단위)');
+        if (!s.completed) missing.push('4단계(논증서 제출)');
+      } else if (modRec.moduleId === 'periodic') {
+        if (!s.phase || s.phase === 'STEP1') missing.push('1단계(20원소 배열)');
+        if (!s.inversionQuizPassed) missing.push('2단계(원자량 역전 판별)');
+        if ((s.solvedCount || 0) < 3) missing.push(`3단계(미지원소 추론 ${s.solvedCount || 0}/3)`);
+        if (!s.completed) missing.push('4단계(논증서 제출)');
+      } else if (modRec.moduleId === 'darwin') {
+        if ((s.sampleCount || 0) < 10) missing.push('1단계(표본 수집)');
+        if ((s.excludedNoiseCount || 0) < 2) missing.push('2단계(노이즈 배제)');
+        if (!s.patternCorrect) missing.push('2단계(규칙 도출)');
+        if (s.optimalBeak == null) missing.push('4단계(생존 예측)');
+        if (!s.completed) missing.push('4단계(논증서 제출)');
+      } else if (modRec.moduleId === 'pasteur') {
+        if ((s.designScore || 0) < 20) missing.push('2단계(변인 설계)');
+        if (!(['breaktest', 'report'].includes(s.step) || s.completed || (s.accuracyScore || 0) > 0)) missing.push('5단계(현미경 정량)');
+        if (!s.neckBreakTested) missing.push('6단계(목 부러뜨리기 반증)');
+        if (!s.completed) missing.push('7단계(결론 제출)');
+      } else if (modRec.moduleId === 'prism') {
+        if ((s.clearedCount || 0) < 4) missing.push(`광학 실험(${s.clearedCount || 0}/4단계)`);
+        if (!s.s2Prediction) missing.push('2단계(단색광 POE 예측)');
+        if (!s.completed) missing.push('5단계(논증서 제출)');
+      } else if (modRec.moduleId === 'climate') {
+        if ((s.mathPassedCount || 0) < 3) missing.push(`1단계(평균 산출 ${s.mathPassedCount || 0}/3)`);
+        if (!s.calcPassed) missing.push('2단계(상승폭 비교)');
+        if (!s.essayText || s.essayText.length < 15) missing.push('2단계(원인 분석)');
+        if (!s.abCompared) missing.push('3단계(A/B안 비교)');
+        if (!s.completed) missing.push('3단계(정책 결정서 제출)');
       }
-      return pick.replace(/[.!?]+$/, '').trim();
+      return missing;
+    }
+
+    // =========================================================
+    // 4. 학생 서술 원문 -> 나이스(NEIS) 명사형 관찰 어조 변환기 (문장 절단 방지)
+    // =========================================================
+    function hasBatchim(ch) {
+      if (!ch) return false;
+      const code = ch.charCodeAt(0);
+      if (code < 0xAC00 || code > 0xD7A3) return false;
+      return (code - 0xAC00) % 28 !== 0;
     }
 
     function hasSsJongseong(ch) {
@@ -998,33 +1085,58 @@
       return (code - 0xAC00) % 28 === 20; // 종성 'ㅆ'
     }
 
+    function extractCompleteSentences(rawText, mergeMaxLen = 190) {
+      if (!rawText) return '';
+      const cleaned = rawText.replace(/\s+/g, ' ').replace(/^["'“”]+|["'“”]+$/g, '').trim();
+      if (cleaned.length < 10) return '';
+      const sentences = cleaned.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+      let pick = sentences[0] || cleaned;
+      if (pick.length < 40 && sentences[1] && (pick.length + sentences[1].length + 1) <= mergeMaxLen) {
+        pick = `${pick} ${sentences[1]}`;
+      }
+      // 문장 중간을 강제로 자르지 않고 온전한 첫 문장(또는 짧은 2문장) 그대로 반환
+      return pick.replace(/[.!?]+$/, '').trim();
+    }
+
     function nominalizeStudentSentence(rawText, fallbackTail = '라고 논리적으로 서술함.') {
-      const s = extractCoreSentence(rawText, 118);
+      const s = extractCompleteSentences(rawText, 190);
       if (!s) return '';
 
       const rules = [
-        [/최종 채택하였다$|최종 채택했다$|채택하였다$|채택했다$/, '채택함.'],
-        [/기각하고.*수정하였다$|기각하고.*수정했다$/, '기각하고 과학적 근거에 따라 수정함.'],
+        [/최종 채택하였다$|최종 채택했다$/, '최종 채택함.'],
+        [/채택하였다$|채택했다$/, '채택함.'],
+        [/기각하였다$|기각했다$/, '기각함.'],
         [/수정하였다$|수정했다$/, '수정함.'],
         [/입증하였다$|입증했다$|증명하였다$|증명했다$/, '입증함.'],
-        [/반증되었다$/, '반증되었음을 확인함.'],
+        [/반증되었다$|반증됐다$/, '반증되었음을 확인함.'],
         [/도출하였다$|도출했다$/, '도출함.'],
         [/배치하였다$|배치했다$/, '배치함.'],
         [/확인하였다$|확인했다$/, '확인함.'],
         [/설명하였다$|설명했다$/, '설명함.'],
-        [/관찰되었다$/, '관찰되었음을 기록함.'],
+        [/서술하였다$|서술했다$/, '서술함.'],
+        [/정리하였다$|정리했다$/, '정리함.'],
+        [/분석하였다$|분석했다$/, '분석함.'],
+        [/판단하였다$|판단했다$/, '판단함.'],
+        [/관찰되었다$|관찰됐다$/, '관찰되었음을 기록함.'],
+        [/부딪혔다$/, '부딪혔음을 분석함.'],
         [/가파르게 나타난다$/, '가파르게 나타남을 분석함.'],
         [/나타난다$/, '나타남을 분석함.'],
         [/나뉜다$/, '나뉨을 비교 분석함.'],
+        [/보인다$/, '보임.'],
         [/가능하게 한다$/, '가능하게 함을 서술함.'],
         [/전환된다$/, '전환됨을 정리함.'],
+        [/이동한다$/, '이동함을 정리함.'],
         [/필수적이다$/, '필수적임을 논증함.'],
         [/결과이다$/, '결과임을 과학적 근거로 구분함.'],
         [/인식하기 때문이다$/, '인식하기 때문이라고 설명함.'],
         [/때문이다$/, '때문이라고 설명함.'],
-        [/참여할 계획이다$|참여하겠다$|실천할 계획이다$|실천하겠다$/, '참여하는 실천 방안을 구체적으로 제안함.'],
+        [/참여할 계획이다$|참여하겠다$/, '참여하는 실천 방안을 구체적으로 제안함.'],
+        [/실천할 계획이다$|실천하겠다$/, '실천하는 방안을 구체적으로 제안함.'],
         [/계획이다$/, '계획을 구체적으로 제시함.'],
         [/예측할 수 있다$|추론할 수 있다$/, '과학적으로 추론할 수 있음을 설명함.'],
+        [/알 수 있다$/, '확인할 수 있음을 정리함.'],
+        [/가능하다$/, '가능함을 설명함.'],
+        [/필요하다$/, '필요함을 논증함.'],
         [/하였다$|했다$|했어요$/, '함.'],
         [/되었다$|됐다$|됐어요$/, '됨.'],
         [/있었다$|있었어요$/, '있었음을 확인함.'],
@@ -1040,27 +1152,39 @@
         if (regex.test(s)) return s.replace(regex, rep);
       }
 
-      // 과거형 ~[ㅆ]다 자동 처리 (모음조화 보존: 살아남았다 -> 살아남았음을 서술함.)
+      // 과거형 ~[ㅆ]다 자동 처리 (예: 살아남았다 -> 살아남았음을 서술함.)
       if (s.endsWith('다') && s.length >= 2 && hasSsJongseong(s[s.length - 2])) {
         return s.slice(0, -1) + '음을 서술함.';
       }
       if (/[함임됨음]$/.test(s)) return s + '.';
       if (s.endsWith('다')) return s.slice(0, -1) + '다고 정리함.';
       if (s.endsWith('요')) return s.slice(0, -1) + '라고 서술함.';
-      return s + fallbackTail;
+
+      // 조사로 끝난 불완전 조각에는 '라고'를 붙이지 않고 안전하게 마무리
+      if (/[을를이가은는에의와과고며]$/.test(s)) {
+        return s.replace(/[을를이가은는에의와과고며\s]+$/, '') + '에 관한 근거를 제시함.';
+      }
+      const tail = fallbackTail.startsWith('라고') && hasBatchim(s[s.length - 1])
+        ? '이' + fallbackTail
+        : fallbackTail;
+      return s + tail;
     }
 
     // =========================================================
-    // 4. 기본 학급 포트폴리오 데이터 (실시간 체험 학생 1 + 다중 단원 가상 학생 5명, 7종 전 단원 포함)
+    // 5. 기본 학급 포트폴리오 데이터 (실시간 체험 학생 1 + 가상 학생 5명, 7종 전 단원 포함)
     // =========================================================
     function makeModRec(moduleId, data) {
       const m = MODULE_MAP[moduleId];
+      const summary = data.summary || {};
+      const selectedTags = Array.isArray(data.selectedTags)
+        ? data.selectedTags
+        : (data.isPlaceholder ? [] : getAutoTagsForRecord(moduleId, summary));
       return {
         moduleId,
         stdCode: m.std,
         isPlaceholder: Boolean(data.isPlaceholder),
-        selectedTags: data.selectedTags || OBS_TAGS_BY_MODULE[moduleId].slice(0, 2).map(t => t.id),
-        summary: data.summary || {},
+        selectedTags,
+        summary,
         logs: data.logs || [],
         seotuk: '',
         manualEdited: false
@@ -1083,7 +1207,7 @@
           modules: {
             climate: makeModRec('climate', {
               isPlaceholder: true,
-              selectedTags: ['quant', 'abcomp'],
+              selectedTags: [],
               summary: {
                 phase: 1, completed: false, score: 0,
                 mathPassedCount: 0, mathMistakes: 0, calcPassed: false, calcMistakes: 0,
@@ -1392,7 +1516,7 @@
     }
 
     // =========================================================
-    // 5. 학생 서술 원문 직접 반영 세특 생성 엔진 (단원별 + 전체 단원 통합)
+    // 6. 실제 완료 활동 & 학생 서술 원문 기반 세특 생성 엔진 (허위 기재 차단)
     // =========================================================
     function buildSingleModuleDraft(modRec, lengthMode = 'standard', compactForIntegrated = false) {
       const modId = modRec.moduleId;
@@ -1402,80 +1526,123 @@
         .map(t => t.phrase);
 
       if (modRec.isPlaceholder) {
-        return '가상 탐구 활동에 접속하여 탐구 과제를 탐색 중임. (학생 탐구실에서 1개 이상 단원의 탐구와 논증서를 완료하면 실제 수행 수치와 학생이 작성한 서술 원문이 이 문장에 자동 반영됨.)';
+        return '가상 탐구 활동에 접속하여 탐구 과제를 탐색 중임. (학생 탐구실에서 1개 이상 단원의 탐구와 논증서를 완료하면 실제 수행한 활동과 서술 원문만 이 문장에 정확히 반영됨.)';
       }
 
       let parts = [];
 
       if (modId === 'paradigm') {
-        const core = `천동설·지동설 비교 탐구에서 주전원 ${s.epicycleMaxReached || 3}개 중첩 한계와 갈릴레이의 금성 보름달 위상 반례를 확인하고, 행성 공전 속도 변인 미션(${s.missionsDoneCount || 0}/3)으로 추월 시차 조건을 검증함.`;
-        parts.push(core);
-        if (s.essayEvidence) {
-          parts.push(nominalizeStudentSentence(s.essayEvidence, '라고 근거를 제시함.'));
+        const acts = [];
+        if ((s.epicycleMaxReached || 0) >= 1) acts.push(`주전원 ${s.epicycleMaxReached}개 중첩 시의 이론 복잡도 증가 한계`);
+        if (s.venusQuizPassed) acts.push('갈릴레이의 금성 보름달 위상 반례');
+        if ((s.missionsDoneCount || 0) >= 1) acts.push(`행성 공전 속도 변인 미션(${s.missionsDoneCount}/3)을 통한 역행 조건`);
+        if (acts.length > 0) {
+          parts.push(`천동설·지동설 비교 탐구에서 ${acts.join(', ')}을 검증함.`);
         }
+        if ((s.rubricScore || 0) > 0 && !compactForIntegrated) {
+          parts.push(`이론 비교 평가표(${s.rubricScore}/3 타당)를 작성해 두 우주 모형의 설명력을 대조함.`);
+        }
+        if (s.essayEvidence) parts.push(nominalizeStudentSentence(s.essayEvidence, '라고 근거를 제시함.'));
         if (!compactForIntegrated && s.essayNOS && lengthMode !== 'short') {
           parts.push(nominalizeStudentSentence(s.essayNOS, '라고 과학의 본성을 정리함.'));
         }
       } else if (modId === 'unit') {
-        parts.push(`도량형 표준화 탐구에서 신체 단위(뼘) 3.75배 오차를 계측하고, 화성 궤도선 m·yd 혼용 교정 및 표준 유척·양지 SI 환산(0.45 m, 9.0 kg)을 완수함.`);
-        if (s.essayEvidence) {
-          parts.push(nominalizeStudentSentence(s.essayEvidence, '라고 표준화 필요성을 논증함.'));
+        const acts = [];
+        if (s.s1QuizPassed) acts.push('신체 단위(뼘)의 최대 3.75배 오차 원인');
+        if (s.marsSuccessDone) acts.push('화성 궤도선 m·yd 혼용의 SI 단위(m) 교정');
+        if (s.joseonReportPassed) acts.push('표준 유척·양지 계측값의 SI 단위(0.45 m, 9.0 kg) 환산');
+        if (acts.length > 0) {
+          parts.push(`도량형 표준화 탐구에서 ${acts.join(', ')}을 수행함.`);
         }
+        if ((s.siScore || 0) > 0 && !compactForIntegrated) {
+          parts.push(`국제단위계(SI) 기본단위 확인(${s.siScore}/4)을 완료함.`);
+        }
+        if (s.essayEvidence) parts.push(nominalizeStudentSentence(s.essayEvidence, '라고 표준화 필요성을 논증함.'));
         if (!compactForIntegrated && s.essayModern && lengthMode !== 'short') {
           parts.push(nominalizeStudentSentence(s.essayModern, '라고 SI 통일의 가치를 서술함.'));
         }
       } else if (modId === 'periodic') {
-        parts.push(`멘델레예프 주기율표 탐구에서 20개 미지 원소를 산화물 일반식과 결합 단서로 배열하고(수정 ${s.step1ErrorChecks || 0}회), 미지 원소 ${s.solvedCount || 0}/3종의 성질을 주변 경향성으로 추론함.`);
-        if (s.essayInversion) {
-          parts.push(nominalizeStudentSentence(s.essayInversion, '라고 배열 원리를 설명함.'));
+        const acts = [];
+        if (s.phase && s.phase !== 'STEP1') acts.push(`20개 미지 원소 주기율표 배열(오배치 수정 ${s.step1ErrorChecks || 0}회)`);
+        if (s.inversionQuizPassed) acts.push("원자량 역전 구간('머' 39.9 vs '버' 39.1)의 화학적 주기성 기준 판별");
+        if ((s.solvedCount || 0) > 0) acts.push(`미지 원소 ${s.solvedCount}/3종의 성질·근거 추론`);
+        if (acts.length > 0) {
+          parts.push(`멘델레예프 주기율표 탐구에서 ${acts.join(', ')}을 완료함.`);
         }
+        if (s.essayInversion) parts.push(nominalizeStudentSentence(s.essayInversion, '라고 배열 원리를 설명함.'));
         if (!compactForIntegrated && s.essayPrediction && lengthMode !== 'short') {
           parts.push(nominalizeStudentSentence(s.essayPrediction, '라고 예측력을 서술함.'));
         }
       } else if (modId === 'darwin') {
-        parts.push(`갈라파고스 5개 섬 핀치새 ${s.sampleCount || 10}개체의 8변인 산점도(${s.axisPairCount || 3}조합)에서 노이즈 ${s.excludedNoiseCount || 2}종을 배제하고 환경 변화 생존 부리(${s.predictedBeak ?? '-'} vs 적정 ${s.optimalBeak ?? '-'})를 예측함.`);
-        if (s.essaySelection) {
-          parts.push(nominalizeStudentSentence(s.essaySelection, '라고 자연선택 원리를 구분해 서술함.'));
-        } else if (s.essayInduction) {
-          parts.push(nominalizeStudentSentence(s.essayInduction, '라고 귀납적 규칙을 도출함.'));
+        const acts = [];
+        if ((s.sampleCount || 0) > 0) acts.push(`갈라파고스 5개 섬 핀치새 ${s.sampleCount}개체의 8변인 표집`);
+        if ((s.axisPairCount || 0) > 0 && (s.excludedNoiseCount || 0) > 0) acts.push(`다중 산점도(${s.axisPairCount}조합) 노이즈 ${s.excludedNoiseCount}종 배제`);
+        if (s.optimalBeak != null) acts.push(`환경 변화 생존 부리 예측(${s.predictedBeak ?? '-'} vs 적정 ${s.optimalBeak})`);
+        if (acts.length > 0) {
+          parts.push(`귀납적 자연선택 탐구에서 ${acts.join(', ')}을 수행함.`);
         }
+        if (s.essaySelection) parts.push(nominalizeStudentSentence(s.essaySelection, '라고 자연선택 원리를 구분해 서술함.'));
+        else if (s.essayInduction) parts.push(nominalizeStudentSentence(s.essayInduction, '라고 귀납적 규칙을 도출함.'));
         if (!compactForIntegrated && s.essayInduction && s.essaySelection && lengthMode === 'detailed') {
           parts.push(nominalizeStudentSentence(s.essayInduction, '라고 분석 과정을 정리함.'));
         }
       } else if (modId === 'pasteur') {
-        const breakStr = s.neckBreakTested ? ' 및 무균 S자 목 부러뜨리기 추가 반증 실험' : '';
-        parts.push(`파스퇴르 생물속생설 탐구에서 중립 4구역 변인 설계(${s.designScore || 0}/30점), 현미경 정량 측정(오차 ${s.totalDiff || 0}마리)${breakStr}을 수행함.`);
-        if (s.conclusionText) {
-          parts.push(nominalizeStudentSentence(s.conclusionText, '라고 연역적 결론을 도출함.'));
+        const acts = [];
+        if ((s.designScore || 0) > 0) acts.push(`중립 4구역 변인 설계(${s.designScore}/30점)`);
+        if ((s.accuracyScore || 0) > 0 || ['breaktest', 'report'].includes(s.step) || s.completed) {
+          acts.push(`현미경 정량 측정(오차 ${s.totalDiff || 0}마리)`);
         }
+        if (s.neckBreakTested) acts.push('무균 S자 플라스크 목 부러뜨리기 추가 반증 실험');
+        if (acts.length > 0) {
+          parts.push(`파스퇴르 생물속생설 탐구에서 ${acts.join(', ')}을 수행함.`);
+        }
+        if (s.conclusionText) parts.push(nominalizeStudentSentence(s.conclusionText, '라고 연역적 결론을 도출함.'));
       } else if (modId === 'prism') {
-        parts.push(`뉴턴의 프리즘 광학 탐구(${s.clearedCount || 0}/4단계)에서 단색광 재굴절 사전 예측과 볼록 렌즈 초점 정렬을 통한 백색광 재합성, 스마트폰 RGB 분산을 직접 검증함.`);
-        if (s.essayCrucis) {
-          parts.push(nominalizeStudentSentence(s.essayCrucis, '라고 빛의 본질을 서술함.'));
+        const cleared = s.clearedCount || 0;
+        if (cleared >= 4) {
+          parts.push('뉴턴의 프리즘 광학 탐구(4/4단계)에서 백색광 연속 스펙트럼 분산, 단색광 재굴절 반증, 볼록 렌즈 초점 정렬을 통한 백색광 재합성 및 스마트폰 RGB 분산을 모두 검증함.');
+        } else if (cleared >= 1) {
+          const predNote = s.s2Prediction ? `, 단색광 재굴절 사전 예측(${s.s2PredictionCorrect ? '적중' : '교정'})` : '';
+          parts.push(`뉴턴의 프리즘 광학 탐구에서 ${cleared}/4단계 광학 실험${predNote}을 수행함.`);
+        } else if (s.s2Prediction) {
+          parts.push(`뉴턴의 프리즘 탐구에서 단색광 재굴절 사전 예측(${s.s2PredictionCorrect ? '적중' : '교정'})을 진행함.`);
         }
+        if (s.essayCrucis) parts.push(nominalizeStudentSentence(s.essayCrucis, '라고 빛의 본질을 서술함.'));
         if (!compactForIntegrated && s.essayRGB && lengthMode !== 'short') {
           parts.push(nominalizeStudentSentence(s.essayRGB, '라고 시각 원리와 연결해 설명함.'));
         }
       } else {
         // climate
+        const climateActs = [];
+        if (s.calcPassed) {
+          climateActs.push('1931~2020년 관측 자료로 한반도 기온 상승(+2.8℃)이 전 세계(+1.16℃)의 약 2.4배임을 정량 산출함.');
+        } else if ((s.mathPassedCount || 0) > 0) {
+          climateActs.push(`1931~2020년 한반도 기온 자료 중 ${s.mathPassedCount}/3개 구간의 평균 기온을 복원함.`);
+        }
         const bUsed = s.budgetUsed || 0;
         const bLimit = s.budgetLimit || 160;
-        const abStr = s.abCompared ? ' A/B안 스냅샷 비교를 거쳐' : '';
-        parts.push(`기후변화 데이터 분석에서 한반도 기온 상승(+2.8℃)이 전 세계(+1.16℃)의 약 2.4배임을 산출하고, C-ROADS 예산(${bUsed}/${bLimit}pt) 내에서${abStr} '${s.strategyType || '완화 전략'}'(+${Number(s.finalTempRise || 4.7).toFixed(1)}℃)을 설계함.`);
-        if (s.policyEssayText) {
-          parts.push(nominalizeStudentSentence(s.policyEssayText, '라고 정책 결정 근거를 서술함.'));
-        } else if (s.essayText) {
-          parts.push(nominalizeStudentSentence(s.essayText, '라고 온난화 원인을 분석함.'));
+        if ((s.policyAdjustCount || 0) > 0 || bUsed > 0 || s.abCompared || s.policyEssayText) {
+          const abStr = s.abCompared ? 'A/B안 스냅샷 비교를 거쳐 ' : '';
+          const budgetStr = bUsed <= bLimit ? `제한된 예산(${bUsed}/${bLimit}pt) 내에서 ` : `예산(${bUsed}/${bLimit}pt)을 조율하며 `;
+          climateActs.push(`C-ROADS 시뮬레이션에서 ${budgetStr}${abStr}'${s.strategyType || '완화 전략'}'(+${Number(s.finalTempRise || 4.7).toFixed(1)}℃)을 설계함.`);
         }
+        if (climateActs.length > 0) {
+          parts.push(climateActs.join(' '));
+        }
+        if (s.policyEssayText) parts.push(nominalizeStudentSentence(s.policyEssayText, '라고 정책 결정 근거를 서술함.'));
+        else if (s.essayText) parts.push(nominalizeStudentSentence(s.essayText, '라고 온난화 원인을 분석함.'));
         if (!compactForIntegrated && s.actionPlanText && lengthMode === 'detailed') {
           parts.push(nominalizeStudentSentence(s.actionPlanText, '라고 기후 적응 실천 방안을 제안함.'));
         }
       }
 
+      if (parts.length === 0) {
+        return `${MODULE_MAP[modId].shortLabel} 가상 탐구에 접속하여 활동을 탐색 중임. (완료된 단계만 세특 문장에 반영됨.)`;
+      }
+
       if (compactForIntegrated) {
         return parts.slice(0, lengthMode === 'short' ? 1 : 2).join(' ');
       }
-
       if (lengthMode === 'short') {
         return parts.slice(0, 2).join(' ');
       } else if (lengthMode === 'standard') {
@@ -1497,10 +1664,7 @@
         return buildSingleModuleDraft(stu.modules[realIds[0]], lengthMode, false);
       }
 
-      // 여러 단원을 수행한 경우: 각 단원의 핵심 수행 + 학생 서술 원문을 한 문단으로 자연스럽게 통합 (1,500B 이내 유지)
       const moduleChunks = realIds.map(id => buildSingleModuleDraft(stu.modules[id], lengthMode, true));
-
-      // 선택된 대표 관찰 태그 1개 보강 (심화형 또는 표준형에서 여유 바이트가 있을 때)
       const firstMod = stu.modules[stu.activeModuleId] || stu.modules[realIds[0]];
       const topTag = (OBS_TAGS_BY_MODULE[firstMod.moduleId] || [])
         .find(t => (firstMod.selectedTags || []).includes(t.id));
@@ -1509,8 +1673,6 @@
       if (lengthMode !== 'short' && topTag && calcNeisBytes(combined + ' ' + topTag.phrase) <= 1460) {
         combined += ' ' + topTag.phrase;
       }
-
-      // 혹시 4개 이상 단원 통합 시 1,500B 초과하면 단원당 1문장 핵심으로 압축
       if (calcNeisBytes(combined) > 1480) {
         combined = realIds.map(id => buildSingleModuleDraft(stu.modules[id], 'short', true)).join(' ');
       }
@@ -1530,12 +1692,14 @@
     }
 
     // =========================================================
-    // 6. 단원별 / 전체 단원 통합 AI(LLM) 입력 프롬프트 조립기
+    // 7. 단원별 / 전체 단원 통합 AI(LLM) 입력 프롬프트 조립기
     // =========================================================
     function buildSingleModuleEvidenceText(modRec) {
       const mod = MODULE_MAP[modRec.moduleId];
       const s = modRec.summary || {};
       const lines = [`■ [${mod.code} ${mod.title}] (${mod.std}) · 수행점수 ${s.score || 0}점`];
+      const missing = getIncompleteStages(modRec);
+      if (missing.length > 0) lines.push(`  - ⚠️ 미완료·건너뛴 단계 (절대 세특에 완료한 것처럼 기재 금지): ${missing.join(', ')}`);
 
       if (modRec.moduleId === 'paradigm') {
         lines.push(`  - 주전원 최대 ${s.epicycleMaxReached || 0}개 / 금성 위상 반례: ${s.venusQuizPassed ? '성공' : '미완'} / 지동설 변인 미션: ${s.missionsDoneCount || 0}/3 / 이론 평가: ${s.rubricScore || 0}/3`);
@@ -1557,12 +1721,12 @@
         lines.push(`  - 초기 가설: "${s.hypothesisText || '-'}" / 변인 설계 ${s.designScore || 0}/30 / 현미경 정량 ${s.accuracyScore || 0}/35(오차 ${s.totalDiff || 0}마리) / 목 부러뜨리기 반증: ${s.neckBreakTested ? '완료' : '미실시'} / 판정: ${s.studentDecision || '-'}`);
         if (s.conclusionText) lines.push(`  - 학생 서술(관찰 근거 결론): "${s.conclusionText}"`);
       } else if (modRec.moduleId === 'prism') {
-        lines.push(`  - 광학 퍼즐 완료: ${s.clearedCount || 0}/4단계 / Stage 2 단색광 POE 예측: ${s.s2PredictionCorrect ? '적중' : (s.s2Prediction ? '교정' : '미실시')}`);
+        lines.push(`  - 광학 퍼즐 완료: ${s.clearedCount || 0}/4단계 / Stage 2 단색광 POE 예측: ${s.s2Prediction ? (s.s2PredictionCorrect ? '적중' : '교정') : '미실시'}`);
         if (s.essayCrucis) lines.push(`  - 학생 서술(결정적 실험·반증): "${s.essayCrucis}"`);
         if (s.essayRGB) lines.push(`  - 학생 서술(연속 스펙트럼 vs RGB): "${s.essayRGB}"`);
       } else {
         const p = s.simParams || {};
-        lines.push(`  - 데이터 계산(${s.mathPassedCount || 0}/3) / 예산 ${s.budgetUsed || 0}/${s.budgetLimit || 160}pt (${s.strategyType || '-'}) / A·B안 비교: ${s.abCompared ? '완료' : '단일안'} / 2100년 +${Number(s.finalTempRise || 4.7).toFixed(1)}℃, 폭염 ${s.heatwave2100 || '-'}일 (정점 ${p.peakYear || '-'}년·감축 ${p.reductionRate ?? '-'}%·산림 ${p.forest ?? '-'}%·효율 ${p.efficiency ?? '-'}%)`);
+        lines.push(`  - 평균 산출(${s.mathPassedCount || 0}/3) / 상승폭 비교: ${s.calcPassed ? '완료' : '미완'} / 예산 ${s.budgetUsed || 0}/${s.budgetLimit || 160}pt (${s.strategyType || '-'}) / A·B안 비교: ${s.abCompared ? '완료' : '단일안'} / 2100년 +${Number(s.finalTempRise || 4.7).toFixed(1)}℃, 폭염 ${s.heatwave2100 || '-'}일 (정점 ${p.peakYear || '-'}년·감축 ${p.reductionRate ?? '-'}%·산림 ${p.forest ?? '-'}%·효율 ${p.efficiency ?? '-'}%)`);
         if (s.essayText) lines.push(`  - 학생 서술(온난화 원인): "${s.essayText}"`);
         if (s.policyEssayText) lines.push(`  - 학생 서술(정책 결정 근거): "${s.policyEssayText}"`);
         if (s.actionPlanText) lines.push(`  - 학생 서술(기후 적응 실천): "${s.actionPlanText}"`);
@@ -1601,7 +1765,7 @@
 2. 종결어미: 모든 문장은 '~함.', '~임.', '~음.', '~보임.' 형태의 명사형 종결로 마무리할 것.
 3. 형식: 줄바꿈 없는 단일 문단으로 작성하며, 마크다운 기호(**, *, # 등)나 불필요한 특수문자를 사용하지 말 것. 숫자는 아라비아 숫자로 표기할 것.
 4. 금지 사항: 학생 실명, 학교명, 특정 대학·기관명, 교외 대회·수상, 사교육·논문·특허, 주관적 내면 추측 표현('깊이 깨달음', '느낌', '다짐함', '매우 뛰어남' 등)을 절대 포함하지 말 것.
-5. 개별화 원칙: 아래 제공된 '학생 서술 원문'의 고유한 논리와 근거를 교사의 관찰 언어로 재구성해 학생 개별 특성이 뚜렷하게 드러나도록 작성할 것.
+5. 사실 검증 원칙: '미완료·건너뛴 단계'로 표시된 활동은 절대 수행한 것처럼 작성하지 말고, 실제 로그와 서술 원문으로 확인된 사실만 반영할 것.
 6. 작성 범위 및 분량: ${isIntegrated ? `전체 수행 단원(${targetIds.length}개)을 유기적으로 연결한 학기 종합 세특` : '선택된 단일 단원 집중 세특'} · ${lengthGuide} (최대 1,500 Byte 이내, 한글 3B·영문/공백 1B)
 
 [학생 포트폴리오 기본 정보]
@@ -1617,7 +1781,7 @@ ${evidenceBlocks}
     }
 
     // =========================================================
-    // 7. 브라우저 영구 저장 + JSON 백업
+    // 8. 브라우저 영구 저장 + JSON 백업
     // =========================================================
     function checkStorageAvailability() {
       try {
@@ -1676,7 +1840,7 @@ ${evidenceBlocks}
     }
 
     // =========================================================
-    // 8. NEIS 바이트 · 금지어 · 유사도 3중 검증 로직
+    // 9. NEIS 바이트 · 금지어 · 유사도 3중 검증 로직
     // =========================================================
     function calcNeisBytes(str) {
       let bytes = 0;
@@ -1702,7 +1866,7 @@ ${evidenceBlocks}
         }
       });
       const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
-      const badEndings = sentences.filter(s => /(다|요|습니다|했다|한다)\.?$/.test(s));
+      const badEndings = sentences.filter(s => /(다|요|습니다|했다|한다|됐다|였다|왔다)\.?$/.test(s));
       if (badEndings.length > 0) {
         issues.push({
           severity: 'warn',
@@ -1797,7 +1961,7 @@ ${evidenceBlocks}
     }
 
     // =========================================================
-    // 9. UI 렌더링 (허브 · 탐구실 · 학생별 통합 교사 대시보드)
+    // 10. UI 렌더링 (허브 · 탐구실 · 학생별 통합 교사 대시보드)
     // =========================================================
     function renderHubModules() {
       document.getElementById('moduleGrid').innerHTML = CURRICULUM_MODULES.map(m => `
@@ -1941,6 +2105,16 @@ ${evidenceBlocks}
       document.getElementById('centerStdCode').innerText = mod.std;
       document.getElementById('stdBanner').innerHTML = `<strong>2022 개정 성취기준 ${mod.std} (${mod.shortLabel})</strong><br />${mod.stdDesc}`;
 
+      // 미완료·건너뛴 단계 감지 경고 배너
+      const warnBanner = document.getElementById('partialWarnBanner');
+      const missingStages = getIncompleteStages(modRec);
+      if (missingStages.length > 0) {
+        warnBanner.style.display = 'block';
+        warnBanner.innerHTML = `⚠️ <strong>건너뛴·미완료 단계 감지:</strong> ${missingStages.join(', ')}<br />세특 초안 및 AI 프롬프트에는 <strong>실제 완료된 활동만</strong> 반영됩니다.`;
+      } else {
+        warnBanner.style.display = 'none';
+      }
+
       // 중앙 상단: 이 학생이 수행한 단원별 통합 탭
       document.getElementById('studentModuleTabs').innerHTML =
         `<span class="portfolio-tab-label">수행 단원 (${realIds.length}개):</span>` +
@@ -2018,7 +2192,7 @@ ${evidenceBlocks}
         renderKwPills(w1Kw, s.matchedKeywords, false);
         w2Title.innerHTML = '<span>🧬 4단계: 자연선택 원리 서술 (용불용설 반박)</span>';
         w2Text.innerText = s.essaySelection ? `“${s.essaySelection}”` : '아직 자연선택 원리 논증이 제출되지 않았습니다.';
-        renderKwPills(w2Kw, s.excludedNoiseCount >= 2 ? ['노이즈배제_완료', '귀납추론'] : [], true);
+        renderKwPills(w2Kw, (s.excludedNoiseCount || 0) >= 2 ? ['노이즈배제_완료', '귀납추론'] : [], true);
       } else if (modRec.moduleId === 'pasteur') {
         const predStr = typeof s.predictionMatchCount === 'number' ? `${s.predictionMatchCount}/4구역 일치` : '예측 대기';
         const decLabel = s.studentDecision === 'accept' ? '초기 가설 채택' : s.studentDecision === 'reject' ? '초기 가설 기각·수정' : '판정 대기';
@@ -2118,7 +2292,7 @@ ${evidenceBlocks}
     }
 
     // =========================================================
-    // 10. 사용자 인터랙션 핸들러
+    // 11. 사용자 인터랙션 핸들러
     // =========================================================
     window.switchView = function(viewName) {
       appState.activeView = viewName;
@@ -2283,7 +2457,7 @@ ${evidenceBlocks}
       const scopeLabel = stu.draftScope === 'integrated' ? '전체 단원 통합 학기 세특' : `${MODULE_MAP[stu.activeModuleId].shortLabel} 단원 세특`;
       document.getElementById('aiPromptTitle').innerText = `🤖 ${stu.name} (${stu.num}) — ${scopeLabel} AI 프롬프트`;
       document.getElementById('aiPromptOutput').value = promptText;
-      document.getElementById('aiPromptMeta').innerText = `프롬프트 길이: ${promptText.length.toLocaleString()}자 · 학생 서술 원문 전체 및 NEIS 규칙 자동 포함`;
+      document.getElementById('aiPromptMeta').innerText = `프롬프트 길이: ${promptText.length.toLocaleString()}자 · 완료 여부·학생 서술 원문·NEIS 규칙 자동 포함`;
       document.getElementById('aiPromptModal').classList.add('open');
     };
     window.closeAiPromptModal = function() { document.getElementById('aiPromptModal').classList.remove('open'); };
@@ -2340,6 +2514,8 @@ ${evidenceBlocks}
         .replace(/하였다\./g, '함.')
         .replace(/했다\./g, '함.')
         .replace(/한다\./g, '함.')
+        .replace(/됐다\./g, '됨.')
+        .replace(/였다\./g, '임.')
         .replace(/이다\./g, '임.');
       editor.value = text;
       writeEditorValueToStudent(stu, text);
@@ -2397,7 +2573,7 @@ ${evidenceBlocks}
           renderSelectedStudent();
           showToast(`백업 파일에서 ${parsed.length}명의 학생 포트폴리오를 복원했습니다.`, false);
         } catch (err) {
-          showToast('올바른 LabLog v5 JSON 백업 파일이 아닙니다.', false);
+          showToast('올바른 LabLog v6 JSON 백업 파일이 아닙니다.', false);
         }
       };
       reader.readAsText(file, 'utf-8');
@@ -2455,8 +2631,8 @@ ${evidenceBlocks}
         case 'periodic': return `[${c}] 수정:${s.step1ErrorChecks || 0}/역전:${s.inversionQuizPassed ? 'O' : 'X'}/예측:${s.solvedCount || 0}/3`;
         case 'darwin': return `[${c}] 표집:${s.sampleCount || 0}/노이즈배제:${s.excludedNoiseCount || 0}/예측:${s.predictedBeak ?? '-'}`;
         case 'pasteur': return `[${c}] 변인:${s.designScore || 0}/정량:${s.accuracyScore || 0}/목절단:${s.neckBreakTested ? 'O' : 'X'}`;
-        case 'prism': return `[${c}] 광학:${s.clearedCount || 0}/4/단색광POE:${s.s2PredictionCorrect ? '적중' : '교정'}`;
-        default: return `[${c}] 예산:${s.budgetUsed || 0}/160pt/2100년:+${Number(s.finalTempRise || 4.7).toFixed(1)}C/AB:${s.abCompared ? 'O' : 'X'}`;
+        case 'prism': return `[${c}] 광학:${s.clearedCount || 0}/4/단색광POE:${s.s2Prediction ? (s.s2PredictionCorrect ? '적중' : '교정') : '미실시'}`;
+        default: return `[${c}] 평균:${s.mathPassedCount || 0}/3/상승폭:${s.calcPassed ? 'O' : 'X'}/예산:${s.budgetUsed || 0}/160pt/2100년:+${Number(s.finalTempRise || 4.7).toFixed(1)}C/AB:${s.abCompared ? 'O' : 'X'}`;
       }
     }
 
@@ -2509,7 +2685,7 @@ ${evidenceBlocks}
     }
 
     // =========================================================
-    // 11. 7종 전 단원 실시간 수신기 -> 단일 '체험 학생' 포트폴리오 통합 누적
+    // 12. 7종 전 단원 실시간 수신기 -> 단일 '체험 학생' 포트폴리오 통합 누적
     // =========================================================
     function applyLivePayload(payload) {
       if (!payload || payload.type !== 'LABLOG_UPDATE') return;
@@ -2534,14 +2710,15 @@ ${evidenceBlocks}
           return;
         }
       }
-      // 다른 실제 모듈이 들어올 때 초기 빈 대기용 placeholder(climate)는 자동 정리
       if (!isInitPingOnly && payload.moduleId !== 'climate' && liveStu.modules.climate && liveStu.modules.climate.isPlaceholder) {
         delete liveStu.modules.climate;
       }
 
       if (!existingMod || existingMod.isPlaceholder) {
+        const isPh = isInitPingOnly && !payload.isFinalSubmit;
         liveStu.modules[payload.moduleId] = makeModRec(payload.moduleId, {
-          isPlaceholder: isInitPingOnly && !payload.isFinalSubmit,
+          isPlaceholder: isPh,
+          selectedTags: isPh ? [] : getAutoTagsForRecord(payload.moduleId, payload.summary || {}),
           summary: payload.summary || {},
           logs: incomingLogs
         });
@@ -2549,14 +2726,11 @@ ${evidenceBlocks}
         existingMod.isPlaceholder = false;
         existingMod.summary = payload.summary || existingMod.summary;
         if (incomingLogs.length > 0) existingMod.logs = incomingLogs;
-      }
-
-      const modRec = liveStu.modules[payload.moduleId];
-      if (payload.moduleId === 'pasteur' && modRec.summary.neckBreakTested && !modRec.selectedTags.includes('neckbreak')) {
-        modRec.selectedTags.push('neckbreak');
-      }
-      if (payload.moduleId === 'climate' && modRec.summary.abCompared && !modRec.selectedTags.includes('abcomp')) {
-        modRec.selectedTags.push('abcomp');
+        // 실제 완료된 활동에 해당하는 태그만 추가 (미수행 활동 태그 자동 추가 방지)
+        const earned = getAutoTagsForRecord(payload.moduleId, existingMod.summary);
+        earned.forEach(t => {
+          if (!existingMod.selectedTags.includes(t)) existingMod.selectedTags.push(t);
+        });
       }
 
       if (!isInitPingOnly || payload.isFinalSubmit) {
