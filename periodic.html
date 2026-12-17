@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>원소 솔리테르: 멘델레예프의 예언 (1-1-3 주기율표 탐구)</title>
+  <title>원소 솔리테르: 멘델레예프의 예언 (1-1-3 주기율표 심화 탐구)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Serif+KR:wght@700;900&display=swap');
     * { box-sizing: border-box; }
     body, html {
       margin: 0; padding: 0;
-      background-color: #2c1e16;
+      background-color: #241710;
       color: #fef3c7;
       font-family: 'Noto Sans KR', -apple-system, sans-serif;
       min-height: 100vh;
@@ -18,54 +18,105 @@
     .font-serif-kr { font-family: 'Noto Serif KR', Georgia, serif; }
     .card-parchment {
       background-color: #fdf6e3;
-      background-image: linear-gradient(to bottom right, rgba(255,255,255,0.85), rgba(200,180,140,0.22));
+      background-image: linear-gradient(to bottom right, rgba(255,255,255,0.88), rgba(200,180,140,0.24));
     }
     .card-done {
       background-color: #e9deb6;
-      background-image: linear-gradient(to bottom right, rgba(255,255,255,0.65), rgba(180,150,100,0.22));
+      background-image: linear-gradient(to bottom right, rgba(255,255,255,0.68), rgba(180,150,100,0.24));
     }
+    .step-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid #78350f;
+      background: #1c120c;
+      color: #d6c5a9;
+      transition: all 0.2s;
+    }
+    .step-pill.active {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #1c120c;
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+    }
+    .step-pill.done {
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+    .choice-card {
+      border: 1.5px solid #78350f;
+      background: #1c120c;
+      border-radius: 0.75rem;
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+    }
+    .choice-card:hover { border-color: #fbbf24; background: #2c1c12; }
+    .choice-card.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.22); }
+    .choice-card.wrong { border-color: #f43f5e; background: rgba(244, 63, 94, 0.18); }
+
     .lablog-dot {
       width: 8px; height: 8px; border-radius: 50%; background: #10b981;
       box-shadow: 0 0 6px #10b981; display: inline-block; animation: pulseDot 1.6s infinite;
     }
     @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
     .deck-scroll::-webkit-scrollbar { height: 8px; }
-    .deck-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.25); border-radius: 99px; }
+    .deck-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.28); border-radius: 99px; }
     .deck-scroll::-webkit-scrollbar-thumb { background: #b45309; border-radius: 99px; }
+
+    .toast-box {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 200; padding: 11px 22px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+    .toast-box.show { display: block; animation: fadeDrop 0.25s ease; }
+    @keyframes fadeDrop { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
   </style>
 </head>
-<body class="p-2 md:p-5 flex flex-col min-h-screen">
+<body class="p-2.5 md:p-5 flex flex-col min-h-screen">
+
+  <div id="toastBox" class="toast-box bg-emerald-700 text-white border border-emerald-400"></div>
 
   <!-- 상단 헤더 -->
-  <header class="flex flex-wrap justify-between items-center gap-3 bg-amber-950/80 p-3.5 rounded-xl mb-3 border border-amber-700/80 shadow-lg">
-    <div class="flex items-center gap-2.5 flex-wrap">
-      <span class="text-2xl">⚗️</span>
-      <h1 class="font-serif-kr text-lg md:text-2xl font-bold text-amber-200 m-0">원소 솔리테르: 멘델레예프의 예언</h1>
-      <span class="bg-amber-800/90 px-2.5 py-0.5 rounded-full text-xs font-bold text-amber-100">1-1-3 주기율표 배치 · 예측</span>
+  <header class="max-w-7xl w-full mx-auto flex flex-wrap justify-between items-center gap-3 bg-[#1a110b] p-3.5 rounded-xl mb-3 border border-amber-800/80 shadow-lg">
+    <div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="bg-amber-900/90 px-2.5 py-0.5 rounded text-xs font-extrabold text-amber-200 border border-amber-700">1-1-3 주기율표 구성 · 성질 예측</span>
+        <span class="inline-flex items-center gap-1.5 bg-black/50 border border-emerald-500/40 px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-300">
+          <span class="lablog-dot"></span>
+          LabLog 연동 중 · 기록 <strong id="logCountText">0</strong>건
+        </span>
+      </div>
+      <h1 class="font-serif-kr text-lg md:text-2xl font-bold text-amber-200 mt-1 mb-0">⚗️ 원소 솔리테르: 멘델레예프의 예언</h1>
     </div>
 
-    <div class="flex items-center gap-3 flex-wrap">
-      <div id="timerBox" class="hidden items-center gap-2 text-xl font-mono text-amber-300 font-bold bg-black/50 px-3.5 py-1.5 rounded-lg border border-amber-600/50">
+    <div class="flex items-center gap-2 flex-wrap">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <span class="step-pill active" id="pill-STEP1">1. 20원소 배열</span>
+        <span class="step-pill" id="pill-INVERSION">2. 원자량 역전 검증</span>
+        <span class="step-pill" id="pill-STEP2">3. 미지원소 추론</span>
+        <span class="step-pill" id="pill-LOGIC">4. 과학적 논증서</span>
+      </div>
+      <div id="timerBox" class="hidden items-center gap-1.5 text-base font-mono text-amber-300 font-bold bg-black/60 px-3 py-1 rounded-lg border border-amber-600/50">
         ⏱️ <span id="timerText">00:00.0</span>
       </div>
-      <div class="inline-flex items-center gap-1.5 bg-black/40 border border-emerald-500/40 px-3 py-1 rounded-full text-xs font-bold text-emerald-300">
-        <span class="lablog-dot"></span>
-        <span>LabLog 연동 중 · 기록 <strong id="logCountText">0</strong>건</span>
-      </div>
-      <button id="btnTopReset" class="bg-amber-800 hover:bg-amber-700 text-amber-100 text-xs font-bold px-3 py-1.5 rounded-lg transition">
+      <button id="btnTopReset" class="bg-amber-900 hover:bg-amber-800 text-amber-100 text-xs font-bold px-3 py-1.5 rounded-lg transition">
         ↺ 초기화
       </button>
     </div>
   </header>
 
   <!-- 안내 메시지 바 -->
-  <div id="messageBar" class="mb-3 p-3 rounded-lg text-center font-bold text-sm md:text-base border shadow bg-blue-950/80 border-blue-500/60 text-blue-100">
-    모든 미지의 원소 카드(20장)를 원자량 순서와 화학적 성질(산화물 일반식·결합) 규칙에 맞춰 배치하세요.
+  <div id="messageBar" class="max-w-7xl w-full mx-auto mb-3 p-3 rounded-lg text-center font-bold text-sm md:text-base border shadow bg-blue-950/85 border-blue-500/60 text-blue-100">
+    모든 미지의 원소 카드(20장)를 원자량 순서와 화학적 성질(산화물 일반식·결합 방식) 규칙에 맞춰 배치하세요.
   </div>
 
   <!-- 메인 레이아웃 -->
-  <div class="flex flex-1 flex-col xl:flex-row gap-4 min-h-0">
-    <!-- 좌측: 주기율표 보드 + 대기열 -->
+  <div class="max-w-7xl w-full mx-auto flex flex-1 flex-col xl:flex-row gap-4 min-h-0">
+    <!-- 좌측 메인 탐구 영역 -->
     <main class="flex-1 flex flex-col gap-4 min-w-0">
       <!-- 4x8 주기율표 보드 -->
       <div class="bg-[#f4e4bc] p-3 md:p-4 rounded-xl border-4 border-amber-800 shadow-2xl overflow-x-auto">
@@ -78,14 +129,14 @@
         </div>
       </div>
 
-      <!-- Step 1 대기열 패널 -->
-      <section id="deckPanel" class="bg-amber-950/50 p-3.5 rounded-xl border border-amber-700/70">
+      <!-- [1단계] 대기열 패널 -->
+      <section id="deckPanel" class="bg-[#1a110b]/90 p-3.5 rounded-xl border border-amber-800/70">
         <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
           <h3 class="font-bold text-amber-200 text-sm md:text-base m-0">
             대기열 (남은 카드: <span id="deckCount">20</span>장)
           </h3>
           <div class="flex gap-2 flex-wrap">
-            <button id="btnDemoSolve" class="bg-amber-700/80 hover:bg-amber-600 text-amber-100 px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold transition">
+            <button id="btnDemoSolve" class="bg-amber-800/90 hover:bg-amber-700 text-amber-100 px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold transition">
               ⚡ 데모용 정답 배치
             </button>
             <button id="btnCheckStep1" class="bg-emerald-700 hover:bg-emerald-600 text-white px-5 py-2 rounded-lg text-xs md:text-sm font-bold shadow-lg transition">
@@ -93,65 +144,150 @@
             </button>
           </div>
         </div>
-        <div id="deckList" class="deck-scroll flex gap-2 overflow-x-auto p-1.5 pb-3 min-h-[124px] items-stretch cursor-pointer"></div>
+        <div id="deckList" class="deck-scroll flex gap-2 overflow-x-auto p-1.5 pb-3 min-h-[122px] items-stretch cursor-pointer"></div>
       </section>
 
-      <!-- Step 1 완료 -> Step 2 진입 배너 -->
-      <section id="step1DonePanel" class="hidden flex-col items-center justify-center p-6 bg-emerald-950/60 rounded-xl border-2 border-emerald-500 text-center gap-3">
-        <p class="text-emerald-200 font-bold text-base md:text-lg m-0">
-          🎉 20개 미지 원소의 주기적 규칙을 모두 밝혀냈습니다! 이제 가려진 원소 3개의 성질을 추론해 보세요.
+      <!-- [2단계] 원자량 역전 딜레마 심층 탐구 패널 -->
+      <section id="inversionPanel" class="hidden bg-[#1a110b] p-5 rounded-xl border-2 border-amber-500 shadow-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-amber-800/60 pb-3 mb-3">
+          <div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-amber-900 text-amber-200">2단계 핵심 사고력 검증</span>
+            <h3 class="text-lg md:text-xl font-black text-amber-300 mt-1 mb-0 font-serif-kr">
+              ⚖️ 원자량 역전 딜레마: '머'(39.9)와 '버'(39.1)의 배치 기준
+            </h3>
+          </div>
+          <span class="text-xs text-amber-200/80 bg-black/40 px-3 py-1 rounded-full">실제 과학사: 아르곤(Ar, 39.9) vs 칼륨(K, 39.1)</span>
+        </div>
+
+        <p class="text-sm text-amber-100/90 leading-relaxed mb-3">
+          방금 완성한 주기율표의 3주기 끝과 4주기 시작을 자세히 살펴보세요. <strong>원소 '머'(원자량 39.9)</strong>는 <strong>원소 '버'(원자량 39.1)</strong>보다 원자량이 더 무겁지만, 앞 칸(3주기 18족)에 배치되어 있습니다. 멘델레예프가 원자량 순서를 어기면서까지 이 배치를 선택한 가장 타당한 과학적 근거는 무엇일까요?
         </p>
-        <button id="btnStartStep2" class="bg-amber-500 hover:bg-amber-400 text-amber-950 px-7 py-3.5 rounded-xl font-black text-lg shadow-xl transition animate-bounce">
-          🚀 2단계: 미지 원소 성질 예측 도전 (타이머 시작)
-        </button>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5" id="inversionQuizGrid">
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="answerInversionQuiz('wrong1', this)">
+            <strong class="text-amber-300 block mb-1">① 원자량 측정 오차이므로 무시했다</strong>
+            <span class="text-amber-100/70">당시 저울이 고장 나서 39.9와 39.1을 잘못 측정했다고 가정함</span>
+          </button>
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="answerInversionQuiz('correct', this)">
+            <strong class="text-amber-300 block mb-1">② 화학적 성질의 주기성(산화물·반응성)을 우선 적용했다</strong>
+            <span class="text-amber-100/70">'머'는 비활성 기체(18족), '버'는 물과 격렬히 반응하는 금속(1족) 성질을 따름</span>
+          </button>
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="answerInversionQuiz('wrong2', this)">
+            <strong class="text-amber-300 block mb-1">③ 기체 원소는 무조건 고체보다 앞에 두어야 해서</strong>
+            <span class="text-amber-100/70">상온에서 기체인 원소를 먼저 배치하는 규칙을 적용함</span>
+          </button>
+        </div>
+
+        <div id="inversionFeedback" class="hidden mt-3 p-3 rounded-lg text-xs sm:text-sm leading-relaxed"></div>
+
+        <div class="flex justify-end mt-4">
+          <button id="btnGoStep2" disabled class="bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-amber-950 px-6 py-3 rounded-xl font-black text-base shadow-xl transition">
+            🚀 3단계: 미지 원소 3종 성질 추론 도전 시작 →
+          </button>
+        </div>
       </section>
 
-      <!-- 최종 결과 패널 -->
-      <section id="resultPanel" class="hidden bg-[#f4e4bc] p-6 md:p-8 rounded-xl border-4 border-emerald-600 text-center relative z-10 shadow-2xl">
-        <div class="text-5xl mb-3">🏆</div>
-        <h2 class="text-2xl md:text-3xl font-black text-emerald-900 mb-2 font-serif-kr">멘델레예프 예언 미션 완료!</h2>
-        <p class="text-lg md:text-xl text-emerald-800 mb-4 font-bold">
-          최종 기록: <span id="finalTimeText" class="font-mono text-2xl text-amber-900">00:00.0</span>
-          <span class="mx-2 text-amber-700">|</span>
-          예측 오답: <span id="finalMistakeText" class="font-mono text-amber-900">0</span>회
-        </p>
-        <p class="text-sm text-amber-900 bg-white/70 max-w-xl mx-auto p-3 rounded-lg border border-amber-700/30 mb-5 leading-relaxed">
-          원자량 역전 구간(18번 '머' 39.9 vs 19번 '버' 39.1)에서도 화학적 성질(산화물 일반식·결합 방식)의 주기성을 우선 적용해 주기율표를 완성하고, 인접 원소 경향성으로 미지 원소의 성질을 정확히 추론했습니다.
-        </p>
-        <button id="btnPlayAgain" class="bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-lg font-bold shadow-lg transition">
-          ↺ 새로운 탐구 시작하기
-        </button>
+      <!-- [4단계] 과학적 논증서 (CER) & 최종 결과 패널 -->
+      <section id="logicPanel" class="hidden bg-[#1a110b] p-5 md:p-6 rounded-xl border-2 border-emerald-500 shadow-2xl">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-amber-800/60 pb-3 mb-4">
+          <div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-900 text-emerald-200">4단계 · 탐구 결론 정리</span>
+            <h2 class="text-lg md:text-xl font-black text-emerald-300 mt-1 mb-0 font-serif-kr">
+              ✍️ 멘델레예프 주기율표의 예측력과 과학적 의의 논증서
+            </h2>
+          </div>
+          <button id="btnDemoEssay" class="bg-amber-900 hover:bg-amber-800 text-amber-100 text-xs font-bold px-3.5 py-2 rounded-lg border border-amber-700">
+            ⚡ 예시 논증 채우기
+          </button>
+        </div>
+
+        <!-- 탐구 수행 요약 카드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-4 text-xs sm:text-sm">
+          <div class="bg-black/45 border border-amber-800/60 rounded-lg p-3">
+            <div class="text-amber-300/80 font-bold">1단계 배열 오배치 수정</div>
+            <div class="text-lg font-black text-amber-200 mt-0.5"><span id="recapChecks">0</span>회 수정 후 완성</div>
+          </div>
+          <div class="bg-black/45 border border-amber-800/60 rounded-lg p-3">
+            <div class="text-amber-300/80 font-bold">3단계 미지원소 3종 예측</div>
+            <div class="text-lg font-black text-emerald-300 mt-0.5">오답 <span id="recapMistakes">0</span>회 · <span id="recapTime">00:00.0</span></div>
+          </div>
+          <div class="bg-black/45 border border-amber-800/60 rounded-lg p-3">
+            <div class="text-amber-300/80 font-bold">종합 탐구 점수</div>
+            <div class="text-lg font-black text-sky-300 mt-0.5"><span id="recapScore">100</span> / 100점</div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="essayInversion" class="block text-sm font-extrabold text-amber-300 mb-1.5">
+              1. [배열 원리] 원자량 순서와 화학적 성질이 충돌하는 구간('머' 39.9 vs '버' 39.1)을 해결한 기준을 설명하세요.
+            </label>
+            <textarea id="essayInversion" rows="2" placeholder="예: 원자량만 따지면 '버'(39.1)가 '머'(39.9)보다 앞에 와야 하지만, 산화물 일반식과 반응성·결합 방식 등 화학적 성질의 주기성을 우선 적용하여 '머'를 18족에, '버'를 1족에 배치했다."
+              class="w-full p-3 rounded-xl bg-black/55 border border-amber-700/80 focus:border-amber-400 outline-none text-sm text-amber-50 leading-relaxed"></textarea>
+          </div>
+
+          <div>
+            <label for="essayPrediction" class="block text-sm font-extrabold text-emerald-300 mb-1.5">
+              2. [과학적 예측력] 멘델레예프의 주기율표가 단순한 원소 목록을 넘어 ‘미발견 원소의 성질을 예언하는 도구’가 될 수 있었던 이유는 무엇인가요?
+            </label>
+            <textarea id="essayPrediction" rows="3" placeholder="예: 같은 족 원소들은 산화물 일반식과 결합 방식이 같고, 같은 주기에서는 원자량과 물리적 성질이 규칙적으로 변하기 때문이다. 따라서 빈칸 주변의 인접 원소 경향성을 비교하면 아직 발견되지 않은 원소의 원자량과 화학적 성질을 정확히 추론할 수 있다."
+              class="w-full p-3 rounded-xl bg-black/55 border border-emerald-700/80 focus:border-emerald-400 outline-none text-sm text-amber-50 leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <div id="finalSentBanner" class="hidden mt-4 p-4 rounded-xl bg-emerald-950/75 border border-emerald-400 text-emerald-100 text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t border-amber-800/60">
+          <button id="btnPlayAgain" class="bg-amber-900 hover:bg-amber-800 text-amber-100 px-4 py-2.5 rounded-xl font-bold text-sm transition">
+            ↺ 새로운 탐구 시작하기
+          </button>
+          <button id="btnSubmitLogic" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl font-extrabold text-sm md:text-base shadow-lg transition">
+            📤 최종 논증서 제출 및 탐구 로그 전송
+          </button>
+        </div>
       </section>
     </main>
 
     <!-- 우측: 로컬 학급 기록 랭킹 -->
-    <aside class="w-full xl:w-72 bg-[#1a1412] p-4 rounded-xl border border-amber-900/60 flex flex-col">
-      <h3 class="text-lg font-bold text-amber-400 mb-3 pb-2 border-b border-amber-800 flex items-center gap-2 m-0">
-        🏆 학급 도전 기록 (로컬)
+    <aside class="w-full xl:w-72 bg-[#1a110b] p-4 rounded-xl border border-amber-800/70 flex flex-col">
+      <h3 class="text-base font-bold text-amber-400 mb-3 pb-2 border-b border-amber-800 flex items-center gap-2 m-0">
+        🏆 3단계 예측 도전 기록
       </h3>
       <div id="leaderboardList" class="flex-1 overflow-y-auto space-y-2"></div>
-      <div class="mt-4 pt-3 border-t border-amber-900/60 text-xs text-amber-200/70 leading-relaxed">
-        💡 <strong>탐구 팁:</strong> 같은 세로줄(족)은 산화물 일반식과 결합 성질이 유사하며, 같은 가로줄(주기)은 오른쪽으로 갈수록 원자량이 커집니다.
+      <div class="mt-4 pt-3 border-t border-amber-800/70 text-xs text-amber-200/80 leading-relaxed space-y-1.5">
+        <div>💡 <strong>세로줄(족):</strong> 산화물 일반식과 결합 방식이 동일합니다.</div>
+        <div>💡 <strong>가로줄(주기):</strong> 오른쪽으로 갈수록 원자량이 증가하되, 성질의 주기성이 우선합니다.</div>
       </div>
     </aside>
   </div>
 
-  <!-- 2단계: 무작위 성질 예측 모달 -->
+  <!-- 3단계: 무작위 성질 예측 + 추론 근거 선택 모달 -->
   <div id="challengeModal" class="hidden fixed inset-0 bg-black/80 items-center justify-center z-50 p-4">
-    <div class="bg-[#f4e4bc] p-6 rounded-xl border-4 border-amber-800 max-w-sm w-full shadow-2xl">
+    <div class="bg-[#f4e4bc] p-5 md:p-6 rounded-xl border-4 border-amber-800 max-w-md w-full shadow-2xl max-h-[92vh] overflow-y-auto">
       <div class="flex justify-between items-center border-b border-amber-800/30 pb-2 mb-3">
-        <h3 class="text-xl font-black text-amber-950 m-0 font-serif-kr">🔍 미지 원소 성질 추론</h3>
+        <h3 class="text-lg md:text-xl font-black text-amber-950 m-0 font-serif-kr">🔍 미지 원소 성질 추론</h3>
         <button type="button" id="btnDemoModalFill" class="text-xs bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold px-2.5 py-1 rounded border border-amber-700/40">
           ⚡ 데모 답안
         </button>
       </div>
-      <p id="modalSubInfo" class="text-xs text-amber-900 mb-3 font-bold bg-amber-200/60 p-2.5 rounded leading-relaxed"></p>
+      <p id="modalSubInfo" class="text-xs text-amber-950 mb-3 font-bold bg-amber-200/70 p-2.5 rounded leading-relaxed"></p>
 
       <div id="modalErrorBox" class="hidden mb-3 p-2.5 bg-red-100 border border-red-400 text-red-700 text-xs rounded font-bold"></div>
 
-      <form id="challengeForm" class="space-y-3.5">
-        <div id="modalFields" class="space-y-3.5"></div>
-        <div class="flex gap-2 pt-3 border-t border-amber-800/30">
+      <form id="challengeForm" class="space-y-3">
+        <div id="modalFields" class="space-y-3"></div>
+
+        <!-- 추론 근거 필수 선택 -->
+        <div class="pt-2 border-t border-amber-800/30">
+          <label class="block text-amber-950 font-black mb-1 text-xs">📌 이 성질들을 예측할 때 사용한 주기율표 근거는?</label>
+          <select name="evidenceBasis" required class="w-full p-2 bg-amber-100 border-2 border-amber-800/60 rounded-lg text-xs md:text-sm text-amber-950 font-bold">
+            <option value="">추론 근거를 선택하세요</option>
+            <option value="group_period">같은 족의 화학적 성질(산화물·결합) 공통성과 같은 주기의 원자량 경향성 비교</option>
+            <option value="random_guess">주변 원소와 무관하게 무작위로 추정함</option>
+          </select>
+        </div>
+
+        <div class="flex gap-2 pt-2">
           <button type="button" id="btnCloseModal" class="flex-1 bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold py-2.5 rounded-lg">
             취소
           </button>
@@ -194,15 +330,17 @@
       const OXIDE_TYPES = ['R₂O', 'RO', 'R₂O₃', 'RO₂', 'R₂O₅', 'RO₃', 'R₂O₇', '-'];
       const GROUP_NAMES = ['1족', '2족', '13족', '14족', '15족', '16족', '17족', '18족'];
       const QUESTION_POOL = ['mass', 'state', 'bonding', 'oxide'];
-      const LEADERBOARD_KEY = 'periodic_local_leaderboard_v1';
+      const LEADERBOARD_KEY = 'periodic_local_leaderboard_v2';
 
       const state = {
-        phase: 'STEP1', // STEP1 | STEP1_DONE | STEP2 | RESULT
+        phase: 'STEP1', // STEP1 | INVERSION | STEP2 | LOGIC
         grid: Array(32).fill(null),
         deck: [],
-        selected: null, // { source: 'deck' | 'grid', index, element }
+        selected: null,
         errorIndices: [],
-        missingElements: [], // [{ id, questions }]
+        inversionQuizPassed: false,
+        inversionQuizMistakes: 0,
+        missingElements: [],
         solvedIds: [],
         activeModal: null,
         startTime: null,
@@ -211,6 +349,10 @@
         particleAnimId: null,
         step1ErrorChecks: 0,
         step2Mistakes: 0,
+        essayInversion: '',
+        essayPrediction: '',
+        matchedKeywords: [],
+        completed: false,
         logs: []
       };
 
@@ -219,8 +361,8 @@
       const deckPanelEl = document.getElementById('deckPanel');
       const deckListEl = document.getElementById('deckList');
       const deckCountEl = document.getElementById('deckCount');
-      const step1DonePanel = document.getElementById('step1DonePanel');
-      const resultPanel = document.getElementById('resultPanel');
+      const inversionPanel = document.getElementById('inversionPanel');
+      const logicPanel = document.getElementById('logicPanel');
       const messageBar = document.getElementById('messageBar');
       const timerBox = document.getElementById('timerBox');
       const timerText = document.getElementById('timerText');
@@ -231,6 +373,17 @@
       const modalSubInfo = document.getElementById('modalSubInfo');
       const leaderboardList = document.getElementById('leaderboardList');
       const particleCanvas = document.getElementById('particleCanvas');
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+
+      function showToast(msg, isWarn = false) {
+        toastBox.innerText = msg;
+        toastBox.className = 'toast-box show ' + (isWarn
+          ? 'bg-rose-700 text-white border border-rose-400'
+          : 'bg-emerald-700 text-white border border-emerald-400');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBox.classList.remove('show'); }, 3600);
+      }
 
       function getTimeStr() {
         return new Date().toTimeString().slice(0, 8);
@@ -246,33 +399,28 @@
 
       function setMessage(text, tone = 'info') {
         messageBar.innerText = text;
-        messageBar.className = 'mb-3 p-3 rounded-lg text-center font-bold text-sm md:text-base border shadow ';
-        if (tone === 'success') {
-          messageBar.className += 'bg-emerald-950/85 border-emerald-500 text-emerald-200';
-        } else if (tone === 'error') {
-          messageBar.className += 'bg-red-950/85 border-red-500 text-red-200';
-        } else {
-          messageBar.className += 'bg-blue-950/80 border-blue-500/60 text-blue-100';
-        }
+        messageBar.className = 'max-w-7xl w-full mx-auto mb-3 p-3 rounded-lg text-center font-bold text-sm md:text-base border shadow ';
+        if (tone === 'success') messageBar.className += 'bg-emerald-950/85 border-emerald-500 text-emerald-200';
+        else if (tone === 'error') messageBar.className += 'bg-red-950/85 border-red-500 text-red-200';
+        else messageBar.className += 'bg-blue-950/85 border-blue-500/60 text-blue-100';
       }
 
-      // =========================================================
-      // [LabLog Bridge] 탐구 로그 기록 및 전송
-      // =========================================================
+      function computeScore() {
+        let sc = 0;
+        if (state.phase !== 'STEP1') sc += Math.max(15, 25 - state.step1ErrorChecks * 3);
+        if (state.inversionQuizPassed) sc += Math.max(10, 15 - state.inversionQuizMistakes * 3);
+        sc += state.solvedIds.length * 10; // 최대 30
+        if (state.solvedIds.length === 3) sc += Math.max(0, 10 - state.step2Mistakes * 2);
+        if (state.essayInversion.length >= 15) sc += 10;
+        if (state.essayPrediction.length >= 15) sc += 10;
+        return Math.min(100, sc);
+      }
+
       function emitLabLog(category, message, isFinalSubmit = false) {
         if (category && message) {
           state.logs.push({ time: getTimeStr(), category, message });
           logCountText.innerText = state.logs.length;
         }
-        const score = Math.max(
-          40,
-          Math.min(
-            100,
-            (state.phase === 'STEP1' ? 30 : state.phase === 'STEP1_DONE' ? 60 : state.phase === 'STEP2' ? 60 + state.solvedIds.length * 10 : 100) -
-              state.step1ErrorChecks * 3 -
-              state.step2Mistakes * 4
-          )
-        );
         const payload = {
           type: 'LABLOG_UPDATE',
           moduleId: 'periodic',
@@ -282,12 +430,16 @@
           updatedAt: new Date().toISOString(),
           summary: {
             phase: state.phase,
-            completed: state.phase === 'RESULT',
-            score,
+            completed: state.completed,
+            score: computeScore(),
             step1ErrorChecks: state.step1ErrorChecks,
+            inversionQuizPassed: state.inversionQuizPassed,
             step2Mistakes: state.step2Mistakes,
             solvedCount: state.solvedIds.length,
-            elapsedTimeMs: state.elapsedTime
+            elapsedTimeMs: state.elapsedTime,
+            essayInversion: state.essayInversion,
+            essayPrediction: state.essayPrediction,
+            matchedKeywords: [...state.matchedKeywords]
           },
           logs: state.logs
         };
@@ -299,7 +451,16 @@
         } catch (e) {}
       }
 
-      // 로컬 리더보드 로드/저장
+      function updateStepPills() {
+        const order = ['STEP1', 'INVERSION', 'STEP2', 'LOGIC'];
+        const curIdx = order.indexOf(state.phase);
+        order.forEach((p, idx) => {
+          const el = document.getElementById(`pill-${p}`);
+          el.classList.toggle('active', p === state.phase);
+          el.classList.toggle('done', idx < curIdx || (p === 'LOGIC' && state.completed));
+        });
+      }
+
       function loadLeaderboard() {
         const defaults = [
           { name: '김OO (가상)', time: 34200 },
@@ -340,9 +501,6 @@
         }).join('');
       }
 
-      // =========================================================
-      // 보드 및 카드 렌더링
-      // =========================================================
       function renderGroupHeaders() {
         groupHeaderRow.innerHTML = GROUP_NAMES.map((name, i) => `
           <div class="text-center font-bold text-amber-950 text-xs md:text-sm bg-amber-800/15 rounded py-1 border border-amber-800/20">
@@ -365,6 +523,7 @@
 
         const isSelected = state.selected && state.selected.source === source && state.selected.index === index;
         const isError = source === 'grid' && state.errorIndices.includes(index);
+        const isInversionHighlight = state.phase === 'INVERSION' && (element.id === 18 || element.id === 19);
         const missingData = state.missingElements.find(m => m.id === element.id);
         const isSolved = state.solvedIds.includes(element.id);
 
@@ -373,32 +532,36 @@
             <div data-missing-id="${element.id}"
                  class="missing-card h-24 md:h-32 bg-[#2c1e16] text-amber-200 border-2 border-amber-500 rounded-md shadow-lg flex flex-col items-center justify-center cursor-pointer hover:bg-[#3d2a1f] transition-transform hover:scale-105 animate-pulse p-1 text-center">
               <div class="text-2xl mb-1">❓</div>
-              <span class="text-[11px] font-bold leading-tight">미지 성질<br />예측하기</span>
+              <span class="text-[11px] font-bold leading-tight">미지 성질<br />추론하기</span>
             </div>
           `;
         }
 
-        if ((state.phase === 'STEP2' || state.phase === 'RESULT') && missingData && isSolved) {
+        if ((state.phase === 'STEP2' || state.phase === 'LOGIC') && missingData && isSolved) {
           return `
             <div class="h-24 md:h-32 bg-emerald-900 border-2 border-emerald-400 rounded-md shadow-lg flex flex-col items-center justify-center text-emerald-100 relative">
               <div class="absolute top-1 right-1.5 text-[11px] font-mono">${element.mass}</div>
               <div class="text-2xl md:text-3xl font-serif-kr font-black">${element.symbol}</div>
-              <div class="text-xs font-bold text-emerald-300 mt-1">✔ 예측 성공</div>
+              <div class="text-xs font-bold text-emerald-300 mt-1">✔ 추론 성공</div>
             </div>
           `;
         }
 
-        const ringCls = isSelected ? 'ring-4 ring-blue-500 scale-105 z-10' : 'hover:-translate-y-0.5 hover:shadow-lg';
+        const ringCls = isSelected
+          ? 'ring-4 ring-blue-500 scale-105 z-10'
+          : isInversionHighlight
+          ? 'ring-4 ring-amber-500 scale-[1.03] z-10'
+          : 'hover:-translate-y-0.5 hover:shadow-lg';
         const borderCls = isError
           ? 'border-4 border-red-500 animate-pulse bg-red-100'
-          : state.phase === 'STEP1' || state.phase === 'STEP1_DONE'
+          : state.phase === 'STEP1'
           ? 'border-2 border-amber-800/45 card-parchment'
           : 'border-2 border-amber-800/45 card-done';
 
         return `
           <div data-source="${source}" data-index="${index}" data-el-id="${element.id}"
                class="el-card h-24 md:h-32 rounded-md shadow-md flex flex-col relative cursor-pointer select-none transition-all duration-150 ${ringCls} ${borderCls}">
-            <div class="absolute top-1 right-1 text-[10px] md:text-xs text-amber-900 font-bold font-mono px-1 bg-amber-100/70 rounded">
+            <div class="absolute top-1 right-1 text-[10px] md:text-xs font-bold font-mono px-1 rounded ${isInversionHighlight ? 'bg-amber-500 text-amber-950' : 'text-amber-900 bg-amber-100/70'}">
               ${element.mass}
             </div>
             <div class="flex-1 flex flex-col items-center justify-center mt-2">
@@ -410,18 +573,17 @@
               <div>${element.cond ? '전도성 🟢' : '전도성 ❌'}</div>
               <div class="truncate px-0.5 bg-white/50 rounded">${element.react}</div>
             </div>
-            ${state.phase === 'STEP1_DONE' ? '<div class="absolute inset-0 border-4 border-emerald-500/60 rounded-md pointer-events-none"></div>' : ''}
           </div>
         `;
       }
 
       function renderBoardAndDeck() {
+        updateStepPills();
         periodicGridEl.innerHTML = state.grid.map((el, i) => `<div>${buildCardHTML(el, i, 'grid')}</div>`).join('');
 
         deckPanelEl.classList.toggle('hidden', state.phase !== 'STEP1');
-        step1DonePanel.classList.toggle('hidden', state.phase !== 'STEP1_DONE');
-        step1DonePanel.classList.toggle('flex', state.phase === 'STEP1_DONE');
-        resultPanel.classList.toggle('hidden', state.phase !== 'RESULT');
+        inversionPanel.classList.toggle('hidden', state.phase !== 'INVERSION');
+        logicPanel.classList.toggle('hidden', state.phase !== 'LOGIC');
         timerBox.classList.toggle('hidden', state.phase !== 'STEP2');
         timerBox.classList.toggle('flex', state.phase === 'STEP2');
 
@@ -434,7 +596,6 @@
           `).join('');
         }
 
-        // 카드·빈칸 클릭 이벤트 연결
         periodicGridEl.querySelectorAll('.slot-cell, .el-card').forEach(node => {
           node.addEventListener('click', () => {
             const idx = Number(node.dataset.index);
@@ -459,7 +620,6 @@
         });
       }
 
-      // 빈 대기열 영역 클릭 시 그리드에서 선택한 카드 회수
       deckListEl.addEventListener('click', () => {
         if (state.phase === 'STEP1' && state.selected && state.selected.source === 'grid') {
           const newGrid = [...state.grid];
@@ -476,7 +636,6 @@
         state.errorIndices = [];
 
         if (state.selected) {
-          // 같은 카드 재클릭 시 선택 해제
           if (state.selected.source === source && state.selected.index === index) {
             state.selected = null;
             renderBoardAndDeck();
@@ -498,14 +657,12 @@
             newGrid[index] = state.selected.element;
             state.grid = newGrid;
           } else {
-            // 대기열 카드를 눌렀을 때
             if (state.selected.source === 'grid') {
               const newGrid = [...state.grid];
               newGrid[state.selected.index] = null;
               state.grid = newGrid;
               state.deck.push(state.selected.element);
             } else {
-              // 대기열 내 다른 카드 선택 전환
               state.selected = { source, index, element };
               renderBoardAndDeck();
               return;
@@ -518,7 +675,7 @@
         renderBoardAndDeck();
       }
 
-      // 1단계 배치 검증
+      // 1단계 배치 검증 -> 2단계 원자량 역전 검증 진입
       function checkStep1Complete() {
         let placedCount = 0;
         const newErrors = [];
@@ -547,8 +704,8 @@
             id,
             questions: [...QUESTION_POOL].sort(() => Math.random() - 0.5).slice(0, 3)
           }));
-          state.phase = 'STEP1_DONE';
-          setMessage('완벽합니다! 20개 원소의 주기적 규칙을 정확히 파악했습니다. 2단계 성질 예측 도전에 참여하세요.', 'success');
+          state.phase = 'INVERSION';
+          setMessage('1단계 배치 성공! 보드에서 강조된 원소 "머"(39.9)와 "버"(39.1)의 원자량 역전 구간을 분석해 보세요.', 'success');
           emitLabLog('배치완료', `1단계 20개 미지 원소 주기율표 배치 성공 (오배치 수정 ${state.step1ErrorChecks}회)`);
         } else {
           state.step1ErrorChecks += 1;
@@ -559,15 +716,37 @@
         renderBoardAndDeck();
       }
 
-      // 2단계 시작
+      // 2단계 원자량 역전 질문 판정
+      window.answerInversionQuiz = function (ans, btnEl) {
+        const fb = document.getElementById('inversionFeedback');
+        document.querySelectorAll('#inversionQuizGrid .choice-card').forEach(b => b.classList.remove('correct', 'wrong'));
+
+        if (ans === 'correct') {
+          btnEl.classList.add('correct');
+          state.inversionQuizPassed = true;
+          fb.className = 'mt-3 p-3 rounded-lg text-xs sm:text-sm leading-relaxed bg-emerald-950/70 border border-emerald-500 text-emerald-200';
+          fb.innerHTML = '<strong>✅ 정확한 과학사적 해석입니다!</strong> 멘델레예프는 단순한 원자량 숫자보다 <strong>원소의 화학적 성질(산화물 일반식, 결합 방식, 반응성)의 주기적 반복</strong>을 더 본질적인 기준으로 삼았기 때문에 "머"(아르곤)와 "버"(칼륨)의 자리를 바르게 배치할 수 있었습니다.';
+          document.getElementById('btnGoStep2').disabled = false;
+          emitLabLog('원리검증', '원자량 역전 구간(머 39.9 vs 버 39.1)에서 화학적 성질의 주기성 우선 기준 판별 완료');
+        } else {
+          btnEl.classList.add('wrong');
+          state.inversionQuizMistakes += 1;
+          fb.className = 'mt-3 p-3 rounded-lg text-xs sm:text-sm leading-relaxed bg-rose-950/70 border border-rose-500 text-rose-200';
+          fb.innerHTML = '<strong>❌ 다시 확인해 보세요!</strong> 보드에 강조된 "머"(3주기 18족)와 "버"(4주기 1족) 카드의 산화물 일반식과 반응성을 비교해 보세요.';
+          emitLabLog('오류수정', '원자량 역전 구간 판별 중 오답 선택 → 카드 성질 재비교');
+        }
+        fb.classList.remove('hidden');
+      };
+
+      // 3단계 미지 원소 예측 시작
       function startStep2() {
         state.phase = 'STEP2';
         state.startTime = Date.now();
         state.elapsedTime = 0;
         state.solvedIds = [];
         state.step2Mistakes = 0;
-        setMessage('보드에서 반짝이는 ❓ 카드 3개를 클릭해 무작위 성질 예측 미션을 해결하세요!', 'info');
-        emitLabLog('단계전환', '2단계 미지 원소 성질 예측 도전 모드 시작');
+        setMessage('보드에서 반짝이는 ❓ 카드 3개를 클릭해 주변 원소 경향성으로 성질과 추론 근거를 제출하세요!', 'info');
+        emitLabLog('단계전환', '3단계 미지 원소 3종 성질 추론 도전 시작');
 
         if (state.timerInterval) clearInterval(state.timerInterval);
         state.timerInterval = setInterval(() => {
@@ -578,7 +757,6 @@
         renderBoardAndDeck();
       }
 
-      // 2단계 모달 열기
       function openChallengeModal(missingObj) {
         state.activeModal = missingObj;
         const elData = ELEMENTS.find(e => e.id === missingObj.id);
@@ -599,7 +777,7 @@
           html += `
             <div>
               <label class="block text-amber-950 font-bold mb-1 text-xs">실온에서의 상태</label>
-              <select name="state" required class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg text-base text-amber-950 text-center font-bold">
+              <select name="state" required class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg text-sm md:text-base text-amber-950 text-center font-bold">
                 <option value="">선택하세요</option>
                 <option value="고체">고체</option>
                 <option value="기체">기체</option>
@@ -610,7 +788,7 @@
           html += `
             <div>
               <label class="block text-amber-950 font-bold mb-1 text-xs">주된 결합 방식</label>
-              <select name="bonding" required class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg text-base text-amber-950 text-center font-bold">
+              <select name="bonding" required class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg text-sm md:text-base text-amber-950 text-center font-bold">
                 <option value="">선택하세요</option>
                 <option value="금속결합">금속결합 형성</option>
                 <option value="공유결합">공유결합 형성</option>
@@ -622,7 +800,7 @@
           html += `
             <div>
               <label class="block text-amber-950 font-bold mb-1 text-xs">산화물 일반식 규칙</label>
-              <select name="oxide" required class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg font-mono text-base text-amber-950 text-center font-bold">
+              <select name="oxide" required class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg font-mono text-sm md:text-base text-amber-950 text-center font-bold">
                 <option value="">선택하세요</option>
                 ${OXIDE_TYPES.map(ox => `<option value="${ox}">${ox}</option>`).join('')}
               </select>
@@ -648,6 +826,7 @@
         if (form.elements['state']) form.elements['state'].value = elData.state;
         if (form.elements['bonding']) form.elements['bonding'].value = elData.bonding;
         if (form.elements['oxide']) form.elements['oxide'].value = elData.oxide;
+        form.elements['evidenceBasis'].value = 'group_period';
       });
 
       document.getElementById('challengeForm').addEventListener('submit', (e) => {
@@ -677,49 +856,100 @@
           isCorrect = false;
           reasons.push('해당 족의 산화물 일반식 규칙을 다시 확인하세요.');
         }
+        if (fd.get('evidenceBasis') !== 'group_period') {
+          isCorrect = false;
+          reasons.push('추론 근거를 주기율표의 족·주기 경향성으로 선택해 주세요.');
+        }
 
         if (isCorrect) {
           state.solvedIds.push(state.activeModal.id);
           closeChallengeModal();
-          setMessage(`정답입니다! '${elData.symbol}' 원소(${elData.periodIndex + 1}주기 ${GROUP_NAMES[elData.groupIndex]})의 성질을 정확히 예측했습니다. (${state.solvedIds.length}/3)`, 'success');
-          emitLabLog('성질예측', `미지 원소 '${elData.symbol}'(${elData.periodIndex + 1}주기 ${GROUP_NAMES[elData.groupIndex]}) 성질 추론 성공`);
+          setMessage(`정답입니다! '${elData.symbol}' 원소(${elData.periodIndex + 1}주기 ${GROUP_NAMES[elData.groupIndex]})의 성질과 근거를 정확히 추론했습니다. (${state.solvedIds.length}/3)`, 'success');
+          emitLabLog('성질예측', `미지 원소 '${elData.symbol}'(${elData.periodIndex + 1}주기 ${GROUP_NAMES[elData.groupIndex]}) 성질 및 주기율표 근거 추론 성공`);
           if (state.solvedIds.length === 3) {
-            finishGame();
+            enterLogicStage();
           } else {
             renderBoardAndDeck();
           }
         } else {
           state.step2Mistakes += 1;
-          modalErrorBox.innerText = `⚠️ 오답입니다. ${reasons.join(' ')}`;
+          modalErrorBox.innerText = `⚠️ 다시 확인하세요: ${reasons.join(' ')}`;
           modalErrorBox.classList.remove('hidden');
-          emitLabLog('오류수정', `미지 원소 '${elData.symbol}' 성질 예측 오차 발생 → 주변 원소 재비교`);
+          emitLabLog('오류수정', `미지 원소 '${elData.symbol}' 성질 추론 오차 발생 → 인접 원소 경향성 재검토`);
         }
       });
 
-      function finishGame() {
+      function enterLogicStage() {
         if (state.timerInterval) {
           clearInterval(state.timerInterval);
           state.timerInterval = null;
         }
         state.elapsedTime = Date.now() - state.startTime;
-        state.phase = 'RESULT';
-        document.getElementById('finalTimeText').innerText = formatTime(state.elapsedTime);
-        document.getElementById('finalMistakeText').innerText = state.step2Mistakes;
+        state.phase = 'LOGIC';
         saveLeaderboardScore(state.elapsedTime);
-        emitLabLog('탐구완료', `미지 원소 3종 예측 완료 (소요 시간 ${formatTime(state.elapsedTime)}, 예측 오답 ${state.step2Mistakes}회)`, true);
+
+        document.getElementById('recapChecks').innerText = state.step1ErrorChecks;
+        document.getElementById('recapMistakes').innerText = state.step2Mistakes;
+        document.getElementById('recapTime').innerText = formatTime(state.elapsedTime);
+        document.getElementById('recapScore').innerText = computeScore();
+
+        setMessage('미지 원소 3종 추론 완료! 마지막 4단계 과학적 논증서를 작성해 탐구 로그를 전송하세요.', 'success');
         renderBoardAndDeck();
         startFireworks();
       }
 
-      // 축하 파티클 애니메이션
+      document.getElementById('btnDemoEssay').addEventListener('click', () => {
+        document.getElementById('essayInversion').value =
+          "원자량 순서만 따르면 '버'(39.1)가 '머'(39.9)보다 먼저 와야 하지만, 산화물 일반식과 결합 방식·반응성 등 화학적 성질의 주기적 반복을 우선 기준으로 삼아 '머'를 18족에, '버'를 1족에 배치했다.";
+        document.getElementById('essayPrediction').value =
+          '같은 족 원소들은 산화물 일반식과 결합 성질이 유사하고 같은 주기에서는 원자량과 물리적 성질이 규칙적으로 변하므로, 빈칸 주변 원소들의 경향성을 비교하면 아직 발견되지 않은 원소의 성질까지 과학적으로 예측할 수 있다.';
+      });
+
+      document.getElementById('btnSubmitLogic').addEventListener('click', () => {
+        const e1 = document.getElementById('essayInversion').value.trim();
+        const e2 = document.getElementById('essayPrediction').value.trim();
+
+        if (e1.length < 15) {
+          showToast('1번 [배열 원리] 항목을 15자 이상 구체적으로 작성해 주세요.', true);
+          return;
+        }
+        if (e2.length < 15) {
+          showToast('2번 [과학적 예측력] 항목을 15자 이상 작성해 주세요.', true);
+          return;
+        }
+
+        state.essayInversion = e1;
+        state.essayPrediction = e2;
+        const kwPool = ['원자량', '역전', '화학적 성질', '산화물', '주기성', '경향성', '예측', '미발견', '결합', '족', '주기'];
+        const combined = `${e1} ${e2}`;
+        state.matchedKeywords = kwPool.filter(k => combined.includes(k));
+        state.completed = true;
+
+        const finalScore = computeScore();
+        document.getElementById('recapScore').innerText = finalScore;
+
+        emitLabLog('논증서술', `원자량 역전 기준 및 주기율표 예측력 논증서 작성 (핵심어: ${state.matchedKeywords.slice(0, 5).join('·') || '주기성'})`);
+        emitLabLog('탐구완료', `1-1-3 주기율표 4단계 탐구 완료 (종합 점수 ${finalScore}점, 소요 시간 ${formatTime(state.elapsedTime)})`, true);
+
+        const banner = document.getElementById('finalSentBanner');
+        banner.innerHTML = `
+          <strong>✅ 탐구 로그가 성공적으로 전송되었습니다!</strong><br />
+          • 종합 수행 점수: <strong>${finalScore}점</strong> · 추출된 핵심 과학어: <strong>${state.matchedKeywords.join(', ') || '일반 서술'}</strong><br />
+          • 누적 탐구 과정 로그: 총 <strong>${state.logs.length}건</strong>이 기록되었습니다.
+        `;
+        banner.classList.remove('hidden');
+        updateStepPills();
+        showToast('✅ 최종 논증서와 탐구 로그가 전송되었습니다!');
+      });
+
       function startFireworks() {
         stopFireworks();
         const ctx = particleCanvas.getContext('2d');
         particleCanvas.width = window.innerWidth;
         particleCanvas.height = window.innerHeight;
-        const particles = Array.from({ length: 120 }).map(() => ({
+        const particles = Array.from({ length: 110 }).map(() => ({
           x: Math.random() * particleCanvas.width,
-          y: Math.random() * particleCanvas.height * 0.6,
+          y: Math.random() * particleCanvas.height * 0.55,
           vx: (Math.random() - 0.5) * 9,
           vy: (Math.random() - 0.5) * 9 - 2,
           r: Math.random() * 4.5 + 2,
@@ -733,9 +963,8 @@
           for (let i = particles.length - 1; i >= 0; i--) {
             const p = particles[i];
             p.x += p.vx; p.y += p.vy; p.vy += 0.18; p.life -= p.decay;
-            if (p.life <= 0) {
-              particles.splice(i, 1);
-            } else {
+            if (p.life <= 0) particles.splice(i, 1);
+            else {
               ctx.beginPath();
               ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
               ctx.fillStyle = p.color;
@@ -744,7 +973,7 @@
             }
           }
           ctx.globalAlpha = 1;
-          if (particles.length > 0 && state.phase === 'RESULT') {
+          if (particles.length > 0 && state.phase === 'LOGIC') {
             state.particleAnimId = requestAnimationFrame(loop);
           }
         };
@@ -768,25 +997,34 @@
         state.deck = [...ELEMENTS].sort(() => Math.random() - 0.5);
         state.selected = null;
         state.errorIndices = [];
+        state.inversionQuizPassed = false;
+        state.inversionQuizMistakes = 0;
         state.missingElements = [];
         state.solvedIds = [];
         state.activeModal = null;
         state.step1ErrorChecks = 0;
         state.step2Mistakes = 0;
         state.elapsedTime = 0;
+        state.essayInversion = '';
+        state.essayPrediction = '';
+        state.matchedKeywords = [];
+        state.completed = false;
         state.logs = [];
         logCountText.innerText = '0';
         closeChallengeModal();
-        setMessage('모든 미지의 원소 카드(20장)를 원자량 순서와 화학적 성질(산화물 일반식·결합) 규칙에 맞춰 배치하세요.', 'info');
+        document.getElementById('finalSentBanner').classList.add('hidden');
+        document.getElementById('inversionFeedback').classList.add('hidden');
+        document.getElementById('btnGoStep2').disabled = true;
+        document.querySelectorAll('#inversionQuizGrid .choice-card').forEach(b => b.classList.remove('correct', 'wrong'));
+        setMessage('모든 미지의 원소 카드(20장)를 원자량 순서와 화학적 성질(산화물 일반식·결합 방식) 규칙에 맞춰 배치하세요.', 'info');
         renderGroupHeaders();
         renderLeaderboard();
         renderBoardAndDeck();
         emitLabLog('탐구시작', '1-1-3 주기율표 배치 및 예측 탐구 시작');
       }
 
-      // 버튼 이벤트 바인딩
       document.getElementById('btnCheckStep1').addEventListener('click', checkStep1Complete);
-      document.getElementById('btnStartStep2').addEventListener('click', startStep2);
+      document.getElementById('btnGoStep2').addEventListener('click', startStep2);
       document.getElementById('btnCloseModal').addEventListener('click', closeChallengeModal);
       document.getElementById('btnTopReset').addEventListener('click', initGame);
       document.getElementById('btnPlayAgain').addEventListener('click', initGame);
@@ -802,6 +1040,12 @@
         state.errorIndices = [];
         setMessage('20개 원소가 배치되었습니다. [배치 확인하기]를 눌러 검증하세요.', 'info');
         renderBoardAndDeck();
+      });
+
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'LABLOG_REQUEST_SYNC') {
+          emitLabLog(null, null, false);
+        }
       });
 
       initGame();
