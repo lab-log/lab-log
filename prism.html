@@ -1,748 +1,1043 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>뉴턴의 방구석 연구소 (프리즘 레이저 퍼즐)</title>
-    <style>
-        /* 전체 화면을 가득 채우는 어두운 배경과 터치 선택 방지 설정 */
-        body, html {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            background-color: #0b0c10;
-            overflow: hidden;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            cursor: crosshair;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>뉴턴의 방구석 연구소: 프리즘 빛 분산과 합성 (1-2-3)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
+    * { box-sizing: border-box; }
+    body, html {
+      margin: 0; padding: 0;
+      background-color: #070b14;
+      color: #f1f5f9;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      background: radial-gradient(circle at 50% 45%, #111b30 0%, #050811 100%);
+      border-radius: 0.85rem;
+      border: 1px solid #334155;
+      touch-action: none;
+      cursor: grab;
+    }
+    canvas:active { cursor: grabbing; }
+
+    .step-pill {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .step-pill.active {
+      background: #6366f1;
+      border-color: #818cf8;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.45);
+    }
+    .step-pill.done {
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .choice-card {
+      border: 1.5px solid #334155;
+      background: #0f172a;
+      border-radius: 0.75rem;
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
+    }
+    .choice-card:hover { border-color: #818cf8; background: #1e1b4b; }
+    .choice-card.selected { border-color: #818cf8; background: rgba(99, 102, 241, 0.25); }
+
+    .lablog-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 8px #10b981; display: inline-block; animation: blink 1.6s infinite;
+    }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .toast-box {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 200; padding: 11px 22px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+    .toast-box.show { display: block; animation: fadeDrop 0.25s ease; }
+    @keyframes fadeDrop { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  </style>
 </head>
-<body>
-    <canvas id="gameCanvas"></canvas>
+<body class="p-3 sm:p-5">
 
-    <script>
-        const canvas = document.getElementById('gameCanvas');
-        const ctx = canvas.getContext('2d');
+  <div id="toastBox" class="toast-box bg-emerald-700 text-white border border-emerald-400"></div>
 
-        // 스마트폰(RGB 3원색) 분산 시 사용할 고정 색상 배열
-        const SPECTRUM_3 = ['#ff0000', '#00ff00', '#0000ff'];
-        // 파티클 폭죽 연출용 무지개 색상 배열
-        const SPECTRUM_7 = ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0000ff', '#4b0082', '#9400d3'];
+  <div class="max-w-6xl mx-auto flex flex-col gap-3.5">
+    <!-- 상단 헤더 -->
+    <header class="glass-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-700">1-2-3 연역적 광학 탐구 · 빛의 본질</span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-600/50">
+            <span class="lablog-dot"></span>
+            LabLog 연동 중 · 기록 <strong id="logCountNum">0</strong>건
+          </span>
+        </div>
+        <h1 id="mainTitle" class="text-xl sm:text-2xl font-black text-indigo-300 mt-1">
+          🌈 뉴턴의 방구석 연구소 — 1단계: 백색광의 연속 스펙트럼 분산
+        </h1>
+      </div>
 
-        let width, height;
-        let currentStage = 1;
-        let objects = [];
-        let particles = [];
-        let draggedObj = null;
-        let successTriggered = false;
+      <nav class="flex items-center gap-1.5 flex-wrap">
+        <button class="step-pill active" id="nav-1" onclick="setStage(1)">1. 백색광 분산</button>
+        <button class="step-pill" id="nav-2" onclick="setStage(2)">2. 단색광 반증(POE)</button>
+        <button class="step-pill" id="nav-3" onclick="setStage(3)">3. 렌즈 초점 합성</button>
+        <button class="step-pill" id="nav-4" onclick="setStage(4)">4. 스마트폰 RGB</button>
+        <button class="step-pill" id="nav-5" onclick="setStage(5)">5. 과학적 논증서</button>
+      </nav>
+    </header>
 
-        // UI 영역 크기 상수
-        const HEADER_HEIGHT = 60;
-        const INVENTORY_HEIGHT = 120;
+    <!-- ==================== STAGE 1~4: 광학 실험실 본체 ==================== -->
+    <section id="labSection" class="flex flex-col gap-3.5">
+      <!-- 상단 미션 & 상태 바 -->
+      <div class="glass-card p-3.5 flex flex-wrap items-center justify-between gap-3 bg-indigo-950/25 border-indigo-700/50">
+        <div class="flex-1 min-w-[260px]">
+          <div id="missionHead" class="text-sm sm:text-base font-extrabold text-indigo-200"></div>
+          <p id="missionDesc" class="text-xs sm:text-sm text-slate-300 mt-0.5 mb-0 leading-relaxed"></p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <div id="focusMeterBox" class="hidden items-center gap-2 bg-slate-900 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold">
+            <span class="text-slate-400">초점 정렬도</span>
+            <span id="focusPctText" class="font-mono text-base text-amber-300">0%</span>
+          </div>
+          <button onclick="autoAlignCurrentStage()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-indigo-200 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+            ⚡ 데모용 광학 정렬
+          </button>
+        </div>
+      </div>
 
-        // 편지 및 결과 안내 모달 상태
-        let modal = { active: false, title: "", desc: "", btnRect: { x: 0, y: 0, w: 0, h: 0 } };
-        let tabs = [];
+      <!-- Stage 2 전용: 결정적 실험(POE) 사전 예측 게이트 -->
+      <div id="stage2PoeBox" class="hidden glass-card p-4 border-amber-500/70 bg-amber-950/20">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2.5">
+          <h2 class="text-sm sm:text-base font-black text-amber-300 m-0">
+            🧭 Stage 2 사전 예측 (POE): 슬릿을 통과한 '빨간 단색광'에 두 번째 프리즘을 대면 어떻게 될까요?
+          </h2>
+          <span class="text-xs bg-amber-900/70 text-amber-200 px-2.5 py-0.5 rounded-full font-bold">예측을 먼저 선택해야 두 번째 프리즘을 움직일 수 있습니다</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="submitStage2Prediction('rainbow')">
+            <strong class="text-rose-300 block mb-1">A. 다시 무지개색으로 분산될 것이다</strong>
+            <span class="text-slate-400">프리즘 유리가 빛을 지나갈 때마다 새로운 색을 만들어낸다면 다시 나뉠 것</span>
+          </button>
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="submitStage2Prediction('red_only')">
+            <strong class="text-emerald-300 block mb-1">B. 빨간색 그대로 유지되며 굴절만 할 것이다</strong>
+            <span class="text-slate-400">프리즘은 색을 만드는 것이 아니라 이미 섞인 빛을 파장별로 분리할 뿐임</span>
+          </button>
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="submitStage2Prediction('white')">
+            <strong class="text-sky-300 block mb-1">C. 다시 원래의 백색광으로 합쳐질 것이다</strong>
+            <span class="text-slate-400">두 번째 프리즘을 통과하면 분산이 취소되어 흰빛으로 돌아올 것</span>
+          </button>
+        </div>
+      </div>
 
-        // 캔버스 크기를 창 크기에 맞추고 UI 좌표를 재계산
-        function resize() {
-            width = window.innerWidth;
-            height = window.innerHeight;
-            canvas.width = width;
-            canvas.height = height;
-            updateUI_Layout();
+      <!-- 광학 시뮬레이션 캔버스 -->
+      <div class="glass-card p-3 relative">
+        <canvas id="opticsCanvas" width="960" height="440"></canvas>
+        <div id="spectrumNote" class="mt-2 flex flex-wrap justify-between items-center gap-2 text-xs text-slate-400 px-1">
+          <span>※ 실제 빛의 스펙트럼은 끊어진 선이 아니라 파장이 연속적으로 이어진 띠 형태입니다.</span>
+          <span id="dragHintText" class="text-indigo-300 font-bold">💡 캔버스 하단의 광학 도구를 드래그하여 빛의 경로 위에 배치하세요.</span>
+        </div>
+      </div>
+
+      <!-- 단계 완료 탐구 인사이트 & 다음 단계 이동 배너 -->
+      <div id="stageInsightCard" class="hidden glass-card p-4 border-emerald-500/70 bg-emerald-950/30">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="flex-1 min-w-[260px]">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-800 text-emerald-100">실험 검증 완료</span>
+              <h3 id="insightTitle" class="text-base font-black text-emerald-300 m-0"></h3>
+            </div>
+            <p id="insightBody" class="text-xs sm:text-sm text-slate-200 leading-relaxed m-0"></p>
+          </div>
+          <button id="btnNextStage" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition shrink-0">
+            다음 단계로 이동 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: 과학적 논증서 (CER) ==================== -->
+    <section id="stage5Section" class="hidden flex-col gap-4">
+      <div class="glass-card p-5 md:p-6">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3 mb-4">
+          <div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-900 text-emerald-200">5단계 · 연역적 광학 결론</span>
+            <h2 class="text-lg sm:text-xl font-black text-emerald-300 mt-1 mb-0">✍️ 뉴턴의 프리즘 실험 과학적 논증서 (CER)</h2>
+          </div>
+          <button onclick="fillDemoStage5()" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 font-bold px-3.5 py-2 rounded-lg">
+            ⚡ 예시 논증 채우기
+          </button>
+        </div>
+
+        <!-- 4단계 실험 요약 카드 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 mb-5 text-xs">
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <div class="text-slate-400 font-bold mb-1">Stage 1: 백색광 분산</div>
+            <div id="recap1" class="text-indigo-300 font-extrabold">미완료</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <div class="text-slate-400 font-bold mb-1">Stage 2: 단색광 반증(POE)</div>
+            <div id="recap2" class="text-amber-300 font-extrabold">미완료</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <div class="text-slate-400 font-bold mb-1">Stage 3: 볼록렌즈 합성</div>
+            <div id="recap3" class="text-emerald-300 font-extrabold">미완료</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-3">
+            <div class="text-slate-400 font-bold mb-1">Stage 4: 스마트폰 RGB</div>
+            <div id="recap4" class="text-sky-300 font-extrabold">미완료</div>
+          </div>
+        </div>
+
+        <!-- CER 논증 서술 2문항 -->
+        <div class="space-y-4">
+          <div>
+            <label for="essayCrucis" class="block text-sm font-extrabold text-indigo-300 mb-1.5">
+              1. [결정적 실험과 반증] Stage 2(단색광 재굴절)와 Stage 3(렌즈 합성) 실험 결과를 근거로, “프리즘이 빛에 색을 새로 입힌다”는 당시 가설이 왜 반증되었는지와 백색광의 본질을 서술하세요.
+            </label>
+            <textarea id="essayCrucis" rows="3" placeholder="예: 슬릿으로 분리한 빨간 단색광을 두 번째 프리즘에 통과시켰을 때 새로운 색으로 나뉘지 않고 빨간색 그대로 굴절만 했으므로 프리즘이 색을 만든다는 가설은 반증되었다. 또한 분산된 빛을 볼록 렌즈로 모으면 다시 백색광이 되므로 백색광은 여러 단색광이 합성된 빛임을 알 수 있다."
+              class="w-full p-3 rounded-xl bg-slate-950 border border-slate-600 focus:border-indigo-400 outline-none text-sm text-white leading-relaxed"></textarea>
+          </div>
+
+          <div>
+            <label for="essayRGB" class="block text-sm font-extrabold text-emerald-300 mb-1.5">
+              2. [연속 스펙트럼 vs RGB] 손전등(태양광)과 스마트폰 흰 화면은 둘 다 눈에는 흰색으로 보이지만 프리즘 분산 결과가 완전히 달랐습니다. 그 차이와 인간 눈의 원뿔세포 원리를 연결해 설명하세요.
+            </label>
+            <textarea id="essayRGB" rows="3" placeholder="예: 손전등(태양광)은 빨강부터 보라까지 모든 파장이 이어진 연속 스펙트럼이지만, 스마트폰 흰 화면은 R·G·B 세 가지 단색광으로 분리된다. 사람 눈의 망막에는 R·G·B 파장에 반응하는 세 종류의 원뿔세포가 있어 세 빛이 동시에 자극되면 연속 스펙트럼과 똑같이 흰색으로 인식하기 때문이다."
+              class="w-full p-3 rounded-xl bg-slate-950 border border-slate-600 focus:border-emerald-400 outline-none text-sm text-white leading-relaxed"></textarea>
+          </div>
+        </div>
+
+        <div id="finalSubmitBanner" class="hidden mt-4 p-4 rounded-xl bg-emerald-950/60 border border-emerald-500 text-emerald-100 text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t border-slate-700">
+          <button onclick="setStage(4)" class="text-sm bg-slate-800 hover:bg-slate-700 px-4 py-2.5 rounded-xl font-bold text-slate-300">← 4단계 실험으로</button>
+          <button onclick="submitFinalPrism()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg transition">
+            📤 최종 논증서 제출 및 탐구 로그 전송
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById('opticsCanvas');
+      const ctx = canvas.getContext('2d');
+      const logCountNum = document.getElementById('logCountNum');
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+
+      function showToast(msg, isWarn = false) {
+        toastBox.innerText = msg;
+        toastBox.className = 'toast-box show ' + (isWarn
+          ? 'bg-rose-700 text-white border border-rose-400'
+          : 'bg-emerald-700 text-white border border-emerald-400');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBox.classList.remove('show'); }, 3600);
+      }
+
+      function getTimeStr() {
+        return new Date().toTimeString().slice(0, 8);
+      }
+
+      // 30개 연속 스펙트럼 색상 테이블 (Red -> Violet)
+      const SPECTRUM_RAYS = 30;
+      const SPECTRUM_COLORS = Array.from({ length: SPECTRUM_RAYS }, (_, i) => {
+        const hue = (i / (SPECTRUM_RAYS - 1)) * 270; // 0(빨강) ~ 270(보라)
+        return `hsl(${hue}, 100%, 56%)`;
+      });
+
+      const state = {
+        stage: 1, // 1 | 2 | 3 | 4 | 5
+        cleared: { 1: false, 2: false, 3: false, 4: false },
+        // Stage 2 POE 예측
+        s2Prediction: '', // 'rainbow' | 'red_only' | 'white'
+        s2PredictionCorrect: false,
+        // Stage 3 초점 정렬도
+        focusAccuracy: 0,
+        particles: [],
+        // 드래그 가능한 광학 도구 (스테이지별 독립 위치)
+        tools: {
+          1: { type: 'prism', x: 310, y: 365, r: 44, rot: 0.08, dragging: false },
+          2: { type: 'prism', x: 610, y: 365, r: 44, rot: 0.08, dragging: false },
+          3: { type: 'lens',  x: 420, y: 355, rx: 18, ry: 74, dragging: false },
+          4: { type: 'prism', x: 310, y: 365, r: 44, rot: 0.08, dragging: false }
+        },
+        // Stage 5 논증서
+        essayCrucis: '',
+        essayRGB: '',
+        matchedKeywords: [],
+        completed: false,
+        logs: []
+      };
+
+      const STAGE_META = {
+        1: {
+          title: '🌈 뉴턴의 방구석 연구소 — 1단계: 백색광의 연속 스펙트럼 분산',
+          head: '🔦 미션 1: 손전등의 백색광 경로 위에 [삼각 프리즘]을 배치하세요',
+          desc: '하단의 유리 프리즘을 드래그해 흰 광선 위에 올려놓고, 우측 스크린에 나타나는 연속 스펙트럼의 굴절 순서를 관찰하세요.',
+          hint: '💡 프리즘을 광선 위(화면 중앙 왼쪽)로 드래그하세요.'
+        },
+        2: {
+          title: '🔴 뉴턴의 방구석 연구소 — 2단계: 결정적 실험(단색광 재굴절 · POE)',
+          head: '🔬 미션 2: 사전 예측 후, 슬릿을 통과한 빨간 단색광 경로에 [두 번째 프리즘]을 배치하세요',
+          desc: '1단계에서 분리된 스펙트럼 중 슬릿을 통해 빨간빛만 뽑아냈습니다. 두 번째 프리즘을 통과할 때 색이 더 나뉘는지 직접 검증하세요.',
+          hint: '💡 먼저 위쪽 사전 예측을 선택한 뒤, 하단의 두 번째 프리즘을 빨간 광선 위로 드래그하세요.'
+        },
+        3: {
+          title: '⚪ 뉴턴의 방구석 연구소 — 3단계: 볼록 렌즈 초점 정렬과 백색광 합성',
+          head: '🔍 미션 3: [볼록 렌즈]의 가로·세로 위치를 정밀 조절해 분산된 빛을 우측 과녁 한 점에 모으세요',
+          desc: '렌즈가 너무 가깝거나 멀면 초점이 어긋나 빛이 퍼집니다. 초점 정렬도 95% 이상을 맞춰 백색광 합성을 완성하세요.',
+          hint: '💡 볼록 렌즈를 분산된 무지개 광선 중간(x≈530, y≈232 부근)으로 옮겨 초점을 과녁에 맞추세요.'
+        },
+        4: {
+          title: '📱 뉴턴의 방구석 연구소 — 4단계: 스마트폰 흰 화면 RGB 분산 비교',
+          head: '📱 미션 4: 스마트폰의 흰 화면 빛 경로에 [프리즘]을 배치하고 1단계 태양광과 비교하세요',
+          desc: '손전등과 똑같이 흰색으로 보이는 스마트폰 화면 빛을 프리즘으로 분산시키면 어떤 스펙트럼이 나타날까요?',
+          hint: '💡 프리즘을 스마트폰 흰 광선 위로 드래그해 우측 스펙트럼 비교표를 확인하세요.'
+        },
+        5: {
+          title: '✍️ 뉴턴의 방구석 연구소 — 5단계: 과학적 논증서 (CER)',
+          head: '', desc: '', hint: ''
         }
-        window.addEventListener('resize', resize);
+      };
 
-        // ------------------------------------------------------------------
-        // 스테이지별 탐구 시나리오 및 광학 도구 배치 데이터
-        // ------------------------------------------------------------------
-        const STAGE_DATA = {
-            1: {
-                title: "Stage 1: 빛의 분산 (가설 설정)",
-                letter: "[관찰] 백색광이 유리 조각을 통과하며 무지개색으로 퍼지는 것을 보았소.\n[가설] 백색광은 원래 여러 색의 빛이 섞여 있는 것이 아닐까?\n\n하단의 '프리즘'을 드래그해 빛의 경로에 놓아 관찰해 보시오.",
-                setup: () => [
-                    { id: 'prism1', type: 'prism', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: 0.25 }
-                ]
-            },
-            2: {
-                title: "Stage 2: 결정적 실험 (가설 검증)",
-                letter: "[의문] 프리즘이 색을 '만든' 것일까, 아니면 빛을 '분리'한 것일까?\n[실험 설계] 이미 분리된 빨간색 빛만 슬릿으로 통과시켰소. 만약 프리즘이 색을 만들어내는 것이라면, 이 빨간 불빛도 다시 여러 색으로 나뉘어야 하오.\n\n단색광(빨간색) 앞에 '두 번째 프리즘'을 놓아 결과를 관찰하시오.",
-                setup: () => {
-                    let prismX = width * 0.3;
-                    let slitX = width * 0.5;
-                    // 빨간색 광선이 슬릿 위치에 도달하는 Y좌표를 수식으로 미리 계산
-                    let baseRef = 0.05;
-                    let spread = 0.25;
-                    let refOffsetRed = baseRef - (spread / 2);
-                    let hitY_at_slit = (height / 2) + refOffsetRed * (slitX - prismX);
-                    return [
-                        { id: 'prism1', type: 'prism', placed: true, fixed: true, x: prismX, y: height / 2, r: 45, angle: 0.25 },
-                        { id: 'slit', type: 'slit', placed: true, fixed: true, x: slitX, y: hitY_at_slit, r: 40, angle: 0 },
-                        { id: 'prism2', type: 'prism', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: -0.15 }
-                    ];
-                }
-            },
-            3: {
-                title: "Stage 3: 빛의 합성 (결론 도출)",
-                letter: "[새로운 가설] 분산된 빛을 다시 하나로 모으면 원래의 백색광이 될 것이다.\n\n분산된 빛의 경로에 '볼록 렌즈'를 배치하여 빛을 하나로 모아보시오. 우리의 가설을 확고히 증명할 시간이오!",
-                setup: () => [
-                    { id: 'prism1', type: 'prism', placed: true, fixed: true, x: width * 0.25, y: height / 2, r: 45, angle: 0.25 },
-                    { id: 'target', type: 'target', placed: true, fixed: true, x: width * 0.85, y: height / 2, r: 30, angle: 0 },
-                    { id: 'lens', type: 'lens', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: 0 }
-                ]
-            },
-            4: {
-                title: "Stage 4: 스마트폰 빛의 비밀",
-                letter: "미래의 발명품인 '스마트폰'의 하얀 화면을 광원으로 사용해보겠소.\n태양빛(백색광)과는 무엇이 다른지 프리즘을 놓아 확인하시오.\n\n디지털 화면의 백색광이 어떻게 구성되는지 밝혀내시오!",
-                setup: () => [
-                    { id: 'prism1', type: 'prism', placed: false, invX: width / 2, x: 0, y: 0, r: 45, angle: 0.25 }
-                ]
-            }
+      // =========================================================
+      // LabLog 브리지 (index.html 교사 대시보드 실시간 전송)
+      // =========================================================
+      function computeScore() {
+        let sc = 0;
+        if (state.cleared[1]) sc += 15;
+        if (state.s2Prediction) sc += state.s2PredictionCorrect ? 10 : 6;
+        if (state.cleared[2]) sc += 15;
+        if (state.cleared[3]) sc += 20;
+        if (state.cleared[4]) sc += 15;
+        if (state.essayCrucis.length >= 15) sc += 13;
+        if (state.essayRGB.length >= 15) sc += 12;
+        return Math.min(100, sc);
+      }
+
+      function emitLabLog(category, message, isFinalSubmit = false) {
+        if (category && message) {
+          state.logs.push({ time: getTimeStr(), category, message });
+          logCountNum.innerText = state.logs.length;
+        }
+        const clearedCount = [1, 2, 3, 4].filter(k => state.cleared[k]).length;
+        const payload = {
+          type: 'LABLOG_UPDATE',
+          moduleId: 'prism',
+          moduleTitle: '1-2-3 뉴턴의 프리즘 빛 분산과 합성',
+          standardCode: '[10과탐1-02-03]',
+          isFinalSubmit,
+          updatedAt: new Date().toISOString(),
+          summary: {
+            stage: state.stage,
+            completed: state.completed,
+            score: computeScore(),
+            clearedCount,
+            s2Prediction: state.s2Prediction,
+            s2PredictionCorrect: state.s2PredictionCorrect,
+            essayCrucis: state.essayCrucis,
+            essayRGB: state.essayRGB,
+            matchedKeywords: [...state.matchedKeywords]
+          },
+          logs: state.logs
         };
+        try { localStorage.setItem('lablog_prism_latest', JSON.stringify(payload)); } catch (e) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+          }
+        } catch (e) {}
+      }
 
-        // ------------------------------------------------------------------
-        // 마우스 및 터치 입력 처리
-        // ------------------------------------------------------------------
-        function getPointerPos(e) {
-            let rect = canvas.getBoundingClientRect();
-            let clientX = e.touches ? e.touches[0].clientX : e.clientX;
-            let clientY = e.touches ? e.touches[0].clientY : e.clientY;
-            return { x: clientX - rect.left, y: clientY - rect.top };
+      // =========================================================
+      // 단계 전환 & UI 갱신
+      // =========================================================
+      window.setStage = function (num) {
+        state.stage = num;
+        document.getElementById('mainTitle').innerText = STAGE_META[num].title;
+        const isLab = num <= 4;
+        document.getElementById('labSection').classList.toggle('hidden', !isLab);
+        if (isLab) document.getElementById('labSection').classList.add('flex');
+        else document.getElementById('labSection').classList.remove('flex');
+
+        document.getElementById('stage5Section').classList.toggle('hidden', isLab);
+        if (!isLab) document.getElementById('stage5Section').classList.add('flex');
+        else document.getElementById('stage5Section').classList.remove('flex');
+
+        for (let i = 1; i <= 5; i++) {
+          const nav = document.getElementById(`nav-${i}`);
+          nav.classList.toggle('active', i === num);
+          nav.classList.toggle('done', i <= 4 ? state.cleared[i] : state.completed);
         }
 
-        function isInside(pos, rect) {
-            return pos.x >= rect.x && pos.x <= rect.x + rect.w &&
-                   pos.y >= rect.y && pos.y <= rect.y + rect.h;
+        if (isLab) {
+          document.getElementById('missionHead').innerText = STAGE_META[num].head;
+          document.getElementById('missionDesc').innerText = STAGE_META[num].desc;
+          document.getElementById('dragHintText').innerText = STAGE_META[num].hint;
+          document.getElementById('stage2PoeBox').classList.toggle('hidden', !(num === 2 && !state.s2Prediction));
+          const focusBox = document.getElementById('focusMeterBox');
+          focusBox.classList.toggle('hidden', num !== 3);
+          if (num === 3) focusBox.classList.add('flex');
+          else focusBox.classList.remove('flex');
+          updateInsightCard();
+        } else {
+          updateStage5Recap();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      function updateInsightCard() {
+        const card = document.getElementById('stageInsightCard');
+        const st = state.stage;
+        if (!state.cleared[st]) {
+          card.classList.add('hidden');
+          return;
+        }
+        const titleEl = document.getElementById('insightTitle');
+        const bodyEl = document.getElementById('insightBody');
+        const nextBtn = document.getElementById('btnNextStage');
+
+        if (st === 1) {
+          titleEl.innerText = '백색광의 연속 스펙트럼 분산 확인!';
+          bodyEl.innerText = '하얀 손전등 빛이 프리즘을 통과하며 굴절률 차이로 인해 빨강(덜 꺾임)부터 보라(가장 많이 꺾임)까지 끊김 없는 연속 스펙트럼 띠로 분산되었습니다. 이제 2단계에서 "프리즘이 색을 만들어낸 것인지" 반증해 봅시다.';
+          nextBtn.innerText = '2단계: 단색광 반증 실험(POE) →';
+          nextBtn.onclick = () => setStage(2);
+        } else if (st === 2) {
+          const predMap = { rainbow: '다시 무지개로 분산될 것', red_only: '빨간색 그대로 굴절만 할 것', white: '백색광으로 복귀할 것' };
+          titleEl.innerText = '결정적 실험(Experimentum Crucis) 반증 성공!';
+          bodyEl.innerHTML = `내 사전 예측(<strong>${predMap[state.s2Prediction] || '-'}</strong>)과 대조해 보세요: 빨간 단색광은 두 번째 프리즘을 지나도 <strong>결코 다른 색으로 나뉘지 않고 빨간색 그대로 굴절만</strong> 합니다! 즉, 프리즘이 빛을 물들인 것이 아니라 백색광 안에 원래 다양한 단색광이 섞여 있었습니다.`;
+          nextBtn.innerText = '3단계: 볼록 렌즈 초점 합성 →';
+          nextBtn.onclick = () => setStage(3);
+        } else if (st === 3) {
+          titleEl.innerText = '초점 정렬 완료 — 백색광 합성 증명!';
+          bodyEl.innerText = '볼록 렌즈의 초점을 과녁에 정확히 맞추자, 분산되었던 모든 색의 광선이 한 점에 모여 다시 눈부신 백색광으로 합성되었습니다. 분산의 역과정(합성)을 통해 백색광의 본질을 완벽히 입증했습니다.';
+          nextBtn.innerText = '4단계: 스마트폰 RGB 비교 →';
+          nextBtn.onclick = () => setStage(4);
+        } else if (st === 4) {
+          titleEl.innerText = '연속 스펙트럼 vs 스마트폰 RGB 3색 분리 발견!';
+          bodyEl.innerText = '스마트폰 흰 화면은 태양광과 달리 연속 무지개가 아니라 빨강(R)·초록(G)·파랑(B) 3개의 분리된 띠로만 나뉩니다! 사람 눈의 망막에 있는 R·G·B 원뿔세포가 세 빛에 동시에 반응하면 뇌가 이를 연속 스펙트럼과 같은 흰색으로 인식하기 때문입니다.';
+          nextBtn.innerText = '5단계: 과학적 논증서 작성 →';
+          nextBtn.onclick = () => setStage(5);
+        }
+        card.classList.remove('hidden');
+      }
+
+      window.submitStage2Prediction = function (choice) {
+        state.s2Prediction = choice;
+        state.s2PredictionCorrect = (choice === 'red_only');
+        document.getElementById('stage2PoeBox').classList.add('hidden');
+        const map = { rainbow: '다시 무지개로 분산', red_only: '빨간색 그대로 굴절만 함', white: '백색광 복귀' };
+        emitLabLog('결과예측', `Stage 2 단색광 재굴절 사전 예측: “${map[choice]}”`);
+        showToast('예측 기록 완료! 이제 두 번째 프리즘을 빨간 광선 위로 드래그해 직접 검증하세요.');
+      };
+
+      window.autoAlignCurrentStage = function () {
+        const st = state.stage;
+        if (st === 1) {
+          state.tools[1].x = 320; state.tools[1].y = 215;
+          markStageCleared(1);
+        } else if (st === 2) {
+          if (!state.s2Prediction) submitStage2Prediction('red_only');
+          state.tools[2].x = 615; state.tools[2].y = 215;
+          markStageCleared(2);
+        } else if (st === 3) {
+          state.tools[3].x = 530; state.tools[3].y = 232;
+          markStageCleared(3);
+        } else if (st === 4) {
+          state.tools[4].x = 320; state.tools[4].y = 215;
+          markStageCleared(4);
+        }
+      };
+
+      function markStageCleared(st) {
+        if (state.cleared[st]) return;
+        state.cleared[st] = true;
+        const msgMap = {
+          1: 'Stage 1 백색광의 30광선 연속 스펙트럼 분산 정렬 및 굴절 순서 관찰 완료',
+          2: `Stage 2 결정적 실험 완료 — 빨간 단색광 불변성 검증 (사전 예측 ${state.s2PredictionCorrect ? '적중' : '실험으로 교정'})`,
+          3: 'Stage 3 볼록 렌즈 초점 정밀 정렬 및 분산 광선의 백색광 재합성 성공',
+          4: 'Stage 4 스마트폰 흰 화면의 RGB 3색 분리 분산 확인 및 연속 스펙트럼과 대조 완료'
+        };
+        emitLabLog('광학검증', msgMap[st]);
+        document.getElementById(`nav-${st}`).classList.add('done');
+        updateInsightCard();
+        showToast(`✨ Stage ${st} 광학 실험 검증 완료!`);
+      }
+
+      // =========================================================
+      // 캔버스 마우스·터치 드래그 제어
+      // =========================================================
+      function getCanvasPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        const cy = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: ((cx - rect.left) / rect.width) * canvas.width,
+          y: ((cy - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      function onDown(e) {
+        const st = state.stage;
+        if (st > 4) return;
+        if (st === 2 && !state.s2Prediction) {
+          showToast('먼저 상단의 Stage 2 사전 예측(POE)을 선택해 주세요!', true);
+          return;
+        }
+        const pos = getCanvasPos(e);
+        const tool = state.tools[st];
+        const hitDist = tool.type === 'lens' ? 75 : 54;
+        if (Math.hypot(pos.x - tool.x, pos.y - tool.y) <= hitDist) {
+          tool.dragging = true;
+        }
+      }
+
+      function onMove(e) {
+        const st = state.stage;
+        if (st > 4) return;
+        const tool = state.tools[st];
+        if (!tool.dragging) return;
+        const pos = getCanvasPos(e);
+        const minX = st === 2 ? 495 : st === 3 ? 340 : 190;
+        const maxX = st === 2 ? 770 : st === 3 ? 720 : 650;
+        tool.x = Math.max(minX, Math.min(maxX, pos.x));
+        tool.y = Math.max(85, Math.min(370, pos.y));
+      }
+
+      function onUp() {
+        [1, 2, 3, 4].forEach(k => { state.tools[k].dragging = false; });
+      }
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(e); }, { passive: false });
+      canvas.addEventListener('touchmove', (e) => { e.preventDefault(); onMove(e); }, { passive: false });
+      window.addEventListener('touchend', onUp);
+
+      // =========================================================
+      // 광학 요소 그리기 헬퍼
+      // =========================================================
+      function drawPrism(x, y, r, rot, label, isDraggable = false, isLocked = false) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+
+        ctx.beginPath();
+        for (let i = 0; i < 3; i++) {
+          const ang = -Math.PI / 2 + (i * Math.PI * 2) / 3;
+          const px = r * Math.cos(ang);
+          const py = r * Math.sin(ang);
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+
+        const grad = ctx.createLinearGradient(-r, -r, r, r);
+        grad.addColorStop(0, isLocked ? 'rgba(100,116,139,0.22)' : 'rgba(186, 230, 253, 0.32)');
+        grad.addColorStop(1, isLocked ? 'rgba(71,85,105,0.18)' : 'rgba(99, 102, 241, 0.25)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        ctx.lineWidth = isDraggable ? 2.8 : 2;
+        ctx.strokeStyle = isLocked ? '#64748b' : isDraggable ? '#7dd3fc' : '#94a3b8';
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = isLocked ? '#94a3b8' : '#e0f2fe';
+        ctx.font = 'bold 12px Noto Sans KR, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(isLocked ? `${label} (예측 후 잠금 해제)` : label, x, y + r + 18);
+      }
+
+      function drawConvexLens(x, y, rx, ry, label) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+        const g = ctx.createLinearGradient(x - rx, y, x + rx, y);
+        g.addColorStop(0, 'rgba(56, 189, 248, 0.18)');
+        g.addColorStop(0.5, 'rgba(186, 230, 253, 0.42)');
+        g.addColorStop(1, 'rgba(56, 189, 248, 0.18)');
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+
+        // 광축 표시선
+        ctx.beginPath();
+        ctx.moveTo(x, y - ry);
+        ctx.lineTo(x, y + ry);
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        ctx.fillStyle = '#bae6fd';
+        ctx.font = 'bold 12px Noto Sans KR, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x, y + ry + 18);
+      }
+
+      function drawLightSource(x, y, isPhone = false) {
+        ctx.save();
+        if (!isPhone) {
+          // 손전등
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.roundRect(x - 44, y - 18, 56, 36, 6); ctx.fill();
+          ctx.fillStyle = '#475569';
+          ctx.beginPath(); ctx.moveTo(x + 12, y - 24); ctx.lineTo(x + 28, y - 28); ctx.lineTo(x + 28, y + 28); ctx.lineTo(x + 12, y + 24); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 16; ctx.shadowColor = '#ffffff';
+          ctx.fillRect(x + 26, y - 22, 6, 44);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = 'bold 12px Noto Sans KR, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('손전등 (백색광)', x - 8, y + 44);
+        } else {
+          // 스마트폰 흰 화면
+          ctx.fillStyle = '#1e293b';
+          ctx.beginPath(); ctx.roundRect(x - 28, y - 42, 46, 84, 8); ctx.fill();
+          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowBlur = 18; ctx.shadowColor = '#e0f2fe';
+          ctx.fillRect(x + 14, y - 34, 7, 68);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#e0f2fe';
+          ctx.font = 'bold 12px Noto Sans KR, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('스마트폰 흰 화면', x - 4, y + 60);
+        }
+        ctx.restore();
+      }
+
+      function drawBeam(x1, y1, x2, y2, color, width, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 간극 없는 30광선 연속 스펙트럼 띠 렌더링 (워시아웃 방지)
+      function drawContinuousBand(startX, startY, endX, degTop, degBottom) {
+        const dx = endX - startX;
+        for (let i = 0; i < SPECTRUM_RAYS; i++) {
+          const t0 = i / SPECTRUM_RAYS;
+          const t1 = (i + 1) / SPECTRUM_RAYS;
+          const a0 = ((degTop + (degBottom - degTop) * t0) * Math.PI) / 180;
+          const a1 = ((degTop + (degBottom - degTop) * t1) * Math.PI) / 180;
+
+          const sy0 = startY - 7 + t0 * 14;
+          const sy1 = startY - 7 + t1 * 14;
+          const ey0 = startY + dx * Math.tan(a0);
+          const ey1 = startY + dx * Math.tan(a1);
+
+          ctx.fillStyle = SPECTRUM_COLORS[i];
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.moveTo(startX, sy0);
+          ctx.lineTo(endX, ey0);
+          ctx.lineTo(endX, ey1 + 1.2);
+          ctx.lineTo(startX, sy1 + 0.6);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawScreen(x, yTop, yBot, label) {
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(x, yTop, 16, yBot - yTop);
+        ctx.strokeStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x, yTop, 16, yBot - yTop);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 12px Noto Sans KR, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x + 8, yTop - 12);
+      }
+
+      // =========================================================
+      // 스테이지별 렌더링 로직
+      // =========================================================
+      function renderStage1() {
+        const srcX = 95, beamY = 215, screenX = 845;
+        drawLightSource(srcX, beamY, false);
+        drawScreen(screenX, 95, 390, '관측 스크린');
+
+        const p = state.tools[1];
+        const hit = Math.abs(p.y - beamY) < 34 && p.x > 180 && p.x < 640;
+
+        if (!hit) {
+          drawBeam(srcX + 32, beamY, screenX, beamY, '#ffffff', 9, 0.92);
+          drawBeam(srcX + 32, beamY, screenX, beamY, '#e0f2fe', 18, 0.22);
+          // 스크린 위 백색 스팟
+          ctx.beginPath(); ctx.arc(screenX, beamY, 10, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+        } else {
+          // 입사 백색광
+          drawBeam(srcX + 32, beamY, p.x - 18, beamY, '#ffffff', 9, 0.95);
+          drawBeam(srcX + 32, beamY, p.x - 18, beamY, '#e0f2fe', 18, 0.22);
+          // 프리즘 내부 미세 굴절
+          drawBeam(p.x - 18, beamY, p.x + 18, beamY + 4, '#f8fafc', 11, 0.55);
+          // 30광선 연속 스펙트럼 분산 (완만한 하향 굴절: +2° ~ +19°)
+          drawContinuousBand(p.x + 16, beamY + 4, screenX, 2, 19);
+
+          // 스크린 라벨
+          const dx = screenX - (p.x + 16);
+          const yRed = beamY + 4 + dx * Math.tan((2 * Math.PI) / 180);
+          const yVio = beamY + 4 + dx * Math.tan((19 * Math.PI) / 180);
+          ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px Noto Sans KR'; ctx.textAlign = 'left';
+          ctx.fillText('빨강 (굴절 최소)', screenX + 22, yRed + 4);
+          ctx.fillStyle = '#c4b5fd';
+          ctx.fillText('보라 (굴절 최대)', screenX + 22, yVio + 4);
+
+          if (!p.dragging) markStageCleared(1);
         }
 
-        function onDown(e) {
-            let pos = getPointerPos(e);
+        drawPrism(p.x, p.y, p.r, p.rot, '삼각 프리즘 (드래그)', true, false);
+      }
 
-            // 모달이 떠 있는 상태에서는 확인 버튼 클릭만 처리
-            if (modal.active) {
-                if (isInside(pos, modal.btnRect)) {
-                    modal.active = false;
-                }
-                return;
-            }
+      function renderStage2() {
+        const srcX = 75, beamY = 195, p1X = 210, slitX = 460, screenX = 855;
+        drawLightSource(srcX, beamY, false);
+        drawScreen(screenX, 110, 385, '검증 스크린');
 
-            // 상단 스테이지 탭 클릭 판정
-            for (let i = 0; i < tabs.length; i++) {
-                if (isInside(pos, tabs[i])) {
-                    setStage(i + 1);
-                    return;
-                }
-            }
+        // 입사광 -> 고정 프리즘 1 -> 슬릿까지 연속 스펙트럼
+        drawBeam(srcX + 32, beamY, p1X - 16, beamY, '#ffffff', 8, 0.95);
+        drawContinuousBand(p1X + 14, beamY + 3, slitX, 2.5, 20);
+        drawPrism(p1X, beamY, 40, 0.08, '고정 프리즘 1', false, false);
 
-            // 이동 가능한 광학 도구 선택
-            for (let obj of objects) {
-                if (obj.fixed) continue;
-                let drawX = obj.placed ? obj.x : obj.invX;
-                let drawY = obj.placed ? obj.y : height - INVENTORY_HEIGHT / 2;
-                let dist = Math.hypot(pos.x - drawX, pos.y - drawY);
-                if (dist < obj.r + 15) {
-                    draggedObj = obj;
-                    break;
-                }
-            }
+        // 빨간빛 통과 위치 계산 (angle = 3.2 deg)
+        const redAngle = (3.2 * Math.PI) / 180;
+        const slitRedY = beamY + 3 + (slitX - (p1X + 14)) * Math.tan(redAngle);
+
+        // 슬릿 장벽 그리기 (빨간빛 위치만 16px 개방)
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(slitX - 6, 90, 12, slitRedY - 9 - 90);
+        ctx.fillRect(slitX - 6, slitRedY + 9, 12, 390 - (slitRedY + 9));
+        ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+        ctx.strokeRect(slitX - 6, 90, 12, slitRedY - 9 - 90);
+        ctx.strokeRect(slitX - 6, slitRedY + 9, 12, 390 - (slitRedY + 9));
+        ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px Noto Sans KR'; ctx.textAlign = 'center';
+        ctx.fillText('단색광 슬릿', slitX, 80);
+
+        const p2 = state.tools[2];
+        const beamYAtP2 = slitRedY + (p2.x - slitX) * Math.tan(redAngle);
+        const hitP2 = Boolean(state.s2Prediction) && Math.abs(p2.y - beamYAtP2) < 32 && p2.x > slitX + 30 && p2.x < screenX - 50;
+
+        if (!hitP2) {
+          const endY = slitRedY + (screenX - slitX) * Math.tan(redAngle);
+          drawBeam(slitX, slitRedY, screenX, endY, '#ff2e2e', 7, 0.95);
+          drawBeam(slitX, slitRedY, screenX, endY, '#ff6b6b', 14, 0.25);
+        } else {
+          // 슬릿 -> 프리즘 2 입사
+          const entryX = p2.x - 16;
+          const entryY = slitRedY + (entryX - slitX) * Math.tan(redAngle);
+          drawBeam(slitX, slitRedY, entryX, entryY, '#ff2e2e', 7, 0.95);
+          // 프리즘 2 통과 후 더 굴절되지만 색은 순수 빨간색 유지!
+          const exitX = p2.x + 16;
+          const exitY = entryY + 5;
+          drawBeam(entryX, entryY, exitX, exitY, '#ff4d4d', 7, 0.7);
+          const refractedAngle = (11.5 * Math.PI) / 180;
+          const finalY = exitY + (screenX - exitX) * Math.tan(refractedAngle);
+          drawBeam(exitX, exitY, screenX, finalY, '#ff2e2e', 7, 0.96);
+          drawBeam(exitX, exitY, screenX, finalY, '#ff6b6b', 14, 0.28);
+
+          ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 12px Noto Sans KR'; ctx.textAlign = 'left';
+          ctx.fillText('빨간색 유지!', screenX + 20, finalY - 4);
+          ctx.fillStyle = '#94a3b8'; ctx.font = '11px Noto Sans KR';
+          ctx.fillText('(추가 분산 없음)', screenX + 20, finalY + 13);
+
+          if (!p2.dragging) markStageCleared(2);
         }
 
-        function onMove(e) {
-            if (!draggedObj) return;
-            let pos = getPointerPos(e);
-            draggedObj.x = pos.x;
-            draggedObj.y = pos.y;
-            draggedObj.placed = true;
-        }
+        drawPrism(p2.x, p2.y, p2.r, p2.rot, '두 번째 프리즘', true, !state.s2Prediction);
+      }
 
-        function onUp() {
-            if (!draggedObj) return;
-            // 하단 인벤토리 영역에 내려놓으면 다시 인벤토리 상태로 되돌림
-            if (draggedObj.y > height - INVENTORY_HEIGHT) {
-                draggedObj.placed = false;
-            }
-            draggedObj = null;
-        }
+      function renderStage3() {
+        const srcX = 75, beamY = 210, p1X = 210, pExitX = 240, pExitY = 210;
+        const targetX = 820, targetY = 250;
+        const f = 145; // 얇은 렌즈 초점거리 (u=290 -> v=290 -> x=530에서 완벽 결상!)
 
-        canvas.addEventListener('mousedown', onDown);
-        canvas.addEventListener('mousemove', onMove);
-        canvas.addEventListener('mouseup', onUp);
-        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(e); }, { passive: false });
-        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); onMove(e); }, { passive: false });
-        canvas.addEventListener('touchend', (e) => { e.preventDefault(); onUp(e); }, { passive: false });
+        drawLightSource(srcX, beamY, false);
+        drawBeam(srcX + 32, beamY, p1X - 16, beamY, '#ffffff', 8, 0.95);
 
-        // ------------------------------------------------------------------
-        // 캔버스 UI 및 안내 모달 렌더링
-        // ------------------------------------------------------------------
-        function updateUI_Layout() {
-            let tabWidth = width > 600 ? 150 : width / 4;
-            let startX = (width - (tabWidth * 4)) / 2;
-            tabs = [];
-            for (let i = 0; i < 4; i++) {
-                tabs.push({
-                    x: startX + i * tabWidth,
-                    y: 10,
-                    w: tabWidth - 10,
-                    h: 40,
-                    text: `Stage ${i + 1}`
-                });
-            }
-        }
+        const lens = state.tools[3];
+        // 분산 광선 각도: -4° ~ +12° (중심 +4°)
+        const degTop = -4, degBot = 12;
 
-        function drawUI() {
-            // 상단 헤더 바
-            ctx.fillStyle = 'rgba(31, 40, 51, 0.9)';
-            ctx.fillRect(0, 0, width, HEADER_HEIGHT);
-            ctx.beginPath();
-            ctx.moveTo(0, HEADER_HEIGHT);
-            ctx.lineTo(width, HEADER_HEIGHT);
-            ctx.strokeStyle = '#45a29e';
-            ctx.lineWidth = 1;
-            ctx.stroke();
+        // 렌즈가 광선 다발을 가로막고 있는지 확인
+        const centerYAtLens = pExitY + (lens.x - pExitX) * Math.tan((4 * Math.PI) / 180);
+        const lensHits = lens.x > 330 && lens.x < 740 && Math.abs(lens.y - centerYAtLens) < 92;
 
-            // 스테이지 탭 버튼
-            ctx.font = '16px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            for (let i = 0; i < tabs.length; i++) {
-                let tab = tabs[i];
-                let isActive = (currentStage === i + 1);
+        let isFocused = false;
+        let focusPct = 0;
 
-                if (isActive) {
-                    ctx.fillStyle = 'rgba(102, 252, 241, 0.2)';
-                    ctx.fillRect(tab.x, tab.y, tab.w, tab.h);
-                    ctx.strokeStyle = '#66fcf1';
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(tab.x, tab.y, tab.w, tab.h);
-                    ctx.fillStyle = '#66fcf1';
-                    ctx.shadowBlur = 10;
-                    ctx.shadowColor = '#66fcf1';
-                } else {
-                    ctx.fillStyle = 'transparent';
-                    ctx.fillRect(tab.x, tab.y, tab.w, tab.h);
-                    ctx.fillStyle = '#c5c6c7';
-                    ctx.shadowBlur = 0;
-                }
-                ctx.fillText(tab.text, tab.x + tab.w / 2, tab.y + tab.h / 2);
-                ctx.shadowBlur = 0;
-            }
+        if (!lensHits) {
+          drawContinuousBand(pExitX, pExitY, targetX + 30, degTop, degBot);
+          focusPct = 0;
+        } else {
+          // 1) 프리즘 -> 렌즈까지 연속 분산 띠
+          drawContinuousBand(pExitX, pExitY, lens.x, degTop, degBot);
 
-            // 하단 인벤토리 영역
-            let invY = height - INVENTORY_HEIGHT;
-            ctx.fillStyle = 'rgba(31, 40, 51, 0.8)';
-            ctx.fillRect(0, invY, width, INVENTORY_HEIGHT);
-            ctx.beginPath();
-            ctx.moveTo(0, invY);
-            ctx.lineTo(width, invY);
-            ctx.strokeStyle = '#66fcf1';
-            ctx.lineWidth = 1;
-            ctx.stroke();
+          // 2) 얇은 렌즈 공식으로 실제 결상 초점(x_img, y_img) 계산
+          const u = Math.max(f + 25, lens.x - pExitX);
+          const v = (u * f) / (u - f);
+          const xImg = lens.x + v;
+          const yImg = pExitY + (lens.y - pExitY) * ((u + v) / u);
 
-            ctx.fillStyle = 'rgba(255,255,255,0.5)';
-            ctx.font = '14px sans-serif';
-            ctx.fillText('도구를 드래그하여 빛의 경로에 배치하세요 ⬇️', width / 2, invY - 15);
+          const distErr = Math.hypot(xImg - targetX, yImg - targetY);
+          focusPct = Math.max(0, Math.min(100, Math.round(100 - distErr * 0.55)));
+          isFocused = distErr < 26;
 
-            // 가상 실험 한계 안내 문구
-            ctx.fillStyle = 'rgba(255, 200, 100, 0.7)';
-            ctx.font = '12px sans-serif';
-            ctx.fillText('💡 가상 실험 안내: 실제 빛의 분산은 분리된 선이 아니라 끊어짐 없는 연속적인 색의 띠(연속 스펙트럼)로 나타납니다.', width / 2, invY - 35);
-        }
+          // 3) 렌즈 통과 후 30개 광선 수렴/재발산 궤적 그리기
+          for (let i = 0; i < SPECTRUM_RAYS; i++) {
+            const t = i / (SPECTRUM_RAYS - 1);
+            const ang = ((degTop + (degBot - degTop) * t) * Math.PI) / 180;
+            const yAtLens = pExitY + (lens.x - pExitX) * Math.tan(ang);
 
-        // 줄바꿈이 적용된 텍스트의 총 높이를 계산
-        function measureWrapTextHeight(context, text, maxWidth, lineHeight) {
-            let lines = text.split('\n');
-            let totalHeight = 0;
-            for (let i = 0; i < lines.length; i++) {
-                let words = lines[i].split(' ');
-                let line = '';
-                for (let n = 0; n < words.length; n++) {
-                    let testLine = line + words[n] + ' ';
-                    let metrics = context.measureText(testLine);
-                    if (metrics.width > maxWidth && n > 0) {
-                        line = words[n] + ' ';
-                        totalHeight += lineHeight;
-                    } else {
-                        line = testLine;
-                    }
-                }
-                totalHeight += lineHeight;
-            }
-            return totalHeight;
-        }
-
-        // 여러 줄 텍스트를 너비에 맞춰 출력
-        function wrapText(context, text, x, y, maxWidth, lineHeight) {
-            let lines = text.split('\n');
-            for (let i = 0; i < lines.length; i++) {
-                let words = lines[i].split(' ');
-                let line = '';
-                for (let n = 0; n < words.length; n++) {
-                    let testLine = line + words[n] + ' ';
-                    let metrics = context.measureText(testLine);
-                    if (metrics.width > maxWidth && n > 0) {
-                        context.fillText(line, x, y);
-                        line = words[n] + ' ';
-                        y += lineHeight;
-                    } else {
-                        line = testLine;
-                    }
-                }
-                context.fillText(line, x, y);
-                y += lineHeight;
-            }
-        }
-
-        // 본문 길이에 따라 높이가 자동 조절되는 편지/결과 모달 그리기
-        function drawModal() {
-            if (!modal.active) return;
-
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
-            ctx.fillRect(0, 0, width, height);
-
-            let boxW = Math.min(500, width * 0.9);
-            ctx.font = '18px sans-serif';
-            let textHeight = measureWrapTextHeight(ctx, modal.desc, boxW - 60, 26);
-
-            let boxH = 130 + textHeight + 90;
-            let boxX = (width - boxW) / 2;
-            let boxY = (height - boxH) / 2;
-
-            ctx.fillStyle = '#fdf6e3';
-            ctx.shadowBlur = 30;
-            ctx.shadowColor = 'rgba(255,255,255,0.2)';
-            ctx.fillRect(boxX, boxY, boxW, boxH);
-            ctx.shadowBlur = 0;
-            ctx.strokeStyle = '#8b7d6b';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(boxX, boxY, boxW, boxH);
-
-            ctx.font = '40px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('📜', boxX + boxW / 2, boxY + 40);
-
-            ctx.fillStyle = '#5c4a3d';
-            ctx.font = 'bold 24px sans-serif';
-            ctx.fillText(modal.title, boxX + boxW / 2, boxY + 80);
-
-            ctx.beginPath();
-            ctx.setLineDash([5, 5]);
-            ctx.moveTo(boxX + 30, boxY + 100);
-            ctx.lineTo(boxX + boxW - 30, boxY + 100);
-            ctx.strokeStyle = '#ccc';
-            ctx.stroke();
-            ctx.setLineDash([]);
-
-            ctx.fillStyle = '#333';
-            ctx.font = '18px sans-serif';
-            ctx.textAlign = 'left';
-            ctx.textBaseline = 'top';
-            wrapText(ctx, modal.desc, boxX + 30, boxY + 130, boxW - 60, 26);
-
-            let btnW = 120, btnH = 40;
-            let btnX = boxX + (boxW - btnW) / 2;
-            let btnY = boxY + boxH - 70;
-            modal.btnRect = { x: btnX, y: btnY, w: btnW, h: btnH };
-
-            ctx.fillStyle = '#5c4a3d';
-            ctx.fillRect(btnX, btnY, btnW, btnH);
-            ctx.fillStyle = 'white';
-            ctx.font = '16px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('확인', btnX + btnW / 2, btnY + btnH / 2);
-        }
-
-        // ------------------------------------------------------------------
-        // 광학 기기 및 빛의 경로 렌더링
-        // ------------------------------------------------------------------
-        function drawGlowLine(x1, y1, x2, y2, color, thickness, rayType) {
-            ctx.beginPath();
-            ctx.moveTo(x1, y1);
-            ctx.lineTo(x2, y2);
-
-            if (rayType === 'white') {
-                // 백색광: 바깥쪽 은은한 빛 번짐 + 중앙 밝은 백색 코어
-                ctx.lineWidth = thickness + 8;
-                ctx.strokeStyle = 'rgba(150, 255, 255, 0.2)';
-                ctx.shadowBlur = 20;
-                ctx.shadowColor = '#ccffff';
-                ctx.stroke();
-
-                ctx.beginPath();
-                ctx.moveTo(x1, y1);
-                ctx.lineTo(x2, y2);
-                ctx.lineWidth = thickness;
-                ctx.strokeStyle = '#ffffff';
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = '#ffffff';
-                ctx.stroke();
+            // 렌즈 영역 밖을 벗어나는 광선은 그대로 직진
+            if (Math.abs(yAtLens - lens.y) > lens.ry) {
+              const yEnd = pExitY + (targetX + 35 - pExitX) * Math.tan(ang);
+              drawBeam(lens.x, yAtLens, targetX + 35, yEnd, SPECTRUM_COLORS[i], 2.5, 0.55);
             } else {
-                // 분산된 색광 및 단색 레이저 광선
-                ctx.lineWidth = thickness;
-                ctx.strokeStyle = color;
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = color;
-                ctx.stroke();
-
-                ctx.lineWidth = Math.max(1, thickness * 0.4);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-                ctx.stroke();
-                ctx.shadowBlur = 0;
+              // 초점(xImg, yImg)을 향해 진행 (초점이 과녁보다 앞이면 교차 후 퍼짐)
+              const slope = (yImg - yAtLens) / (xImg - lens.x);
+              const stopX = isFocused ? targetX : Math.min(targetX + 40, Math.max(xImg, targetX));
+              const yAtStop = yAtLens + slope * (stopX - lens.x);
+              drawBeam(lens.x, yAtLens, stopX, yAtStop, SPECTRUM_COLORS[i], 3, isFocused ? 0.8 : 0.65);
             }
+          }
+
+          // 초점 위치 표시 마커 (미정렬 시 힌트)
+          if (!isFocused && xImg < 930) {
+            ctx.beginPath(); ctx.arc(xImg, yImg, 5, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)'; ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.font = 'bold 11px Noto Sans KR'; ctx.textAlign = 'center';
+            ctx.fillText(xImg < targetX ? '초점이 과녁보다 앞 (렌즈를 왼쪽으로)' : '초점이 과녁보다 뒤 (렌즈를 오른쪽으로)', Math.min(820, Math.max(520, xImg)), yImg - 14);
+          }
+
+          if (isFocused) {
+            // 백색광 합성 글로우 + 파티클 생성
+            const g = ctx.createRadialGradient(targetX, targetY, 2, targetX, targetY, 46);
+            g.addColorStop(0, 'rgba(255,255,255,1)');
+            g.addColorStop(0.4, 'rgba(224,242,254,0.65)');
+            g.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.fillStyle = g;
+            ctx.beginPath(); ctx.arc(targetX, targetY, 46, 0, Math.PI * 2); ctx.fill();
+
+            if (Math.random() < 0.45) {
+              state.particles.push({
+                x: targetX, y: targetY,
+                vx: (Math.random() - 0.5) * 4.5,
+                vy: (Math.random() - 0.5) * 4.5,
+                life: 1
+              });
+            }
+            if (!lens.dragging) markStageCleared(3);
+          }
         }
 
-        function drawObject(obj) {
-            let drawX = obj.placed ? obj.x : obj.invX;
-            let drawY = obj.placed ? obj.y : height - INVENTORY_HEIGHT / 2;
+        // 초점 정렬도 UI 업데이트
+        state.focusAccuracy = focusPct;
+        const pctEl = document.getElementById('focusPctText');
+        pctEl.innerText = `${focusPct}%`;
+        pctEl.className = 'font-mono text-base ' + (isFocused ? 'text-emerald-400' : focusPct >= 70 ? 'text-amber-300' : 'text-rose-400');
 
-            ctx.save();
-            ctx.translate(drawX, drawY);
+        // 과녁(Target) 그리기
+        ctx.beginPath(); ctx.arc(targetX, targetY, 24, 0, Math.PI * 2);
+        ctx.strokeStyle = isFocused ? '#ffffff' : '#38bdf8';
+        ctx.lineWidth = isFocused ? 3.5 : 2;
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(targetX, targetY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = isFocused ? '#ffffff' : 'rgba(56,189,248,0.35)';
+        ctx.fill();
+        ctx.fillStyle = isFocused ? '#ffffff' : '#bae6fd';
+        ctx.font = 'bold 12px Noto Sans KR'; ctx.textAlign = 'center';
+        ctx.fillText(isFocused ? '✨ 백색광 합성 완료!' : '합성 과녁 (목표 초점)', targetX, targetY + 42);
 
-            if (obj.angle) {
-                ctx.rotate(obj.angle);
-            }
-
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = obj.placed ? 'rgba(102, 252, 241, 0.5)' : 'rgba(255, 255, 255, 0.2)';
-            ctx.lineWidth = 2;
-
-            if (obj.type === 'prism') {
-                ctx.beginPath();
-                ctx.moveTo(0, -obj.r);
-                ctx.lineTo(obj.r, obj.r - 10);
-                ctx.lineTo(-obj.r, obj.r - 10);
-                ctx.closePath();
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.1)';
-                ctx.strokeStyle = 'rgba(102, 252, 241, 0.8)';
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#fff';
-                ctx.font = '20px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.shadowBlur = 0;
-                ctx.fillText('🔺', 0, 5);
-            } else if (obj.type === 'slit') {
-                // 중앙 틈새(±6px)를 남기고 위아래 차폐판 배치
-                ctx.fillStyle = '#444';
-                ctx.strokeStyle = '#888';
-                ctx.fillRect(-10, -obj.r, 20, obj.r - 6);
-                ctx.fillRect(-10, 6, 20, obj.r - 6);
-                ctx.strokeRect(-10, -obj.r, 20, obj.r - 6);
-                ctx.strokeRect(-10, 6, 20, obj.r - 6);
-            } else if (obj.type === 'lens') {
-                ctx.beginPath();
-                ctx.ellipse(0, 0, 15, obj.r, 0, 0, Math.PI * 2);
-                ctx.fillStyle = 'rgba(200, 255, 255, 0.15)';
-                ctx.strokeStyle = 'rgba(102, 252, 241, 0.8)';
-                ctx.fill();
-                ctx.stroke();
-                ctx.fillStyle = '#fff';
-                ctx.font = '20px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.shadowBlur = 0;
-                ctx.fillText('🔍', 0, 0);
-            } else if (obj.type === 'target') {
-                ctx.beginPath();
-                ctx.arc(0, 0, obj.r, 0, Math.PI * 2);
-                ctx.fillStyle = '#222';
-                ctx.strokeStyle = '#fff';
-                ctx.fill();
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(0, 0, obj.r * 0.6, 0, Math.PI * 2);
-                ctx.strokeStyle = 'red';
-                ctx.stroke();
-                ctx.beginPath();
-                ctx.arc(0, 0, obj.r * 0.2, 0, Math.PI * 2);
-                ctx.fillStyle = 'red';
-                ctx.fill();
-            }
-            ctx.restore();
+        // 합성 파티클
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx; pt.y += pt.vy; pt.life -= 0.035;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+          else {
+            ctx.fillStyle = `rgba(255,255,255,${pt.life})`;
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
         }
 
-        function drawLightSource() {
-            let cy = height / 2;
-            ctx.save();
-            ctx.translate(50, cy);
+        drawPrism(p1X, beamY, 40, 0.08, '고정 프리즘', false, false);
+        drawConvexLens(lens.x, lens.y, lens.rx, lens.ry, '볼록 렌즈 (드래그)');
+      }
 
-            if (currentStage === 4) {
-                // Stage 4: 스마트폰 백색 화면 광원
-                ctx.fillStyle = '#333';
-                ctx.strokeStyle = '#888';
-                ctx.lineWidth = 2;
-                ctx.fillRect(-20, -40, 40, 80);
-                ctx.strokeRect(-20, -40, 40, 80);
-                ctx.fillStyle = '#fff';
-                ctx.fillRect(-16, -30, 32, 60);
-                ctx.shadowBlur = 20;
-                ctx.shadowColor = 'white';
-                ctx.fillStyle = 'rgba(255,255,255,0.5)';
-                ctx.fillRect(16, -20, 10, 40);
-            } else {
-                // Stage 1~3: 손전등 백색광 광원
-                ctx.fillStyle = '#555';
-                ctx.fillRect(-30, -10, 40, 20);
-                ctx.fillStyle = '#777';
-                ctx.beginPath();
-                ctx.moveTo(10, -10);
-                ctx.lineTo(20, -20);
-                ctx.lineTo(20, 20);
-                ctx.lineTo(10, 10);
-                ctx.fill();
-                ctx.fillStyle = 'rgba(255,255,255,0.8)';
-                ctx.shadowBlur = 15;
-                ctx.shadowColor = 'white';
-                ctx.beginPath();
-                ctx.ellipse(20, 0, 5, 20, 0, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.restore();
+      function renderStage4() {
+        const srcX = 95, beamY = 215, screenX = 770;
+        drawLightSource(srcX, beamY, true);
+        drawScreen(screenX, 90, 390, '스마트폰 스펙트럼');
+
+        // 우측 비교 박스: 1단계 태양광(연속) 미니 참조띠
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(830, 90, 105, 300);
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 1.2;
+        ctx.strokeRect(830, 90, 105, 300);
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px Noto Sans KR'; ctx.textAlign = 'center';
+        ctx.fillText('비교: 1단계 태양광', 882, 110);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '10px Noto Sans KR';
+        ctx.fillText('(연속 스펙트럼)', 882, 125);
+        for (let i = 0; i < SPECTRUM_RAYS; i++) {
+          ctx.fillStyle = SPECTRUM_COLORS[i];
+          ctx.fillRect(855, 140 + i * 7.2, 54, 8);
         }
 
-        // 왼쪽에서 오른쪽으로 진행하며 광학 기기와의 충돌 및 굴절/분산/수렴을 계산
-        function processRays() {
-            let startY = height / 2;
-            let startX = 70;
+        const p = state.tools[4];
+        const hit = Math.abs(p.y - beamY) < 34 && p.x > 180 && p.x < 600;
 
-            let rays = [{
-                x: startX, y: startY, dy: 0,
-                color: '#ffffff', thickness: 8,
-                rayType: 'white',
-                refractionOffset: 0
-            }];
-            let activeObjs = objects
-                .filter(o => o.placed && o.y < height - INVENTORY_HEIGHT)
-                .sort((a, b) => a.x - b.x);
+        if (!hit) {
+          drawBeam(srcX + 24, beamY, screenX, beamY, '#ffffff', 9, 0.92);
+          drawBeam(srcX + 24, beamY, screenX, beamY, '#e0f2fe', 18, 0.22);
+        } else {
+          drawBeam(srcX + 24, beamY, p.x - 16, beamY, '#ffffff', 9, 0.95);
+          const exitX = p.x + 16;
+          const dx = screenX - exitX;
 
-            // 빛이 겹칠 때 밝아지도록 가산 혼합 적용
-            ctx.globalCompositeOperation = "lighter";
+          // R, G, B 3개의 분리된 단색광 띠 (중간에 어두운 빈틈 존재!)
+          const rgbBands = [
+            { deg: 3,  color: '#ff2e2e', label: 'R (빨강)' },
+            { deg: 11, color: '#10ff60', label: 'G (초록)' },
+            { deg: 19, color: '#2e7dff', label: 'B (파랑)' }
+          ];
+          rgbBands.forEach(b => {
+            const ey = beamY + 4 + dx * Math.tan((b.deg * Math.PI) / 180);
+            drawBeam(exitX, beamY + 4, screenX, ey, b.color, 9, 0.92);
+            drawBeam(exitX, beamY + 4, screenX, ey, b.color, 17, 0.22);
+            ctx.fillStyle = b.color;
+            ctx.fillRect(screenX + 2, ey - 7, 12, 14);
+            ctx.font = 'bold 11px Noto Sans KR'; ctx.textAlign = 'right';
+            ctx.fillText(b.label, screenX - 10, ey - 10);
+          });
 
-            let convergedCount = 0;
-            let dispersedCount = 0;
-            let refractedRed = false;
-
-            for (let obj of activeObjs) {
-                let nextRays = [];
-                for (let ray of rays) {
-                    if (obj.x <= ray.x) {
-                        nextRays.push(ray);
-                        continue;
-                    }
-
-                    let hitY = ray.y + ray.dy * (obj.x - ray.x);
-
-                    if (Math.abs(hitY - obj.y) < obj.r) {
-                        drawGlowLine(ray.x, ray.y, obj.x, hitY, ray.color, ray.thickness, ray.rayType);
-
-                        if (obj.type === 'prism') {
-                            if (ray.rayType === 'white') {
-                                // 백색광 분산: 일반 광원은 30가닥 연속 색광, 스마트폰은 RGB 3가닥
-                                let isRGB = (currentStage === 4);
-                                let rayCount = isRGB ? 3 : 30;
-                                let spread = isRGB ? 0.2 : 0.25;
-                                let baseRefraction = 0.05;
-
-                                for (let i = 0; i < rayCount; i++) {
-                                    let t = rayCount > 1 ? i / (rayCount - 1) : 0;
-                                    let colorStr = "";
-                                    let refOffset = baseRefraction - (spread / 2) + t * spread;
-
-                                    if (isRGB) {
-                                        colorStr = SPECTRUM_3[i];
-                                    } else {
-                                        let h = Math.floor(t * 270);
-                                        colorStr = `hsl(${h}, 100%, 50%)`;
-                                    }
-
-                                    nextRays.push({
-                                        x: obj.x, y: hitY,
-                                        dy: ray.dy + refOffset,
-                                        color: colorStr,
-                                        thickness: isRGB ? 4 : 2.5,
-                                        rayType: isRGB ? 'rgb' : 'spectrum',
-                                        refractionOffset: refOffset
-                                    });
-                                }
-                                dispersedCount = rayCount;
-                            } else {
-                                // 단색광 굴절: 새 색을 만들지 않고 고유 굴절률만큼 방향만 바뀜
-                                let newDy = ray.dy + ray.refractionOffset;
-                                nextRays.push({
-                                    x: obj.x, y: hitY, dy: newDy,
-                                    color: ray.color, thickness: ray.thickness,
-                                    rayType: ray.rayType,
-                                    refractionOffset: ray.refractionOffset
-                                });
-                                if (currentStage === 2 && ray.refractionOffset <= -0.05) {
-                                    refractedRed = true;
-                                }
-                            }
-                        } else if (obj.type === 'slit') {
-                            // 슬릿 틈새(±6px)를 통과한 광선만 유지
-                            let holeSize = 6;
-                            if (Math.abs(hitY - obj.y) <= holeSize) {
-                                nextRays.push({
-                                    x: obj.x, y: hitY, dy: ray.dy,
-                                    color: ray.color, thickness: ray.thickness,
-                                    rayType: 'single',
-                                    refractionOffset: ray.refractionOffset
-                                });
-                            }
-                        } else if (obj.type === 'lens') {
-                            // 볼록 렌즈: 과녁 위치를 향해 광선을 모음
-                            let targetObj = activeObjs.find(o => o.type === 'target');
-                            let targetX = targetObj ? targetObj.x : obj.x + 300;
-                            let targetY = targetObj ? targetObj.y : startY;
-
-                            let newDy = (targetY - hitY) / (targetX - obj.x);
-                            nextRays.push({
-                                x: obj.x, y: hitY, dy: newDy,
-                                color: ray.color, thickness: ray.thickness,
-                                rayType: ray.rayType,
-                                refractionOffset: ray.refractionOffset
-                            });
-                        } else if (obj.type === 'target') {
-                            if (ray.rayType !== 'white') convergedCount++;
-                        }
-                    } else {
-                        drawGlowLine(ray.x, ray.y, obj.x, hitY, ray.color, ray.thickness, ray.rayType);
-                        nextRays.push({ ...ray, x: obj.x, y: hitY });
-                    }
-                }
-                rays = nextRays;
-            }
-
-            // 화면 오른쪽 끝까지 남은 광선 연장
-            for (let ray of rays) {
-                let endX = width;
-                let endY = ray.y + ray.dy * (endX - ray.x);
-                drawGlowLine(ray.x, ray.y, endX, endY, ray.color, ray.thickness, ray.rayType);
-            }
-
-            ctx.globalCompositeOperation = "source-over";
-
-            // 스테이지별 탐구 목표 달성 판정
-            if (!successTriggered) {
-                if (currentStage === 1 && dispersedCount >= 30) {
-                    triggerSuccess("[관찰 결과]\n빛이 색(파장)에 따라 꺾이는 정도(굴절률)가 달라 여러 갈래로 분산되었습니다.\n\n하지만 이것만으로는 프리즘이 색을 '만들어낸' 것인지, 원래 섞여 있던 빛이 '분리'된 것인지 확신할 수 없습니다. 다음 단계에서 이를 검증해 봅시다!");
-                } else if (currentStage === 2 && refractedRed) {
-                    triggerSuccess("[결론 도출]\n결과: 단색광(빨간색)은 두 번째 프리즘을 통과해도 굴절만 할 뿐, 다른 색으로 분산되지 않았습니다.\n\n결론: 프리즘은 색을 만드는 것이 아닙니다. 백색광은 처음부터 여러 색의 빛이 혼합된 상태였음이 완벽히 증명되었습니다!");
-                } else if (currentStage === 3 && convergedCount >= 15) {
-                    let t = activeObjs.find(o => o.type === 'target');
-                    if (t) {
-                        ctx.save();
-                        ctx.translate(t.x, t.y);
-                        ctx.shadowBlur = 40;
-                        ctx.shadowColor = '#ffffff';
-                        ctx.fillStyle = '#ffffff';
-                        ctx.beginPath();
-                        ctx.arc(0, 0, 25, 0, Math.PI * 2);
-                        ctx.fill();
-                        ctx.restore();
-                        createParticles(t.x, t.y);
-                    }
-                    triggerSuccess("[최종 결론]\n분산되었던 여러 파장의 빛을 볼록 렌즈로 한 점에 모으면 다시 눈부신 백색광이 됩니다(빛의 합성).\n\n뉴턴의 백색광 가설이 완벽하게 증명되었습니다!");
-                } else if (currentStage === 4 && dispersedCount === 3) {
-                    triggerSuccess("성공!\n스마트폰 화면은 연속적인 무지개가 아닌 딱 3가지 색(Red, Green, Blue)의 픽셀로 이루어져 있습니다.\n\n[추가 탐구] 왜 3가지 색만으로 충분할까요?\n우리 눈의 망막에는 색을 감지하는 '원뿔세포(원추세포)'가 딱 3종류(R, G, B 담당)뿐이기 때문입니다. 스마트폰은 이 세포들을 적절한 비율로 자극하여 우리 뇌가 모든 색을 본다고 착각하게 만드는 마술 상자입니다!");
-                }
-            }
+          if (!p.dragging) markStageCleared(4);
         }
 
-        // ------------------------------------------------------------------
-        // 파티클 연출 및 게임 루프 제어
-        // ------------------------------------------------------------------
-        function createParticles(x, y) {
-            for (let i = 0; i < 60; i++) {
-                let angle = Math.random() * Math.PI * 2;
-                let speed = Math.random() * 6 + 2;
-                let hue = Math.floor(Math.random() * 270);
-                particles.push({
-                    x: x, y: y,
-                    vx: Math.cos(angle) * speed,
-                    vy: Math.sin(angle) * speed,
-                    color: `hsl(${hue}, 100%, 50%)`,
-                    life: 1.0
-                });
-            }
+        drawPrism(p.x, p.y, p.r, p.rot, '삼각 프리즘 (드래그)', true, false);
+      }
+
+      // =========================================================
+      // STAGE 5: 논증서 요약 & 제출
+      // =========================================================
+      function updateStage5Recap() {
+        document.getElementById('recap1').innerText = state.cleared[1] ? '✔ 30광선 연속 스펙트럼 확인' : '미완료';
+        document.getElementById('recap2').innerText = state.cleared[2]
+          ? `✔ 단색광 불변성 입증 (예측 ${state.s2PredictionCorrect ? '적중' : '교정'})`
+          : '미완료';
+        document.getElementById('recap3').innerText = state.cleared[3] ? '✔ 초점 정렬·백색광 합성 성공' : '미완료';
+        document.getElementById('recap4').innerText = state.cleared[4] ? '✔ RGB 3색 분리 확인' : '미완료';
+      }
+
+      window.fillDemoStage5 = function () {
+        document.getElementById('essayCrucis').value =
+          '슬릿으로 분리한 빨간 단색광을 두 번째 프리즘에 통과시켰을 때 무지개로 다시 분산되지 않고 빨간색 그대로 굴절만 했으므로, 프리즘이 빛에 색을 입힌다는 기존 가설은 반증되었다. 또한 분산된 빛을 볼록 렌즈로 초점에 모으면 다시 백색광이 합성되므로, 백색광은 원래 여러 단색광이 섞여 있는 빛임을 알 수 있다.';
+        document.getElementById('essayRGB').value =
+          '손전등(태양광)은 빨강부터 보라까지 모든 파장이 빈틈없이 이어진 연속 스펙트럼이지만, 스마트폰 흰 화면은 R·G·B 3개의 분리된 단색광 띠로만 나뉜다. 사람 눈의 망막에는 빨강·초록·파랑 빛에 반응하는 세 종류의 원뿔세포가 있어, 세 빛이 동시에 자극되면 뇌가 이를 연속 스펙트럼과 동일한 흰색으로 인식하기 때문이다.';
+      };
+
+      window.submitFinalPrism = function () {
+        const e1 = document.getElementById('essayCrucis').value.trim();
+        const e2 = document.getElementById('essayRGB').value.trim();
+
+        if (e1.length < 20) {
+          showToast('1번 [결정적 실험과 반증] 항목을 20자 이상 구체적으로 작성해 주세요.', true);
+          return;
+        }
+        if (e2.length < 20) {
+          showToast('2번 [연속 스펙트럼 vs RGB] 항목을 20자 이상 작성해 주세요.', true);
+          return;
         }
 
-        function updateAndDrawParticles() {
-            for (let i = particles.length - 1; i >= 0; i--) {
-                let p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.life -= 0.02;
-                if (p.life <= 0) {
-                    particles.splice(i, 1);
-                } else {
-                    ctx.globalCompositeOperation = "lighter";
-                    ctx.globalAlpha = p.life;
-                    ctx.fillStyle = p.color;
-                    ctx.beginPath();
-                    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.globalAlpha = 1.0;
-                    ctx.globalCompositeOperation = "source-over";
-                }
-            }
+        state.essayCrucis = e1;
+        state.essayRGB = e2;
+        const kwPool = ['단색광', '굴절', '반증', '백색광', '합성', '분산', '연속 스펙트럼', 'RGB', '원뿔세포', '파장'];
+        const combined = `${e1} ${e2}`;
+        state.matchedKeywords = kwPool.filter(k => combined.includes(k));
+        state.completed = true;
+
+        const finalScore = computeScore();
+        emitLabLog('논증서술', `결정적 실험 반증 및 연속 스펙트럼·RGB 원뿔세포 논증서 작성 (핵심어: ${state.matchedKeywords.slice(0, 5).join('·') || '빛의 본질'})`);
+        emitLabLog('탐구완료', `1-2-3 뉴턴의 프리즘 5단계 탐구 완료 (종합 점수 ${finalScore}점)`, true);
+
+        const banner = document.getElementById('finalSubmitBanner');
+        banner.innerHTML = `
+          <strong>✅ 탐구 로그가 성공적으로 전송되었습니다!</strong><br />
+          • 종합 수행 점수: <strong>${finalScore}점</strong> · 추출된 핵심 과학어: <strong>${state.matchedKeywords.join(', ') || '일반 서술'}</strong><br />
+          • 누적 탐구 과정 로그: 총 <strong>${state.logs.length}건</strong>이 기록되었습니다.
+        `;
+        banner.classList.remove('hidden');
+        document.getElementById('nav-5').classList.add('done');
+        showToast('✅ 최종 논증서와 탐구 로그가 전송되었습니다!');
+      };
+
+      // 메인 렌더링 루프
+      function animate() {
+        if (state.stage <= 4) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          if (state.stage === 1) renderStage1();
+          else if (state.stage === 2) renderStage2();
+          else if (state.stage === 3) renderStage3();
+          else if (state.stage === 4) renderStage4();
         }
+        requestAnimationFrame(animate);
+      }
 
-        function showModal(title, desc) {
-            modal.title = title;
-            modal.desc = desc;
-            modal.active = true;
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'LABLOG_REQUEST_SYNC') {
+          emitLabLog(null, null, false);
         }
+      });
 
-        function triggerSuccess(msg) {
-            successTriggered = true;
-            setTimeout(() => {
-                showModal("실험 성공!", msg);
-            }, 800);
-        }
-
-        function setStage(stageNum) {
-            currentStage = stageNum;
-            successTriggered = false;
-            particles = [];
-            draggedObj = null;
-
-            const data = STAGE_DATA[stageNum];
-            objects = data.setup();
-            showModal(data.title, data.letter);
-        }
-
-        function gameLoop() {
-            ctx.clearRect(0, 0, width, height);
-
-            drawUI();
-            drawLightSource();
-            processRays();
-
-            for (let obj of objects) {
-                drawObject(obj);
-            }
-
-            updateAndDrawParticles();
-            drawModal();
-
-            requestAnimationFrame(gameLoop);
-        }
-
-        // 초기 화면 크기 설정 및 1스테이지 시작
-        resize();
-        setStage(1);
-        gameLoop();
-    </script>
+      setStage(1);
+      emitLabLog('탐구시작', '1-2-3 뉴턴의 프리즘 빛 분산과 합성 실험실 접속');
+      animate();
+    })();
+  </script>
 </body>
 </html>
