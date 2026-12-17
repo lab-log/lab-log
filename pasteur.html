@@ -463,6 +463,8 @@
         predictionMatchCount: 0,
         incubDone: false,
         incubProgress: 0, // 0..72
+        incubTimer: null,
+        breakTimer: null,
         activeMicroZone: 0,
         microPaused: false,
         microVerified: false,
@@ -724,12 +726,30 @@
         evaluateDesign();
       }
 
+      function resetDownstreamAfterDesignChange() {
+        if (state.incubTimer) { clearInterval(state.incubTimer); state.incubTimer = null; }
+        if (state.breakTimer) { clearInterval(state.breakTimer); state.breakTimer = null; }
+        state.incubDone = false;
+        state.incubProgress = 0;
+        state.microVerified = false;
+        state.breakPrediction = '';
+        state.breakPredCorrect = false;
+        state.breakPhase = 'idle';
+        state.breakProgress = 0;
+        state.neckBreakTested = false;
+        document.getElementById('btnGoStep6').disabled = true;
+        document.getElementById('btnExecuteBreak').disabled = true;
+        document.getElementById('btnGoStep7').disabled = true;
+        document.getElementById('breakInsightBox').classList.add('hidden');
+        document.getElementById('microCheckResult').classList.add('hidden');
+        document.querySelectorAll('#breakPoeBox .choice-card').forEach(c => c.classList.remove('selected'));
+      }
+
       window.updateZone = function (idx, field, val) {
         state.zones[idx][field] = val;
         if (field === 'neck' && val === 'straight') state.zones[idx].curve = 0;
         if (field === 'neck' && val === 'swan' && state.zones[idx].curve === 0) state.zones[idx].curve = 50;
-        state.incubDone = false;
-        state.microVerified = false;
+        resetDownstreamAfterDesignChange();
         renderDesignGrid();
       };
 
@@ -744,8 +764,7 @@
           Object.assign(z, preset[i]);
           z.prediction = '';
         });
-        state.incubDone = false;
-        state.microVerified = false;
+        resetDownstreamAfterDesignChange();
         renderDesignGrid();
         showToast('⚡ 대조군·완벽통제 실험군·불완전 비교군 권장 설계가 적용되었습니다.');
       };
@@ -851,14 +870,16 @@
           document.getElementById(`nav-${i}`).classList.toggle('active', i === 4);
         }
 
-        const timer = setInterval(() => {
+        if (state.incubTimer) { clearInterval(state.incubTimer); state.incubTimer = null; }
+        state.incubTimer = setInterval(() => {
           state.incubProgress = Math.min(72, state.incubProgress + 2);
           document.getElementById('incubHourText').innerText = state.incubProgress;
           document.getElementById('incubBar').style.width = `${(state.incubProgress / 72) * 100}%`;
           drawIncubCanvas();
 
           if (state.incubProgress >= 72) {
-            clearInterval(timer);
+            clearInterval(state.incubTimer);
+            state.incubTimer = null;
             state.incubDone = true;
             const bar = document.getElementById('incubSummaryBar');
             bar.classList.remove('hidden');
@@ -1150,7 +1171,8 @@
           vy: 1.5 + Math.random() * 1.4
         }));
 
-        const timer = setInterval(() => {
+        if (state.breakTimer) { clearInterval(state.breakTimer); state.breakTimer = null; }
+        state.breakTimer = setInterval(() => {
           state.breakProgress = Math.min(24, state.breakProgress + 0.8);
           state.breakAirDust.forEach(p => {
             if (p.y < 235) p.y += p.vy * 2.2;
@@ -1160,7 +1182,8 @@
           drawBreakCanvas();
 
           if (state.breakProgress >= 24) {
-            clearInterval(timer);
+            clearInterval(state.breakTimer);
+            state.breakTimer = null;
             state.breakPhase = 'done';
             state.neckBreakTested = true;
             document.getElementById('btnGoStep7').disabled = false;
@@ -1350,20 +1373,32 @@
       };
 
       window.resetAllLab = function () {
+        if (state.incubTimer) { clearInterval(state.incubTimer); state.incubTimer = null; }
+        if (state.breakTimer) { clearInterval(state.breakTimer); state.breakTimer = null; }
         state.step = 1;
         state.hypoId = '';
         state.hypothesisText = '';
         state.hypothesisCorrect = false;
         state.zones = createDefaultZones();
         state.designScore = 0;
+        state.hasControl = false;
+        state.hasPerfectSwan = false;
+        state.hasComparisonFail = false;
+        state.predictionMatchCount = 0;
         state.incubDone = false;
         state.incubProgress = 0;
+        state.activeMicroZone = 0;
+        state.microPaused = false;
         state.microVerified = false;
+        state.totalDiff = 0;
+        state.accuracyScore = 0;
         state.breakPrediction = '';
+        state.breakPredCorrect = false;
         state.breakPhase = 'idle';
         state.breakProgress = 0;
         state.neckBreakTested = false;
         state.studentDecision = '';
+        state.decisionLogical = false;
         state.conclusionText = '';
         state.conclusionKeywords = [];
         state.conclusionScore = 0;
@@ -1378,6 +1413,7 @@
         document.getElementById('breakInsightBox').classList.add('hidden');
         document.getElementById('finalReportBanner').classList.add('hidden');
         document.getElementById('microCheckResult').classList.add('hidden');
+        document.getElementById('decisionHint').classList.add('hidden');
         document.getElementById('conclusionTextarea').value = '';
         goStep(1);
         emitLabLog('탐구시작', '1-2-2 파스퇴르 연역적 탐구 실험실 초기화');
