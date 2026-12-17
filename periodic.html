@@ -698,7 +698,8 @@
 
         if (newErrors.length === 0) {
           state.errorIndices = [];
-          const ids = Array.from({ length: 20 }, (_, i) => i + 1);
+          // 2~3주기 원소(id 3~18) 중에서만 3개 출제 (1주기·4주기 경계 추론 예외 방지)
+          const ids = Array.from({ length: 16 }, (_, i) => i + 3);
           const picked = ids.sort(() => Math.random() - 0.5).slice(0, 3);
           state.missingElements = picked.map(id => ({
             id,
@@ -769,7 +770,7 @@
           html += `
             <div>
               <label class="block text-amber-950 font-bold mb-1 text-xs">예측 원자량 (오차 ±10% 허용)</label>
-              <input type="number" step="0.1" name="mass" required placeholder="예: 23.0"
+              <input type="number" step="0.1" name="mass" required placeholder="예측 원자량 입력"
                      class="w-full p-2 bg-[#fdf6e3] border-2 border-amber-800/50 rounded-lg font-mono text-base text-amber-950 text-center" />
             </div>`;
         }
