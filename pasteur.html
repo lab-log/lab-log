@@ -3,724 +3,526 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>파스퇴르 연구소 — 생물속생설 다중 변인 연역적 탐구</title>
+  <title>파스퇴르 연구소: 생물속생설의 증명 (1-2-2 연역적 탐구)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg-outer: #fdfbf7;
-      --bg-paper: #fffcf5;
-      --bg-header: #f4ebd0;
-      --bg-soft: #faf6ee;
-      --brown-dark: #3e2723;
-      --brown-title: #5d4037;
-      --brown-border: #8b5a2b;
-      --tan-line: #d4c4a8;
-      --tan-soft: #e5d9c3;
-      --emerald: #047857;
-      --red-warn: #b91c1c;
-      --amber-warn: #b45309;
-      --blue-accent: #1d4ed8;
-    }
-
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&display=swap');
     * { box-sizing: border-box; }
     body, html {
       margin: 0; padding: 0;
-      background: var(--bg-outer);
-      color: var(--brown-dark);
-      font-family: 'Batang', 'Noto Serif KR', 'Gowun Batang', Georgia, serif;
+      background-color: #090f1d;
+      color: #f1f5f9;
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
       min-height: 100vh;
     }
 
-    .page-shell {
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 16px;
+    .glass-card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid #334155;
+      border-radius: 1rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
-    .lab-frame {
-      width: 100%;
-      max-width: 1120px;
-      background: var(--bg-paper);
-      border: 9px double var(--brown-border);
-      box-shadow: 0 18px 40px rgba(62, 39, 35, 0.16);
-      display: flex;
-      flex-direction: column;
-      min-height: calc(100vh - 32px);
-      position: relative;
-    }
-
-    /* 알림 배너 */
-    .toast-banner {
-      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
-      background: #1b4332; color: #f4ebd0; border: 2px solid #52b788;
-      padding: 10px 22px; border-radius: 999px; font-weight: 700; font-size: 0.88rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); z-index: 200;
-      display: none; font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-    }
-    .toast-banner.warn { background: #7f1d1d; border-color: #f87171; color: #fff; }
-    .toast-banner.show { display: block; animation: fadeInDown 0.28s ease; }
-    @keyframes fadeInDown { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
-
-    /* 상단 헤더 */
-    .lab-header {
-      background: var(--bg-header);
-      border-bottom: 4px solid var(--brown-border);
-      padding: 18px 24px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .lab-header h1 {
-      margin: 0 0 4px;
-      font-size: 1.95rem;
-      font-weight: 900;
-      color: var(--brown-title);
-      letter-spacing: -0.02em;
-      position: relative; z-index: 2;
-    }
-    .lab-header p {
-      margin: 0;
-      color: var(--brown-border);
+    .step-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
       font-weight: 700;
-      font-size: 0.94rem;
-      letter-spacing: 0.08em;
-      position: relative; z-index: 2;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .header-watermark-left, .header-watermark-right {
-      position: absolute; opacity: 0.08; font-size: 5.5rem; pointer-events: none; user-select: none;
+    .step-pill.active {
+      background: #0d9488;
+      border-color: #2dd4bf;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.35);
     }
-    .header-watermark-left { left: 14px; top: -8px; }
-    .header-watermark-right { right: 14px; bottom: -14px; }
+    .step-pill.done {
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
 
-    .lablog-pill {
-      position: absolute; top: 14px; right: 16px; z-index: 3;
-      display: inline-flex; align-items: center; gap: 6px;
-      background: rgba(255, 252, 245, 0.92);
-      border: 1.5px solid var(--brown-border);
-      color: var(--brown-title);
-      padding: 4px 11px; border-radius: 999px;
-      font-size: 0.74rem; font-weight: 700;
-      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+    .choice-card {
+      border: 1.5px solid #334155;
+      background: #0f172a;
+      border-radius: 0.85rem;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: left;
     }
+    .choice-card:hover { border-color: #2dd4bf; background: #112432; }
+    .choice-card.selected {
+      border-color: #2dd4bf;
+      background: rgba(13, 148, 136, 0.24);
+      box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.22);
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      width: 100%;
+      background: transparent;
+    }
+    input[type=range]::-webkit-slider-runnable-track {
+      width: 100%; height: 7px; border-radius: 99px; background: #334155; cursor: pointer;
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; height: 18px; width: 18px; border-radius: 50%;
+      background: #2dd4bf; border: 2px solid #fff; margin-top: -5.5px; cursor: pointer;
+    }
+
     .lablog-dot {
       width: 8px; height: 8px; border-radius: 50%; background: #10b981;
-      box-shadow: 0 0 6px #10b981; animation: blink 1.6s infinite;
+      box-shadow: 0 0 8px #10b981; display: inline-block; animation: blink 1.6s infinite;
     }
     @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    /* 본문 */
-    .lab-main { flex: 1; padding: 22px 26px; }
-
-    .stage-title {
-      font-size: 1.35rem;
-      font-weight: 800;
-      margin: 0 0 16px;
-      padding-bottom: 8px;
-      border-bottom: 2px solid var(--brown-border);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--brown-dark);
+    .toast-box {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 200; padding: 11px 22px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; display: none;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
     }
-
-    /* 버튼 */
-    .btn {
-      border: none;
-      border-radius: 8px;
-      padding: 11px 22px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s;
-    }
-    .btn-primary {
-      background: var(--brown-title); color: #fff;
-      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.2);
-    }
-    .btn-primary:hover:not(:disabled) { background: var(--brown-dark); transform: translateY(-1px); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
-    .btn-accent {
-      background: var(--brown-border); color: #fff; border-radius: 999px;
-      padding: 12px 26px; box-shadow: 0 6px 16px rgba(139, 90, 43, 0.28);
-    }
-    .btn-accent:hover:not(:disabled) { background: var(--brown-title); transform: scale(1.02); }
-    .btn-accent:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-outline {
-      background: #fff; color: var(--brown-title);
-      border: 2px solid var(--brown-title); border-radius: 999px; padding: 9px 18px;
-    }
-    .btn-outline:hover { background: var(--brown-title); color: #fff; }
-    .btn-demo {
-      background: var(--bg-header); color: var(--brown-dark);
-      border: 1px solid var(--brown-border); font-size: 0.8rem; padding: 7px 13px;
-      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-    }
-    .btn-demo:hover { background: #eadbb3; }
-
-    .action-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--tan-line); flex-wrap: wrap;
-    }
-    .action-bar.right-only { justify-content: flex-end; border-top: none; padding-top: 0; }
-
-    /* Step 1: 가설 선택 */
-    .hypo-panel {
-      background: var(--bg-header);
-      border: 2px solid var(--brown-border);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 4px 14px rgba(62, 39, 35, 0.08);
-    }
-    .hypo-guide {
-      background: rgba(255, 255, 255, 0.75);
-      border: 1px solid var(--tan-line);
-      border-radius: 8px;
-      padding: 13px 15px;
-      margin-bottom: 16px;
-      line-height: 1.65;
-      font-size: 0.92rem;
-      color: var(--brown-title);
-    }
-    .hypo-guide strong { color: #991b1b; }
-    .hypo-list { display: flex; flex-direction: column; gap: 11px; }
-    .hypo-option {
-      display: flex; align-items: flex-start; gap: 12px;
-      padding: 14px 16px; border-radius: 8px;
-      border: 2px solid var(--tan-line); background: #fff;
-      cursor: pointer; transition: all 0.2s; line-height: 1.55; font-weight: 700;
-    }
-    .hypo-option:hover { background: #faf5ea; }
-    .hypo-option.selected {
-      background: var(--brown-border); color: #fff; border-color: var(--brown-title);
-      box-shadow: 0 4px 12px rgba(93, 64, 55, 0.25);
-    }
-    .radio-dot {
-      width: 20px; height: 20px; border-radius: 50%;
-      border: 2px solid var(--brown-border); flex-shrink: 0; margin-top: 2px;
-      display: grid; place-items: center;
-    }
-    .hypo-option.selected .radio-dot { border-color: #fff; background: var(--brown-title); }
-    .hypo-option.selected .radio-dot::after {
-      content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff;
-    }
-
-    /* Step 2: 2x2 플라스크 설계 */
-    .info-callout {
-      background: var(--bg-header); border-left: 4px solid var(--brown-border);
-      padding: 12px 15px; border-radius: 0 8px 8px 0; margin-bottom: 16px;
-      font-size: 0.88rem; line-height: 1.55; color: var(--brown-title);
-      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
-    }
-    .design-checklist {
-      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px;
-      font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-    }
-    .chk-pill {
-      font-size: 0.76rem; font-weight: 700; padding: 4px 11px; border-radius: 999px;
-      background: #f3eee4; border: 1px solid var(--tan-line); color: #78716c;
-    }
-    .chk-pill.ok {
-      background: #dcfce7; border-color: #86efac; color: #166534;
-    }
-
-    .grid-2x2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    .flask-card {
-      background: #fff; border: 2px solid var(--brown-border); border-radius: 10px;
-      overflow: hidden; box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
-      display: flex; flex-direction: column;
-    }
-    .flask-card-head {
-      background: var(--bg-header); padding: 9px 14px;
-      border-bottom: 2px solid var(--brown-border);
-      display: flex; justify-content: space-between; align-items: center; font-weight: 800;
-      color: var(--brown-title);
-    }
-    .flask-select {
-      background: #fff; border: 1.5px solid var(--brown-border); border-radius: 6px;
-      padding: 4px 10px; font-weight: 700; color: var(--brown-dark); font-family: inherit; cursor: pointer;
-    }
-    .flask-card-body {
-      padding: 13px; display: grid; grid-template-columns: 108px 1fr; gap: 14px; align-items: center;
-    }
-    .flask-visual {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      border-right: 1px dashed var(--tan-line); padding-right: 10px;
-    }
-    .flask-cap { font-size: 0.73rem; font-weight: 700; color: var(--brown-border); margin-top: 4px; }
-    .controls-col { display: flex; flex-direction: column; gap: 11px; }
-    .ctrl-item .ctrl-head {
-      display: flex; justify-content: space-between; font-size: 0.8rem; font-weight: 700;
-      color: var(--brown-title); margin-bottom: 3px;
-    }
-    .ctrl-item input[type=range] { width: 100%; cursor: pointer; accent-color: var(--brown-border); }
-    .ctrl-item input.temp-slider { accent-color: #dc2626; }
-    .ctrl-item input.time-slider { accent-color: #2563eb; }
-    .ctrl-disabled-bar { width: 100%; height: 8px; border-radius: 99px; background: #e5e7eb; opacity: 0.6; }
-    .ctrl-warn {
-      font-size: 0.71rem; margin: 2px 0 0; font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
-      display: flex; align-items: center; gap: 4px;
-    }
-    .warn-amber { color: var(--amber-warn); }
-    .warn-red { color: var(--red-warn); }
-
-    /* Step 3: 배양 전 결과 예측 */
-    .hypo-reminder {
-      background: #fff; border: 1.5px solid var(--brown-border); border-radius: 8px;
-      padding: 12px 16px; margin-bottom: 16px; font-size: 0.9rem; line-height: 1.5;
-    }
-    .pred-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-    .pred-card {
-      background: #fff; border: 2px solid var(--tan-line); border-radius: 10px;
-      padding: 14px 12px; display: flex; flex-direction: column; align-items: center; text-align: center;
-      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.06);
-    }
-    .pred-card.chosen { border-color: var(--brown-border); background: #fffdf7; }
-    .pred-btns { display: flex; flex-direction: column; gap: 7px; width: 100%; margin-top: 10px; }
-    .pred-btn {
-      width: 100%; padding: 8px 6px; border-radius: 7px; border: 1.5px solid var(--tan-line);
-      background: var(--bg-soft); color: var(--brown-title); font-weight: 700; font-size: 0.8rem;
-      cursor: pointer; font-family: 'Pretendard', 'Noto Sans KR', sans-serif; transition: all 0.15s;
-    }
-    .pred-btn:hover { background: var(--bg-header); }
-    .pred-btn.active-spoiled { background: #92400e; color: #fff; border-color: #78350f; }
-    .pred-btn.active-clear { background: #047857; color: #fff; border-color: #065f46; }
-
-    /* Step 4: 72시간 배양 */
-    .timer-board {
-      max-width: 680px; margin: 0 auto 18px; background: #fff;
-      border: 4px double var(--brown-border); border-radius: 10px;
-      padding: 16px 20px; text-align: center; box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
-    }
-    .timer-num {
-      font-family: 'Consolas', monospace; font-size: 2.5rem; font-weight: 800;
-      color: var(--brown-title); margin-bottom: 8px;
-    }
-    .timer-sub { font-size: 1rem; font-weight: 500; color: var(--brown-border); }
-    .progress-track { width: 100%; height: 13px; background: #e5e7eb; border-radius: 999px; overflow: hidden; }
-    .progress-fill { height: 100%; background: var(--brown-border); width: 0%; transition: width 0.06s linear; }
-
-    .sim-grid {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
-      background: var(--bg-soft); border: 2px solid var(--tan-line); border-radius: 12px;
-      padding: 16px; position: relative;
-    }
-    .sim-cell {
-      background: rgba(255, 255, 255, 0.9); border: 1px solid #e0d3bc; border-radius: 10px;
-      padding: 12px 10px; display: flex; flex-direction: column; align-items: center; text-align: center;
-    }
-    .sim-label {
-      background: var(--bg-header); border: 1px solid var(--brown-border);
-      padding: 3px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 800; margin-bottom: 6px;
-    }
-    .pred-tag {
-      font-size: 0.7rem; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: #f1f5f9; color: #475569; margin-bottom: 6px; font-family: 'Pretendard', sans-serif;
-    }
-    .sim-meta { font-size: 0.73rem; color: var(--brown-title); margin-top: 6px; font-family: 'Pretendard', sans-serif; }
-    .sim-status {
-      margin-top: 6px; font-size: 0.71rem; font-weight: 700; color: #fff;
-      padding: 3px 9px; border-radius: 999px; font-family: 'Pretendard', sans-serif;
-    }
-    .st-spoiled { background: #92400e; }
-    .st-clear { background: #047857; }
-
-    .sim-complete-box {
-      max-width: 680px; margin: 18px auto 0; background: var(--bg-header);
-      border: 2px solid var(--brown-border); border-radius: 10px;
-      padding: 18px; text-align: center; box-shadow: 0 4px 12px rgba(62, 39, 35, 0.1);
-    }
-
-    /* Step 5: 현미경 관찰 */
-    .obs-card {
-      background: #fff; border: 2px solid var(--brown-border); border-radius: 10px;
-      padding: 15px; display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      box-shadow: 0 4px 12px rgba(62, 39, 35, 0.08);
-    }
-    .obs-info { flex: 1; }
-    .obs-info h3 {
-      margin: 0 0 6px; font-size: 0.94rem; color: var(--brown-title);
-      border-bottom: 1px solid var(--tan-line); padding-bottom: 6px;
-    }
-    .obs-cond { font-size: 0.77rem; color: #57534e; margin: 0 0 10px; font-family: 'Pretendard', sans-serif; }
-    .count-box {
-      background: var(--bg-header); border: 1px solid var(--tan-line); border-radius: 8px;
-      padding: 9px; text-align: center;
-    }
-    .count-box .lbl { font-size: 0.74rem; font-weight: 700; color: var(--brown-title); display: block; margin-bottom: 2px; }
-    .count-box .val { font-family: 'Consolas', monospace; font-size: 1.8rem; font-weight: 800; color: var(--brown-border); }
-
-    .lens {
-      position: relative; width: 166px; height: 166px; flex-shrink: 0;
-      border-radius: 50%; border: 8px solid #2b2d42; background: #e8f6f3;
-      overflow: hidden; box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.16);
-      cursor: crosshair; user-select: none;
-    }
-    .lens::before {
-      content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
-      background: rgba(19, 78, 74, 0.16); pointer-events: none;
-    }
-    .lens::after {
-      content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
-      background: rgba(19, 78, 74, 0.16); pointer-events: none;
-    }
-    .microbe-dot {
-      position: absolute; border-radius: 50%; background: #047857;
-      border: 2px solid #022c22; cursor: pointer; padding: 0;
-      transform: translate(-50%, -50%);
-      transition: transform 0.15s, background 0.15s;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
-    }
-    .microbe-dot:hover { background: #ef4444; transform: translate(-50%, -50%) scale(1.25); }
-    .lens-msg {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-size: 0.76rem; font-weight: 700; color: rgba(19, 78, 74, 0.72);
-      pointer-events: none; font-family: 'Pretendard', sans-serif;
-    }
-    @keyframes microbeWiggle {
-      0% { margin-left: 0px; margin-top: 0px; }
-      50% { margin-left: 2px; margin-top: -2px; }
-      100% { margin-left: -2px; margin-top: 2px; }
-    }
-
-    /* Step 6: 결론 도출 및 가설 판정 */
-    .decision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 0 18px; }
-    .decision-card {
-      border: 2px solid var(--tan-line); border-radius: 10px; padding: 15px 16px;
-      background: #fff; cursor: pointer; transition: all 0.2s; text-align: left;
-    }
-    .decision-card:hover { background: #faf5ea; }
-    .decision-card.selected-accept {
-      border-color: #047857; background: #ecfdf5; box-shadow: 0 4px 12px rgba(4, 120, 87, 0.16);
-    }
-    .decision-card.selected-reject {
-      border-color: #b45309; background: #fffbeb; box-shadow: 0 4px 12px rgba(180, 83, 9, 0.16);
-    }
-    .decision-card h4 { margin: 0 0 6px; font-size: 1rem; color: var(--brown-dark); }
-    .decision-card p { margin: 0; font-size: 0.82rem; color: var(--brown-title); line-height: 1.45; font-family: 'Pretendard', sans-serif; }
-
-    .conclusion-textarea {
-      width: 100%; min-height: 110px; padding: 13px; border-radius: 8px;
-      border: 2px solid var(--brown-border); background: #fff;
-      font-family: 'Pretendard', 'Noto Sans KR', sans-serif; font-size: 0.92rem; line-height: 1.6;
-      color: var(--brown-dark); resize: vertical; outline: none;
-    }
-    .conclusion-textarea:focus { box-shadow: 0 0 0 3px rgba(139, 90, 43, 0.18); }
-
-    /* Step 7: 최종 연구 성과 보고서 */
-    .report-sheet {
-      max-width: 880px; margin: 0 auto; background: #fffdf8;
-      border: 2px solid #c8b89d; padding: 28px 32px; position: relative;
-      box-shadow: 0 12px 32px rgba(62, 39, 35, 0.14);
-    }
-    .stamp {
-      position: absolute; top: 22px; right: 26px; width: 84px; height: 84px;
-      border: 4px solid #991b1b; border-radius: 50%;
-      display: flex; align-items: center; justify-content: center; text-align: center;
-      color: #991b1b; font-size: 0.65rem; font-weight: 900; line-height: 1.25;
-      opacity: 0.22; transform: rotate(12deg); pointer-events: none;
-    }
-    .report-title-box {
-      text-align: center; border-bottom: 4px solid var(--brown-dark); padding-bottom: 12px; margin-bottom: 18px;
-    }
-    .report-title-box h2 { margin: 0 0 4px; font-size: 1.9rem; color: #1a120b; }
-    .report-title-box p { margin: 0; font-size: 0.84rem; color: var(--brown-title); letter-spacing: 0.14em; }
-
-    .report-top-grid {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-      padding-bottom: 16px; margin-bottom: 16px; border-bottom: 2px dashed #c8b89d;
-    }
-    .report-kpi {
-      background: var(--bg-soft); border: 1px solid var(--tan-line); border-radius: 8px;
-      padding: 14px 10px; text-align: center;
-    }
-    .report-kpi .k-lbl { font-size: 0.74rem; font-weight: 700; color: var(--brown-border); margin-bottom: 5px; }
-    .report-kpi .k-val { font-size: 1.38rem; font-weight: 900; }
-
-    .report-block {
-      background: #fff; border: 1px solid var(--tan-line); border-radius: 8px;
-      padding: 15px 17px; margin-bottom: 15px;
-    }
-    .report-block h3 { margin: 0 0 10px; font-size: 0.98rem; color: var(--brown-dark); }
-    .hypo-quote {
-      background: var(--bg-soft); border: 1px solid var(--tan-soft); border-radius: 6px;
-      padding: 10px 12px; font-size: 0.88rem; margin: 0 0 8px; color: var(--brown-title); line-height: 1.55;
-    }
-    .data-table { width: 100%; border-collapse: collapse; text-align: center; font-size: 0.84rem; font-family: 'Pretendard', sans-serif; }
-    .data-table th { background: var(--bg-header); border-bottom: 2px solid var(--brown-border); padding: 8px 6px; }
-    .data-table td { border-bottom: 1px solid var(--tan-soft); padding: 8px 6px; }
-
-    .score-summary {
-      background: var(--bg-soft); border: 1px solid var(--tan-line); border-radius: 8px;
-      padding: 15px 17px; margin-bottom: 18px;
-    }
-    .score-head {
-      display: flex; justify-content: space-between; align-items: center;
-      border-bottom: 1px solid var(--tan-line); padding-bottom: 9px; margin-bottom: 11px;
-      font-weight: 800; font-size: 1.02rem;
-    }
-    .score-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; font-size: 0.83rem; font-family: 'Pretendard', sans-serif; }
-    .score-parts div { background: #fff; border: 1px solid var(--tan-soft); border-radius: 6px; padding: 8px; }
-
-    .class-board {
-      background: var(--brown-dark); color: var(--bg-header); border-radius: 10px; padding: 16px 18px;
-    }
-    .class-board h3 {
-      margin: 0 0 12px; text-align: center; font-size: 0.98rem; color: #fff;
-      border-bottom: 1px solid var(--brown-border); padding-bottom: 8px;
-    }
-    .class-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: center; }
-    .class-grid .c-lbl { font-size: 0.76rem; color: var(--tan-line); margin-bottom: 4px; }
-    .class-grid .c-val { font-family: 'Consolas', monospace; font-size: 1.35rem; font-weight: 800; }
-
-    /* 하단 스텝 바 */
-    .lab-footer {
-      background: var(--bg-header); border-top: 2px solid var(--brown-border);
-      padding: 11px 16px; display: flex; flex-wrap: wrap; justify-content: center;
-      align-items: center; gap: 8px; font-size: 0.81rem; font-weight: 700; color: var(--brown-border);
-    }
-    .step-item { opacity: 0.52; }
-    .step-item.active { opacity: 1; color: var(--brown-dark); text-decoration: underline; text-underline-offset: 4px; }
-
-    @media (max-width: 860px) {
-      .grid-2x2, .sim-grid, .pred-grid, .decision-grid, .report-top-grid, .score-parts { grid-template-columns: 1fr; }
-      .lab-main { padding: 16px; }
-      .lablog-pill { position: static; margin-top: 10px; }
-      .obs-card { flex-direction: column; }
-    }
+    .toast-box.show { display: block; animation: fadeDrop 0.25s ease; }
+    @keyframes fadeDrop { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
   </style>
 </head>
-<body>
-  <div class="toast-banner" id="toastBanner">✅ 탐구 로그가 성공적으로 전송되었습니다!</div>
+<body class="p-3 sm:p-5">
 
-  <div class="page-shell">
-    <div class="lab-frame">
-      <!-- 상단 클래식 헤더 -->
-      <header class="lab-header">
-        <div class="header-watermark-left">🔬</div>
-        <div class="header-watermark-right">⚗️</div>
-        <h1>🔬 파스퇴르 연구소</h1>
-        <p>생물속생설 다중 변인 연역적 탐구 보고서</p>
-        <div class="lablog-pill">
-          <span class="lablog-dot"></span>
-          <span>LabLog 연동 중 · 기록 <strong id="logCountNum">0</strong>건</span>
+  <div id="toastBox" class="toast-box bg-emerald-700 text-white border border-emerald-400"></div>
+
+  <div class="max-w-6xl mx-auto flex flex-col gap-3.5">
+    <!-- 상단 헤더 -->
+    <header class="glass-card px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-teal-950 text-teal-300 border border-teal-700">1-2-2 연역적 탐구 · 변인 통제</span>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-600/50">
+            <span class="lablog-dot"></span>
+            LabLog 연동 중 · 기록 <strong id="logCountNum">0</strong>건
+          </span>
         </div>
-      </header>
+        <h1 id="mainTitle" class="text-xl sm:text-2xl font-black text-teal-300 mt-1">
+          🔬 파스퇴르 연구소 — 1단계: 연역적 가설 수립
+        </h1>
+      </div>
 
-      <!-- 메인 콘텐츠 영역 -->
-      <main class="lab-main" id="mainContainer"></main>
+      <nav class="flex items-center gap-1.5 flex-wrap">
+        <button class="step-pill active" id="nav-1" onclick="goStep(1)">1. 가설</button>
+        <button class="step-pill" id="nav-2" onclick="goStep(2)">2. 변인 설계</button>
+        <button class="step-pill" id="nav-3" onclick="goStep(3)">3. 사전 예측</button>
+        <button class="step-pill" id="nav-4" onclick="goStep(4)">4. 72h 배양</button>
+        <button class="step-pill" id="nav-5" onclick="goStep(5)">5. 현미경 정량</button>
+        <button class="step-pill" id="nav-6" onclick="goStep(6)">6. 목 부러뜨리기</button>
+        <button class="step-pill" id="nav-7" onclick="goStep(7)">7. 가설 판정·결론</button>
+      </nav>
+    </header>
 
-      <!-- 하단 단계 표시 바 -->
-      <footer class="lab-footer" id="stepFooter">
-        <span class="step-item" data-step="setup">1. 가설 수립</span>
-        <span>→</span>
-        <span class="step-item" data-step="design">2. 다중 변인 설계</span>
-        <span>→</span>
-        <span class="step-item" data-step="predict">3. 결과 예측</span>
-        <span>→</span>
-        <span class="step-item" data-step="simulation">4. 동시 배양</span>
-        <span>→</span>
-        <span class="step-item" data-step="observation">5. 현미경 정량화</span>
-        <span>→</span>
-        <span class="step-item" data-step="conclusion">6. 가설 판정 · 결론</span>
-      </footer>
-    </div>
+    <!-- ==================== STEP 1: 가설 수립 ==================== -->
+    <section id="step-1" class="glass-card p-5 md:p-6 flex flex-col gap-4">
+      <div>
+        <span class="text-xs font-extrabold px-2.5 py-0.5 rounded bg-teal-900/80 text-teal-200">1861년 파리 과학 아카데미 논쟁</span>
+        <h2 class="text-lg sm:text-xl font-black text-white mt-1.5 mb-1">고깃국물이 상하고 미생물이 생기는 까닭은 무엇일까요?</h2>
+        <p class="text-sm text-slate-300 m-0 leading-relaxed">
+          실험을 설계하기 전, 자신이 검증하고 싶은 <strong>초기 가설</strong>을 하나 선택하세요. 어떤 가설을 고르더라도 이후 실험 데이터를 통해 객관적으로 채택하거나 반례로 기각·수정할 수 있습니다.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3" id="hypoGrid">
+        <button type="button" class="choice-card" data-hid="biogenesis" onclick="selectHypothesis('biogenesis', this)">
+          <span class="text-xs font-extrabold text-teal-300 block mb-1">가설 A · 생물속생설 관점</span>
+          <strong class="text-sm text-white block mb-1.5">외부 미생물 유입 차단 가설</strong>
+          <p class="text-xs text-slate-300 leading-relaxed m-0">
+            미생물은 자연발생하지 않으며, 배양액을 완전히 멸균한 뒤 목의 모양을 S자형으로 변형해 외부 미생물의 유입을 물리적으로 차단하면 증식하지 않을 것이다.
+          </p>
+        </button>
+
+        <button type="button" class="choice-card" data-hid="spontaneous" onclick="selectHypothesis('spontaneous', this)">
+          <span class="text-xs font-extrabold text-amber-300 block mb-1">가설 B · 자연발생설 관점</span>
+          <strong class="text-sm text-white block mb-1.5">생명력 자연발생 가설</strong>
+          <p class="text-xs text-slate-300 leading-relaxed m-0">
+            고깃국물을 오래 방치하면 플라스크 목의 모양과 관계없이 배양액 속의 생명력이 작용하여 미생물이 스스로 자연발생할 것이다.
+          </p>
+        </button>
+
+        <button type="button" class="choice-card" data-hid="oxygen" onclick="selectHypothesis('oxygen', this)">
+          <span class="text-xs font-extrabold text-purple-300 block mb-1">가설 C · 공기·영양 변질 반론</span>
+          <strong class="text-sm text-white block mb-1.5">산소 차단 및 가열 변질 가설</strong>
+          <p class="text-xs text-slate-300 leading-relaxed m-0">
+            S자형 플라스크에서 미생물이 자라지 않더라도 이는 외부 미생물이 없어서가 아니라, 공기가 안 통하거나 끓여서 영양분이 변질되었기 때문일 것이다.
+          </p>
+        </button>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button id="btnStep1Next" disabled onclick="goStep(2)" class="bg-teal-600 hover:bg-teal-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold px-6 py-2.5 rounded-xl shadow-lg transition">
+          2단계: 중립 4구역 직접 변인 설계 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: 중립 4구역 변인 설계 ==================== -->
+    <section id="step-2" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3 bg-teal-950/25 border-teal-700/60">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-teal-200 m-0">🧪 2단계: 4개 실험 구역 변인 직접 설계 (중립 초기값)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1 mb-0">
+            4구역 모두 초기값(일자형·50°C·2분)으로 시작합니다. <strong>① 대조군(일자형), ② 완벽 통제 S자형 실험군, ③ 불완전 통제(저온·단시간·저곡률) 비교군</strong>을 직접 구성해 보세요.
+          </p>
+        </div>
+        <button onclick="applyDemoDesign()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-teal-200 text-xs font-bold px-3.5 py-2 rounded-lg transition">
+          ⚡ 데모용 권장 설계 적용
+        </button>
+      </div>
+
+      <!-- 4구역 설계 카드 그리드 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3" id="designGrid"></div>
+
+      <!-- 설계 체크 상태 바 -->
+      <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2 text-xs font-bold" id="designStatusChips"></div>
+        <div class="flex gap-2">
+          <button onclick="goStep(1)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm px-4 py-2.5 rounded-xl">← 가설 수정</button>
+          <button onclick="confirmDesignAndNext()" class="bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
+            3단계: 배양 전 결과 예측(POE) →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 배양 전 결과 예측 (POE) ==================== -->
+    <section id="step-3" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-4 bg-amber-950/25 border-amber-600/60">
+        <h2 class="text-base sm:text-lg font-black text-amber-300 m-0">🧭 3단계: 72시간 배양 전 결과 사전 예측 (POE)</h2>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1 mb-0">
+          자신이 세운 초기 가설과 4구역의 변인 설계를 바탕으로, 72시간 배양 후 각 플라스크가 <strong>부패(미생물 증식)</strong>할지 <strong>무균(맑게 유지)</strong>일지 먼저 예측하세요.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3" id="predictGrid"></div>
+
+      <div class="glass-card p-4 flex flex-wrap justify-between items-center gap-3">
+        <span id="predictStatusText" class="text-xs sm:text-sm font-bold text-amber-300">4구역 모두 예측을 선택해야 배양을 시작할 수 있습니다.</span>
+        <div class="flex gap-2">
+          <button onclick="goStep(2)" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm px-4 py-2.5 rounded-xl">← 설계 수정</button>
+          <button id="btnStartIncubation" disabled onclick="startIncubation()" class="bg-teal-600 hover:bg-teal-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
+            🔥 멸균 및 72시간 배양 시작 →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: 72시간 배양 시뮬레이션 ==================== -->
+    <section id="step-4" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-teal-200 m-0">⏱️ 4단계: 72시간 배양 및 육안 관찰</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 mb-0">
+            시간이 경과함에 따라 고깃국물의 탁도 변화와 S자 유리관 굴곡부의 외부 먼지 포집 여부를 관찰하세요.
+          </p>
+        </div>
+        <div class="text-right">
+          <div class="text-xs text-slate-400 font-bold">배양 경과 시간</div>
+          <div class="text-2xl font-mono font-black text-amber-300"><span id="incubHourText">0</span> / 72시간</div>
+        </div>
+      </div>
+
+      <div class="glass-card p-3">
+        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-3">
+          <div id="incubBar" class="h-full bg-gradient-to-r from-teal-400 to-emerald-400 transition-all duration-100" style="width:0%"></div>
+        </div>
+        <canvas id="incubCanvas" width="960" height="330" class="w-full rounded-xl border border-slate-700 bg-[#0b1324]"></canvas>
+      </div>
+
+      <div id="incubSummaryBar" class="hidden glass-card p-4 border-emerald-500/60 bg-emerald-950/30 flex-wrap justify-between items-center gap-3">
+        <div id="incubMatchText" class="text-sm text-emerald-100 font-bold"></div>
+        <button onclick="goStep(5)" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition">
+          🔬 5단계: 현미경 미생물 정량 관찰 →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 5: 현미경 정량 관찰 ==================== -->
+    <section id="step-5" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-teal-200 m-0">🔬 5단계: 현미경 시야 정량 관찰 (4구역 개체 수 계수)</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5 mb-0">
+            각 구역의 배양액 한 방울을 현미경으로 관찰해 미생물 개체 수를 직접 세어 입력하세요. (움직여서 세기 어려우면 일시정지 버튼을 활용하세요.)
+          </p>
+        </div>
+        <button onclick="autoFillMicroscopeDemo()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-teal-200 text-xs font-bold px-3.5 py-2 rounded-lg">
+          ⚡ 데모용 정량 자동 입력
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 좌측: 현미경 시야 캔버스 -->
+        <div class="lg:col-span-5 glass-card p-4 flex flex-col items-center">
+          <div class="flex gap-1.5 w-full mb-3" id="microZoneTabs"></div>
+          <canvas id="microCanvas" width="320" height="320" class="rounded-full border-4 border-slate-600 bg-[#040914] shadow-2xl max-w-full"></canvas>
+          <div class="flex items-center justify-between w-full mt-3 text-xs">
+            <span id="microZoneMeta" class="text-slate-300 font-bold"></span>
+            <button id="btnPauseMicro" onclick="toggleMicroPause()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 px-3 py-1.5 rounded-lg text-amber-300 font-bold">
+              ⏸ 일시정지해서 세기
+            </button>
+          </div>
+        </div>
+
+        <!-- 우측: 4구역 계수 입력 테이블 -->
+        <div class="lg:col-span-7 glass-card p-4 flex flex-col justify-between gap-4">
+          <div>
+            <h3 class="text-sm font-extrabold text-teal-300 mb-2.5">📋 구역별 현미경 관찰 개체 수 기록</h3>
+            <div class="space-y-2.5" id="microInputRows"></div>
+          </div>
+
+          <div id="microCheckResult" class="hidden p-3.5 rounded-xl text-sm leading-relaxed"></div>
+
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-slate-700">
+            <button onclick="verifyMicroscopeCounts()" class="bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow transition">
+              ✅ 정량 계수 채점 및 기록
+            </button>
+            <button id="btnGoStep6" disabled onclick="goStep(6)" class="bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
+              🔨 6단계: 추가 반증 실험 (목 부러뜨리기) →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 6 (신규): 무균 S자 플라스크 목 부러뜨리기 반증 실험 ==================== -->
+    <section id="step-6" class="hidden flex-col gap-3.5">
+      <div class="glass-card p-4 bg-purple-950/30 border-purple-600/60">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-purple-900 text-purple-200">파스퇴르의 결정적 추가 반증 실험</span>
+            <h2 class="text-base sm:text-lg font-black text-purple-200 mt-1 mb-0.5">
+              🔨 6단계: 무균 S자 플라스크의 목을 부러뜨리면 어떻게 될까?
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 m-0 leading-relaxed">
+              당시 자연발생설 지지자들은 <em>“S자 플라스크가 안 썩은 이유는 공기가 안 통하거나, 100°C로 끓여 고깃국물의 영양분이 이미 망가졌기 때문이다!”</em>라고 반박했습니다. 이 반론을 무너뜨릴 결정적 실험을 직접 수행해 보세요.
+            </p>
+          </div>
+        </div>
+        <p id="step6SampleNote" class="text-xs text-amber-300 font-bold mt-2 mb-0"></p>
+      </div>
+
+      <!-- POE 예측 패널 -->
+      <div id="breakPoeBox" class="glass-card p-4 border-amber-500/60 bg-amber-950/20">
+        <h3 class="text-sm font-black text-amber-300 mb-2.5">
+          🧭 추가 실험 사전 예측 (POE): 72시간 동안 맑게 유지된 S자 플라스크의 목을 부러뜨려 외부 공기와 먼지가 직접 닿게 하면?
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="selectBreakPrediction('still_sterile', this)">
+            <strong class="text-rose-300 block mb-1">A. 이미 100°C로 끓여 영양분이 변질되었으므로 여전히 맑을 것이다</strong>
+            <span class="text-slate-400">가열 과정에서 배양액이 미생물이 살 수 없는 상태로 바뀌었을 것</span>
+          </button>
+          <button type="button" class="choice-card text-xs sm:text-sm" onclick="selectBreakPrediction('will_decay', this)">
+            <strong class="text-emerald-300 block mb-1">B. 공기 중 미생물이 곧바로 유입되어 24시간 내 탁해지고 부패할 것이다</strong>
+            <span class="text-slate-400">고깃국물의 영양 상태는 정상이었으며, 오직 S자 목이 미생물 유입만 막고 있었음</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 목 부러뜨리기 캔버스 + 실행 버튼 -->
+      <div class="glass-card p-4 flex flex-col gap-3">
+        <canvas id="breakCanvas" width="960" height="320" class="w-full rounded-xl border border-slate-700 bg-[#0b1324]"></canvas>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div id="breakStatusDesc" class="text-xs sm:text-sm text-slate-300 font-semibold">
+            현재 상태: 72시간 배양 후에도 맑게 유지된 무균 S자 플라스크 (관찰 개체 수: <strong class="text-emerald-300">0마리</strong>)
+          </div>
+          <div class="flex gap-2">
+            <button id="btnExecuteBreak" disabled onclick="executeNeckBreak()" class="bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
+              🔨 유리관 목 부러뜨리기 & 24시간 추가 배양
+            </button>
+            <button id="btnGoStep7" disabled onclick="goStep(7)" class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-extrabold text-sm px-5 py-2.5 rounded-xl shadow-lg transition">
+              ✍️ 7단계: 가설 판정 및 결론 서술 →
+            </button>
+          </div>
+        </div>
+
+        <div id="breakInsightBox" class="hidden p-3.5 rounded-xl bg-emerald-950/60 border border-emerald-500 text-emerald-100 text-xs sm:text-sm leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 7: 가설 채택/기각 판정 & 결론 서술 ==================== -->
+    <section id="step-7" class="hidden flex-col gap-4">
+      <div class="glass-card p-5 md:p-6">
+        <div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-700 pb-3 mb-4">
+          <div>
+            <span class="text-xs font-extrabold px-2 py-0.5 rounded bg-emerald-900 text-emerald-200">최종 연구 보고서 · 연역적 결론</span>
+            <h2 class="text-lg sm:text-xl font-black text-emerald-300 mt-1 mb-0">✍️ 7단계: 관찰 수치 기반 가설 판정 및 결론 서술</h2>
+          </div>
+          <button onclick="fillDemoConclusion()" class="bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold px-3.5 py-2 rounded-lg">
+            ⚡ 예시 판정·결론 채우기
+          </button>
+        </div>
+
+        <!-- 내 실험 요약표 -->
+        <div class="overflow-x-auto mb-5">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-slate-200">
+                <th class="p-2 border border-slate-700">구역</th>
+                <th class="p-2 border border-slate-700">변인 설계</th>
+                <th class="p-2 border border-slate-700">사전 예측</th>
+                <th class="p-2 border border-slate-700">실제 결과</th>
+                <th class="p-2 border border-slate-700">현미경 관찰(실제)</th>
+              </tr>
+            </thead>
+            <tbody id="reportTableBody"></tbody>
+          </table>
+        </div>
+
+        <!-- 초기 가설 복기 + 채택/기각 선택 -->
+        <div class="bg-slate-900/90 border border-slate-700 rounded-xl p-4 mb-4">
+          <div class="text-xs font-bold text-teal-300 mb-1">1단계에서 내가 세운 초기 가설</div>
+          <p id="reportHypoText" class="text-sm font-bold text-white mb-3"></p>
+
+          <div class="text-xs font-extrabold text-amber-300 mb-2">1. 위 4구역 실험과 6단계 목 부러뜨리기 결과를 근거로 초기 가설을 어떻게 판정하시겠습니까?</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5" id="decisionGrid">
+            <button type="button" class="choice-card text-xs sm:text-sm" data-dec="accept" onclick="selectDecision('accept', this)">
+              <strong class="text-emerald-300 block mb-0.5">✅ 초기 가설을 채택한다</strong>
+              <span class="text-slate-400">실험 관찰 데이터와 추가 반증 실험이 내 초기 가설을 일관되게 지지함</span>
+            </button>
+            <button type="button" class="choice-card text-xs sm:text-sm" data-dec="reject" onclick="selectDecision('reject', this)">
+              <strong class="text-amber-300 block mb-0.5">🔄 초기 가설을 기각하고 생물속생설로 수정한다</strong>
+              <span class="text-slate-400">초기 가설과 모순되는 반례(무균 S자형·목 부러뜨리기 후 부패)가 확인됨</span>
+            </button>
+          </div>
+          <p id="decisionHint" class="hidden mt-2 text-xs font-bold"></p>
+        </div>
+
+        <!-- 결론 서술 -->
+        <div>
+          <label for="conclusionTextarea" class="block text-sm font-extrabold text-teal-300 mb-1.5">
+            2. [관찰 근거 결론 서술] 대조군·완벽통제 S자형 실험군·비교군의 미생물 수와 6단계 목 부러뜨리기 결과를 연결해 연역적 결론을 작성하세요.
+          </label>
+          <textarea id="conclusionTextarea" rows="4" placeholder="예: 대조군(일자형)과 불완전 멸균·저곡률 비교군에서는 미생물이 증식했으나, 100°C·10분 멸균 및 곡률 90% S자형 실험군에서는 0마리가 관찰되었다. 또한 맑게 유지된 S자 플라스크의 목을 부러뜨리자 24시간 만에 부패했으므로, 산소 차단이나 배양액 변질이 아니라 외부 미생물의 유입 차단이 핵심 원인임을 입증하였다."
+            class="w-full p-3.5 rounded-xl bg-slate-950 border border-slate-600 focus:border-teal-400 outline-none text-sm text-white leading-relaxed"></textarea>
+        </div>
+
+        <div id="finalReportBanner" class="hidden mt-4 p-4 rounded-xl bg-emerald-950/65 border border-emerald-500 text-emerald-100 text-sm leading-relaxed"></div>
+
+        <div class="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t border-slate-700">
+          <button onclick="resetAllLab()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm px-4 py-2.5 rounded-xl">↺ 처음부터 다시 실험</button>
+          <button onclick="submitFinalReport()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm sm:text-base px-6 py-3 rounded-xl shadow-lg transition">
+            📤 최종 연구 보고서 제출 및 탐구 로그 전송
+          </button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <script>
     (function () {
-      const HYPOTHESIS_OPTIONS = [
-        {
-          id: 'wrong1',
-          text: '고깃국물을 오래 방치하면 플라스크 목의 모양과 관계없이 생명력이 작용하여 미생물이 자연발생할 것이다.',
-          isCorrect: false
+      const HYPOTHESES = {
+        biogenesis: {
+          correct: true,
+          text: '미생물은 자연발생하지 않으며, 배양액을 완전히 멸균한 뒤 목의 모양을 S자형으로 변형하여 외부 미생물의 유입을 물리적으로 차단하면 증식하지 않을 것이다.'
         },
-        {
-          id: 'correct',
-          text: '미생물은 자연발생하지 않으며, 목의 모양을 변형하여 외부 미생물의 유입을 물리적으로 차단하면 증식하지 않을 것이다.',
-          isCorrect: true
+        spontaneous: {
+          correct: false,
+          text: '고깃국물을 오래 방치하면 플라스크 목의 모양과 관계없이 생명력이 작용하여 미생물이 스스로 자연발생할 것이다.'
         },
-        {
-          id: 'wrong2',
-          text: '공기 중의 산소가 유입되지 않으면 어떤 형태의 플라스크에서든 미생물은 발생하지 못할 것이다.',
-          isCorrect: false
+        oxygen: {
+          correct: false,
+          text: 'S자형 플라스크에서 미생물이 자라지 않더라도 이는 외부 미생물 때문이 아니라, 공기가 안 통하거나 끓여서 영양분이 변질되었기 때문일 것이다.'
         }
-      ];
+      };
 
-      // [고도화] 2단계 초기값 중립화: 학생이 직접 대조군·실험군·비교군 변인을 설계하도록 모두 동일 조건으로 시작
-      function createNeutralFlasks() {
-        return [
-          { id: 0, type: 'straight', curvature: 0, temp: 60, time: 2 },
-          { id: 1, type: 'straight', curvature: 0, temp: 60, time: 2 },
-          { id: 2, type: 'straight', curvature: 0, temp: 60, time: 2 },
-          { id: 3, type: 'straight', curvature: 0, temp: 60, time: 2 }
-        ];
+      function createDefaultZones() {
+        return [0, 1, 2, 3].map(i => ({
+          id: i + 1,
+          neck: 'straight', // 중립 초기값
+          temp: 50,
+          time: 2,
+          curve: 0,
+          prediction: '', // 'decay' | 'sterile'
+          isSterile: false,
+          actualCount: 0,
+          studentCount: '',
+          microbes: []
+        }));
       }
-
-      // 데모 시연용 권장 4구역 설계
-      function createDemoFlasks() {
-        return [
-          { id: 0, type: 'straight', curvature: 0, temp: 100, time: 10 },
-          { id: 1, type: 'swan', curvature: 90, temp: 100, time: 10 },
-          { id: 2, type: 'swan', curvature: 30, temp: 100, time: 10 },
-          { id: 3, type: 'swan', curvature: 90, temp: 60, time: 3 }
-        ];
-      }
-
-      const CLASS_STATS_KEY = 'pasteur_local_class_stats_v2';
 
       const state = {
-        step: 'setup', // setup -> design -> predict -> simulation -> observation -> conclusion -> report
-        hypothesis: '',
-        flasks: createNeutralFlasks(),
-        predictions: [null, null, null, null], // 'spoiled' | 'clear'
-        simHours: 0,
-        simRunning: false,
-        simTimer: null,
-        actualMicrobes: [0, 0, 0, 0],
-        countedMicrobes: [0, 0, 0, 0],
-        bugsList: [[], [], [], []],
-        clickedSets: [new Set(), new Set(), new Set(), new Set()],
-        studentDecision: '', // 'accept' | 'reject'
+        step: 1, // 1..7
+        hypoId: '',
+        hypothesisText: '',
+        hypothesisCorrect: false,
+        zones: createDefaultZones(),
+        designScore: 0,
+        hasControl: false,
+        hasPerfectSwan: false,
+        hasComparisonFail: false,
+        predictionMatchCount: 0,
+        incubDone: false,
+        incubProgress: 0, // 0..72
+        activeMicroZone: 0,
+        microPaused: false,
+        microVerified: false,
+        totalDiff: 0,
+        accuracyScore: 0,
+        // Step 6: 목 부러뜨리기 반증 실험
+        breakPrediction: '',
+        breakPredCorrect: false,
+        breakPhase: 'idle', // idle | breaking | done
+        breakProgress: 0, // 0..24h
+        neckBreakTested: false,
+        breakAirDust: [],
+        // Step 7: 최종 보고서
+        studentDecision: '',
+        decisionLogical: false,
         conclusionText: '',
         conclusionKeywords: [],
-        report: null,
-        designAdjustCount: 0,
+        conclusionScore: 0,
+        completed: false,
         logs: []
       };
 
-      const mainEl = document.getElementById('mainContainer');
-      const footerEl = document.getElementById('stepFooter');
-      const logCountEl = document.getElementById('logCountNum');
-      const toastEl = document.getElementById('toastBanner');
+      const logCountNum = document.getElementById('logCountNum');
+      const toastBox = document.getElementById('toastBox');
       let toastTimer = null;
 
       function showToast(msg, isWarn = false) {
-        toastEl.innerText = msg;
-        toastEl.classList.toggle('warn', isWarn);
-        toastEl.classList.add('show');
+        toastBox.innerText = msg;
+        toastBox.className = 'toast-box show ' + (isWarn
+          ? 'bg-rose-700 text-white border border-rose-400'
+          : 'bg-emerald-700 text-white border border-emerald-400');
         if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3600);
+        toastTimer = setTimeout(() => { toastBox.classList.remove('show'); }, 3600);
       }
 
       function getTimeStr() {
         return new Date().toTimeString().slice(0, 8);
       }
 
-      function getSelectedHypo() {
-        return HYPOTHESIS_OPTIONS.find(h => h.id === state.hypothesis) || null;
+      function computeTotalScore() {
+        const breakBonus = state.neckBreakTested ? 5 : 0;
+        return Math.min(100, state.designScore + state.accuracyScore + state.conclusionScore + breakBonus);
       }
 
-      function getDesignCheck() {
-        const hasControl = state.flasks.some(f => f.type === 'straight' && f.temp >= 100 && f.time >= 5);
-        const hasAnyControl = state.flasks.some(f => f.type === 'straight');
-        const hasPerfectSwan = state.flasks.some(
-          f => f.type === 'swan' && f.temp >= 100 && f.time >= 5 && f.curvature >= 80
-        );
-        const hasComparisonFail = state.flasks.some(
-          f => f.type === 'swan' && (f.temp < 100 || f.time < 5 || f.curvature < 80)
-        );
-        return { hasControl, hasAnyControl, hasPerfectSwan, hasComparisonFail };
+      function getGrade(sc) {
+        if (sc >= 85) return '수석 연구원';
+        if (sc >= 65) return '선임 연구원';
+        return '수습 연구원';
       }
 
       // =========================================================
-      // [LabLog Bridge] 교사 대시보드(index.html)와 실시간 연동
+      // LabLog 브리지 (index.html 교사 대시보드 호환 스키마)
       // =========================================================
-      function computeCurrentSummary() {
-        const selectedHypo = getSelectedHypo();
-        const hypothesisCorrect = Boolean(selectedHypo && selectedHypo.isCorrect);
-        const chk = getDesignCheck();
-
-        // 1) 변인 통제 설계 점수 (30점)
-        let designScore = 0;
-        if (chk.hasControl) designScore += 10;
-        else if (chk.hasAnyControl) designScore += 6;
-        if (chk.hasPerfectSwan) designScore += 12;
-        if (chk.hasComparisonFail) designScore += 8;
-
-        // 2) 현미경 정량 관찰 정확도 (35점)
-        const hasObs = ['observation', 'conclusion', 'report'].includes(state.step);
-        const totalDiff = hasObs
-          ? state.actualMicrobes.reduce((sum, act, idx) => sum + Math.abs(act - state.countedMicrobes[idx]), 0)
-          : 0;
-        const accuracyScore = hasObs ? Math.max(0, 35 - totalDiff * 2) : 0;
-
-        // 3) 예측 일치 수
-        const predictionMatchCount = hasObs
-          ? state.actualMicrobes.reduce((cnt, act, idx) => {
-              const actualOutcome = act > 0 ? 'spoiled' : 'clear';
-              return cnt + (state.predictions[idx] === actualOutcome ? 1 : 0);
-            }, 0)
-          : 0;
-
-        // 4) 생물속생설 증명 여부
-        const isEvidenceComplete =
-          chk.hasAnyControl &&
-          state.actualMicrobes.some((act, i) => state.flasks[i].type === 'straight' && act > 0) &&
-          state.actualMicrobes.some((act, i) => state.flasks[i].type === 'swan' && act === 0);
-
-        // 5) 논리적 가설 판정 여부 (증거 확보 시: 맞은 가설->채택 / 틀린 가설->기각이면 논리적!)
-        let decisionLogical = false;
-        if (state.studentDecision) {
-          if (isEvidenceComplete) {
-            decisionLogical = (hypothesisCorrect && state.studentDecision === 'accept') ||
-                              (!hypothesisCorrect && state.studentDecision === 'reject');
-          } else {
-            decisionLogical = state.studentDecision === 'reject';
-          }
-        }
-
-        // 6) 예측·판정·결론 종합 점수 (35점)
-        let conclusionScore = 0;
-        if (state.predictions.every(p => p !== null)) conclusionScore += 8;
-        if (decisionLogical) conclusionScore += 15;
-        else if (state.studentDecision) conclusionScore += 5;
-        if (state.conclusionText.length >= 15) {
-          conclusionScore += 6 + Math.min(6, state.conclusionKeywords.length * 2);
-        }
-
-        const isCompleted = state.step === 'report' && Boolean(state.report);
-        const totalScore = isCompleted
-          ? state.report.score
-          : Math.min(100, designScore + accuracyScore + conclusionScore);
-
-        return {
-          step: state.step,
-          completed: isCompleted,
-          score: totalScore,
-          hypothesisScore: decisionLogical ? 20 : (hypothesisCorrect ? 10 : 0),
-          designScore,
-          accuracyScore,
-          conclusionScore,
-          grade: isCompleted ? state.report.grade : '탐구 진행 중',
-          success: isCompleted ? state.report.success : isEvidenceComplete,
-          hypothesisCorrect,
-          studentDecision: state.studentDecision,
-          decisionLogical,
-          hasControl: chk.hasAnyControl,
-          hasPerfectSwan: chk.hasPerfectSwan,
-          hasComparisonFail: chk.hasComparisonFail,
-          predictionMatchCount,
-          predictions: [...state.predictions],
-          hypothesisText: selectedHypo ? selectedHypo.text : '',
-          conclusionText: state.conclusionText,
-          conclusionKeywords: [...state.conclusionKeywords],
-          designAdjustCount: state.designAdjustCount,
-          totalDiff
-        };
-      }
-
       function emitLabLog(category, message, isFinalSubmit = false) {
         if (category && message) {
           state.logs.push({ time: getTimeStr(), category, message });
-          logCountEl.innerText = state.logs.length;
+          logCountNum.innerText = state.logs.length;
         }
-
+        const totalScore = computeTotalScore();
+        const stepNames = ['', 'hypothesis', 'design', 'predict', 'incubate', 'microscope', 'breaktest', 'report'];
         const payload = {
           type: 'LABLOG_UPDATE',
           moduleId: 'pasteur',
@@ -728,900 +530,863 @@
           standardCode: '[10과탐1-02-02]',
           isFinalSubmit,
           updatedAt: new Date().toISOString(),
-          summary: computeCurrentSummary(),
+          summary: {
+            step: stepNames[state.step] || 'design',
+            completed: state.completed,
+            score: totalScore,
+            designScore: state.designScore,
+            accuracyScore: state.accuracyScore,
+            conclusionScore: state.conclusionScore,
+            grade: getGrade(totalScore),
+            success: state.hasControl && state.hasPerfectSwan && state.neckBreakTested,
+            hypothesisCorrect: state.hypothesisCorrect,
+            studentDecision: state.studentDecision,
+            decisionLogical: state.decisionLogical,
+            hasControl: state.hasControl,
+            hasPerfectSwan: state.hasPerfectSwan,
+            hasComparisonFail: state.hasComparisonFail,
+            predictionMatchCount: state.predictionMatchCount,
+            hypothesisText: state.hypothesisText,
+            conclusionText: state.conclusionText,
+            conclusionKeywords: [...state.conclusionKeywords],
+            totalDiff: state.totalDiff,
+            neckBreakTested: state.neckBreakTested,
+            neckBreakPredCorrect: state.breakPredCorrect
+          },
           logs: state.logs
         };
-
-        try {
-          localStorage.setItem('lablog_pasteur_latest', JSON.stringify(payload));
-        } catch (e) { /* 무시 */ }
-
+        try { localStorage.setItem('lablog_pasteur_latest', JSON.stringify(payload)); } catch (e) {}
         try {
           if (window.parent && window.parent !== window) {
             window.parent.postMessage(payload, '*');
           }
-        } catch (e) { /* 무시 */ }
+        } catch (e) {}
       }
 
-      function loadAndUpdateClassStats(isSuccess, accuracyScore) {
-        let stats = { total: 18, successCount: 15, accSum: 576 };
-        try {
-          const raw = localStorage.getItem(CLASS_STATS_KEY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (parsed && typeof parsed.total === 'number') stats = parsed;
-          }
-        } catch (e) { /* 무시 */ }
+      const TITLES = {
+        1: '🔬 파스퇴르 연구소 — 1단계: 연역적 가설 수립',
+        2: '🧪 파스퇴르 연구소 — 2단계: 중립 4구역 직접 변인 설계',
+        3: '🧭 파스퇴르 연구소 — 3단계: 배양 전 결과 예측 (POE)',
+        4: '⏱️ 파스퇴르 연구소 — 4단계: 72시간 배양 및 육안 관찰',
+        5: '🔬 파스퇴르 연구소 — 5단계: 현미경 미생물 정량 관찰',
+        6: '🔨 파스퇴르 연구소 — 6단계: 무균 S자 플라스크 목 부러뜨리기 반증',
+        7: '✍️ 파스퇴르 연구소 — 7단계: 가설 판정 및 결론 서술'
+      };
 
-        stats.total += 1;
-        if (isSuccess) stats.successCount += 1;
-        stats.accSum += accuracyScore;
-
-        try {
-          localStorage.setItem(CLASS_STATS_KEY, JSON.stringify(stats));
-        } catch (e) { /* 무시 */ }
-
-        return {
-          total: stats.total,
-          successRate: Math.round((stats.successCount / stats.total) * 100),
-          avgAccuracy: Math.round(stats.accSum / stats.total)
-        };
-      }
-
-      // =========================================================
-      // 플라스크 SVG 생성기
-      // =========================================================
-      function renderFlaskSVG(type, curvature, brothColor = '#f5b041', showDust = false, sizeStyle = 'width:86px;height:120px;', uid = 'f') {
-        const gradId = `glass-${uid}-${type}-${curvature}`;
-        const bendX = 45 + curvature * 0.4;
-        const bendY1 = 60 - curvature * 0.4;
-        const bendY2 = 40 - curvature * 0.2;
-
-        const neck = type === 'straight'
-          ? `<path d="M 45,12 L 45,90 L 55,90 L 55,12 Z" fill="url(#${gradId})" stroke="#8d99ae" stroke-width="2.5" />`
-          : `<path d="M 45,90 L 45,60 C 45,${bendY1} ${bendX},${bendY1} ${bendX},40 C ${bendX},${bendY2} 55,${bendY2} 55,60 L 55,90" fill="none" stroke="#8d99ae" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />`;
-
-        const dust = (showDust && type === 'swan' && curvature >= 80)
-          ? `<g>
-               <circle cx="${bendX - 2}" cy="44" r="3" fill="#4a4e69" opacity="0.85" />
-               <circle cx="${bendX + 2}" cy="42" r="2.2" fill="#22223b" opacity="0.8" />
-               <circle cx="${bendX}" cy="47" r="2" fill="#4a4e69" opacity="0.75" />
-             </g>`
-          : '';
-
-        return `
-          <svg viewBox="0 0 110 150" style="${sizeStyle} filter: drop-shadow(0 3px 4px rgba(0,0,0,0.16));">
-            <defs>
-              <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
-                <stop offset="50%" stop-color="#e9ecef" stop-opacity="0.35" />
-                <stop offset="100%" stop-color="#dee2e6" stop-opacity="0.88" />
-              </linearGradient>
-            </defs>
-            ${neck}
-            <path d="M 30,140 C 10,140 10,90 40,90 L 60,90 C 90,90 90,140 70,140 Z" fill="url(#${gradId})" stroke="#8d99ae" stroke-width="2.5" />
-            <path d="M 32,138 C 16,138 16,104 42,104 L 58,104 C 84,104 84,138 68,138 Z" fill="${brothColor}" />
-            ${dust}
-          </svg>
-        `;
-      }
-
-      function updateFooter() {
-        footerEl.style.display = state.step === 'report' ? 'none' : 'flex';
-        footerEl.querySelectorAll('.step-item').forEach(el => {
-          el.classList.toggle('active', el.dataset.step === state.step);
-        });
-      }
-
-      // =========================================================
-      // 메인 렌더링 라우터
-      // =========================================================
-      function render() {
-        updateFooter();
-        if (state.step === 'setup') renderSetup();
-        else if (state.step === 'design') renderDesign();
-        else if (state.step === 'predict') renderPredict();
-        else if (state.step === 'simulation') renderSimulation();
-        else if (state.step === 'observation') renderObservation();
-        else if (state.step === 'conclusion') renderConclusion();
-        else if (state.step === 'report') renderReport();
-      }
-
-      // ---------- Step 1: 가설 수립 ----------
-      function renderSetup() {
-        mainEl.innerHTML = `
-          <div style="max-width:820px; margin:0 auto;">
-            <h2 class="stage-title">📄 1단계: 연역적 가설 수립</h2>
-            <div class="hypo-panel">
-              <h3 style="margin:0 0 12px; font-size:1.1rem;">🎯 검증할 가설 선택</h3>
-              <div class="hypo-guide">
-                과학적 탐구에서는 먼저 가설을 세우고, 직접 설계한 실험 데이터를 통해 그 가설을 <strong>채택</strong>할지 <strong>기각·수정</strong>할지 스스로 판단합니다.<br />
-                핵심 키워드 <strong>[미생물]</strong>, <strong>[목의 모양]</strong>, <strong>[유입]</strong>을 고려하여 검증해 볼 가설을 선택하세요. (틀린 가설을 선택해 직접 반증해 볼 수도 있습니다.)
-              </div>
-              <div class="hypo-list">
-                ${HYPOTHESIS_OPTIONS.map(opt => `
-                  <div class="hypo-option ${state.hypothesis === opt.id ? 'selected' : ''}" data-hypo="${opt.id}">
-                    <span class="radio-dot"></span>
-                    <span>${opt.text}</span>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-            <div class="action-bar right-only">
-              <button class="btn btn-primary" id="btnToDesign" ${state.hypothesis ? '' : 'disabled'}>
-                다중 실험 설계 단계로 이동 →
-              </button>
-            </div>
-          </div>
-        `;
-
-        mainEl.querySelectorAll('.hypo-option').forEach(el => {
-          el.addEventListener('click', () => {
-            state.hypothesis = el.dataset.hypo;
-            const opt = getSelectedHypo();
-            emitLabLog('가설수립', `검증 가설 선택: “${opt.text.slice(0, 34)}...”`);
-            renderSetup();
-          });
-        });
-
-        document.getElementById('btnToDesign').addEventListener('click', () => {
-          state.step = 'design';
-          render();
-        });
-      }
-
-      // ---------- Step 2: 4구역 다중 변인 설계 (중립 초기값) ----------
-      function renderDesignChecklistHTML() {
-        const chk = getDesignCheck();
-        return `
-          <span class="chk-pill ${chk.hasControl ? 'ok' : ''}">${chk.hasControl ? '✔' : '○'} 멸균된 대조군(일자형) 포함</span>
-          <span class="chk-pill ${chk.hasPerfectSwan ? 'ok' : ''}">${chk.hasPerfectSwan ? '✔' : '○'} 완벽 통제 실험군(S자형 · 100°C↑ · 5분↑ · 곡률 80%↑) 포함</span>
-          <span class="chk-pill ${chk.hasComparisonFail ? 'ok' : ''}">${chk.hasComparisonFail ? '✔' : '○'} 비교 변인군(저온·단시간·저곡률 중 1개 이상) 포함</span>
-        `;
-      }
-
-      function renderDesign() {
-        mainEl.innerHTML = `
-          <div>
-            <h2 class="stage-title">🔍 2단계: 다중 실험 설계 및 변인 통제 (4구역)</h2>
-            <div class="info-callout">
-              <div>
-                모든 플라스크가 기본 중립 상태(일자형·60°C·2분)로 초기화되어 있습니다.<br />
-                가설을 검증할 수 있도록 <strong style="color:#991b1b;">대조군(일자형)</strong>과 다양한 조건의 <strong style="color:#1e3a8a;">실험군(S자형)</strong>의 <u>곡률·온도·시간</u>을 직접 설계해 보세요.
-              </div>
-              <button class="btn btn-demo" id="btnFillDemoDesign">⚡ 데모용 권장 설계 채우기</button>
-            </div>
-
-            <div class="design-checklist" id="designChecklist">
-              ${renderDesignChecklistHTML()}
-            </div>
-
-            <div class="grid-2x2">
-              ${state.flasks.map((f, idx) => `
-                <div class="flask-card" id="flask-card-${f.id}">
-                  <div class="flask-card-head">
-                    <span>플라스크 #${idx + 1}</span>
-                    <select class="flask-select" data-fid="${f.id}">
-                      <option value="straight" ${f.type === 'straight' ? 'selected' : ''}>일자형 (대조군)</option>
-                      <option value="swan" ${f.type === 'swan' ? 'selected' : ''}>S자형 (실험군)</option>
-                    </select>
-                  </div>
-                  <div class="flask-card-body">
-                    <div class="flask-visual">
-                      <div id="svg-wrap-${f.id}">${renderFlaskSVG(f.type, f.curvature, '#f5b041', false, 'width:86px;height:120px;', 'des-' + f.id)}</div>
-                      <span class="flask-cap" id="cap-${f.id}">${f.type === 'straight' ? '일자형 목' : `곡률 ${f.curvature}%`}</span>
-                    </div>
-                    <div class="controls-col">
-                      <div class="ctrl-item">
-                        <div class="ctrl-head">
-                          <span>유리관 곡률</span>
-                          <span id="val-curv-${f.id}" style="font-family:Consolas,monospace; color:var(--brown-border);">
-                            ${f.type === 'straight' ? '조작 불가' : f.curvature + '%'}
-                          </span>
-                        </div>
-                        ${f.type === 'swan'
-                          ? `<input type="range" min="0" max="100" value="${f.curvature}" data-fid="${f.id}" data-key="curvature" />
-                             <p class="ctrl-warn warn-amber" id="warn-curv-${f.id}" style="display:${f.curvature < 80 ? 'flex' : 'none'};">⚠ 80% 미만 시 외부 미생물 차단 실패 위험</p>`
-                          : `<div class="ctrl-disabled-bar"></div>`
-                        }
-                      </div>
-
-                      <div class="ctrl-item">
-                        <div class="ctrl-head">
-                          <span>🌡️ 가열 온도</span>
-                          <span id="val-temp-${f.id}" style="font-family:Consolas,monospace; color:#b91c1c;">${f.temp}°C</span>
-                        </div>
-                        <input type="range" class="temp-slider" min="20" max="150" value="${f.temp}" data-fid="${f.id}" data-key="temp" />
-                        <p class="ctrl-warn warn-red" id="warn-temp-${f.id}" style="display:${f.temp < 100 ? 'flex' : 'none'};">⚠ 100°C 미만: 멸균 실패 위험</p>
-                      </div>
-
-                      <div class="ctrl-item">
-                        <div class="ctrl-head">
-                          <span>⏱️ 가열 시간</span>
-                          <span id="val-time-${f.id}" style="font-family:Consolas,monospace; color:#1d4ed8;">${f.time}분</span>
-                        </div>
-                        <input type="range" class="time-slider" min="0" max="30" value="${f.time}" data-fid="${f.id}" data-key="time" />
-                        <p class="ctrl-warn warn-red" id="warn-time-${f.id}" style="display:${f.time < 5 ? 'flex' : 'none'};">⚠ 5분 미만: 포자 생존 위험</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="action-bar">
-              <button class="btn btn-outline" id="btnBackToSetup">← 가설 다시 선택</button>
-              <button class="btn btn-primary" id="btnToPredict">배양 전 결과 예측 단계로 이동 →</button>
-            </div>
-          </div>
-        `;
-
-        document.getElementById('btnFillDemoDesign').addEventListener('click', () => {
-          state.flasks = createDemoFlasks();
-          state.designAdjustCount += 4;
-          emitLabLog('변인통제', '대조군(일자형) + 완벽통제 S자형 + 저곡률·저온 비교군 4구역 설계 구성');
-          renderDesign();
-        });
-
-        mainEl.querySelectorAll('.flask-select').forEach(sel => {
-          sel.addEventListener('change', (e) => {
-            const fid = Number(sel.dataset.fid);
-            const f = state.flasks.find(item => item.id === fid);
-            f.type = e.target.value;
-            if (f.type === 'swan' && f.curvature === 0) f.curvature = 50;
-            state.designAdjustCount += 1;
-            emitLabLog('변인통제', `플라스크 #${fid + 1} 형태를 ${f.type === 'straight' ? '일자형(대조군)' : 'S자형(실험군)'}으로 변경`);
-            renderDesign();
-          });
-        });
-
-        mainEl.querySelectorAll('input[type="range"]').forEach(slider => {
-          slider.addEventListener('input', (e) => {
-            const fid = Number(slider.dataset.fid);
-            const key = slider.dataset.key;
-            const val = Number(e.target.value);
-            const f = state.flasks.find(item => item.id === fid);
-            f[key] = val;
-
-            if (key === 'curvature') {
-              document.getElementById(`val-curv-${fid}`).innerText = `${val}%`;
-              document.getElementById(`cap-${fid}`).innerText = `곡률 ${val}%`;
-              document.getElementById(`warn-curv-${fid}`).style.display = val < 80 ? 'flex' : 'none';
-              document.getElementById(`svg-wrap-${fid}`).innerHTML = renderFlaskSVG(f.type, val, '#f5b041', false, 'width:86px;height:120px;', 'des-' + fid);
-            } else if (key === 'temp') {
-              document.getElementById(`val-temp-${fid}`).innerText = `${val}°C`;
-              document.getElementById(`warn-temp-${fid}`).style.display = val < 100 ? 'flex' : 'none';
-            } else if (key === 'time') {
-              document.getElementById(`val-time-${fid}`).innerText = `${val}분`;
-              document.getElementById(`warn-time-${fid}`).style.display = val < 5 ? 'flex' : 'none';
-            }
-
-            document.getElementById('designChecklist').innerHTML = renderDesignChecklistHTML();
-          });
-
-          slider.addEventListener('change', (e) => {
-            const fid = Number(slider.dataset.fid);
-            const key = slider.dataset.key;
-            const val = Number(e.target.value);
-            const labelMap = { curvature: '유리관 곡률', temp: '가열 온도', time: '가열 시간' };
-            const unitMap = { curvature: '%', temp: '°C', time: '분' };
-            state.designAdjustCount += 1;
-            emitLabLog('변인통제', `플라스크 #${fid + 1} ${labelMap[key]}을(를) ${val}${unitMap[key]}(으)로 설정`);
-          });
-        });
-
-        document.getElementById('btnBackToSetup').addEventListener('click', () => {
-          state.step = 'setup';
-          render();
-        });
-
-        document.getElementById('btnToPredict').addEventListener('click', () => {
-          state.predictions = [null, null, null, null];
-          state.step = 'predict';
-          render();
-        });
-      }
-
-      // ---------- Step 3: 배양 전 결과 예측 (연역적 예측 단계) ----------
-      function renderPredict() {
-        const selectedHypo = getSelectedHypo();
-        const allPredicted = state.predictions.every(p => p !== null);
-
-        mainEl.innerHTML = `
-          <div>
-            <h2 class="stage-title">🧭 3단계: 가설 기반 배양 전 결과 예측</h2>
-            <div class="info-callout">
-              <div>
-                72시간 배양을 시작하기 전에, 내가 세운 가설이 맞다면 <strong>각 플라스크의 배양액이 어떻게 변할지</strong> 미리 예측해 보세요.
-              </div>
-              <button class="btn btn-demo" id="btnAutoPredict">⚡ 가설 기반 빠른 예측 채우기</button>
-            </div>
-
-            <div class="hypo-reminder">
-              <strong style="color:var(--brown-border);">📌 내가 수립한 가설:</strong> “${selectedHypo ? selectedHypo.text : ''}”
-            </div>
-
-            <div class="pred-grid">
-              ${state.flasks.map((f, idx) => {
-                const pred = state.predictions[idx];
-                return `
-                  <div class="pred-card ${pred ? 'chosen' : ''}">
-                    <div class="sim-label">#${idx + 1} ${f.type === 'straight' ? '일자형' : 'S자형'}</div>
-                    ${renderFlaskSVG(f.type, f.curvature, '#f5b041', false, 'width:82px;height:114px;', 'pre-' + f.id)}
-                    <div class="sim-meta">${f.temp}°C · ${f.time}분${f.type === 'swan' ? ` · 곡률 ${f.curvature}%` : ''}</div>
-                    <div class="pred-btns">
-                      <button type="button" class="pred-btn ${pred === 'spoiled' ? 'active-spoiled' : ''}" data-idx="${idx}" data-val="spoiled">
-                        🦠 부패할 것 (증식 예상)
-                      </button>
-                      <button type="button" class="pred-btn ${pred === 'clear' ? 'active-clear' : ''}" data-idx="${idx}" data-val="clear">
-                        ✨ 맑게 유지될 것 (무균)
-                      </button>
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="action-bar">
-              <button class="btn btn-outline" id="btnBackToDesign">← 실험 설계 수정</button>
-              <button class="btn btn-primary" id="btnRunSim" ${allPredicted ? '' : 'disabled'}>
-                예측 기록 확정 및 72시간 배양 시작 →
-              </button>
-            </div>
-          </div>
-        `;
-
-        mainEl.querySelectorAll('.pred-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = Number(btn.dataset.idx);
-            state.predictions[idx] = btn.dataset.val;
-            renderPredict();
-          });
-        });
-
-        document.getElementById('btnAutoPredict').addEventListener('click', () => {
-          state.predictions = state.flasks.map(f => {
-            if (state.hypothesis === 'wrong1') return 'spoiled';
-            const isSterile = f.type === 'swan' && f.temp >= 100 && f.time >= 5 && f.curvature >= 80;
-            return isSterile ? 'clear' : 'spoiled';
-          });
-          renderPredict();
-        });
-
-        document.getElementById('btnBackToDesign').addEventListener('click', () => {
-          state.step = 'design';
-          render();
-        });
-
-        document.getElementById('btnRunSim').addEventListener('click', () => {
-          const summaryStr = state.predictions.map((p, i) => `#${i + 1}:${p === 'clear' ? '무균' : '부패'}`).join(', ');
-          emitLabLog('결과예측', `배양 전 4구역 결과 예측 기록 (${summaryStr})`);
-          startSimulation();
-        });
-      }
-
-      // ---------- Step 4: 72시간 동시 배양 ----------
-      function getBrothColor(flask, hours) {
-        if (flask.type === 'straight') {
-          if (hours < 20) return '#f5b041';
-          if (hours < 45) return '#c89b1e';
-          return '#7d6608';
+      window.goStep = function (num) {
+        if (num > 1 && !state.hypoId) {
+          showToast('먼저 1단계에서 초기 가설을 선택해 주세요.', true);
+          return;
         }
-        const isSterilized = flask.temp >= 100 && flask.time >= 5;
-        const isProtected = flask.curvature >= 80;
-        if (isSterilized && isProtected) return '#f5b041';
-        if (hours < 30) return '#f5b041';
-        if (hours < 55) return '#c89b1e';
-        return '#7d6608';
+        if (num >= 4 && state.zones.some(z => !z.prediction)) {
+          showToast('3단계에서 4구역 모두 사전 예측을 선택해 주세요.', true);
+          return;
+        }
+        if (num >= 5 && !state.incubDone) {
+          showToast('4단계 72시간 배양이 끝난 뒤 이동할 수 있습니다.', true);
+          return;
+        }
+        if (num >= 6 && !state.microVerified) {
+          showToast('5단계 현미경 정량 채점을 먼저 완료해 주세요.', true);
+          return;
+        }
+        if (num >= 7 && !state.neckBreakTested) {
+          showToast('6단계 목 부러뜨리기 추가 반증 실험을 먼저 완료해 주세요.', true);
+          return;
+        }
+
+        state.step = num;
+        document.getElementById('mainTitle').innerText = TITLES[num];
+        for (let i = 1; i <= 7; i++) {
+          const sec = document.getElementById(`step-${i}`);
+          sec.classList.toggle('hidden', i !== num);
+          if (i === num) sec.classList.add('flex');
+          else sec.classList.remove('flex');
+
+          const pill = document.getElementById(`nav-${i}`);
+          pill.classList.toggle('active', i === num);
+        }
+
+        if (num === 2) renderDesignGrid();
+        if (num === 3) renderPredictGrid();
+        if (num === 5) renderMicroscopeUI();
+        if (num === 6) initBreakStageUI();
+        if (num === 7) renderReportUI();
+        updateStepDonePills();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      function updateStepDonePills() {
+        document.getElementById('nav-1').classList.toggle('done', Boolean(state.hypoId));
+        document.getElementById('nav-2').classList.toggle('done', state.designScore >= 20);
+        document.getElementById('nav-3').classList.toggle('done', state.zones.every(z => Boolean(z.prediction)));
+        document.getElementById('nav-4').classList.toggle('done', state.incubDone);
+        document.getElementById('nav-5').classList.toggle('done', state.microVerified);
+        document.getElementById('nav-6').classList.toggle('done', state.neckBreakTested);
+        document.getElementById('nav-7').classList.toggle('done', state.completed);
       }
 
-      function startSimulation() {
-        state.actualMicrobes = state.flasks.map(f => {
-          if (f.type === 'straight') {
-            return Math.floor(Math.random() * 5) + 6; // 6~10
-          }
-          const isSterilized = f.temp >= 100 && f.time >= 5;
-          const isProtected = f.curvature >= 80;
-          let count = 0;
-          if (!isSterilized) count += Math.floor(Math.random() * 4) + 2;
-          if (!isProtected) count += Math.floor(Math.random() * 4) + 2;
-          return Math.min(10, count);
+      // =========================================================
+      // STEP 1: 가설 선택
+      // =========================================================
+      window.selectHypothesis = function (hid, btnEl) {
+        state.hypoId = hid;
+        state.hypothesisText = HYPOTHESES[hid].text;
+        state.hypothesisCorrect = HYPOTHESES[hid].correct;
+        document.querySelectorAll('#hypoGrid .choice-card').forEach(c => c.classList.remove('selected'));
+        btnEl.classList.add('selected');
+        document.getElementById('btnStep1Next').disabled = false;
+
+        const label = hid === 'biogenesis' ? '생물속생설(외부 유입 차단)' : hid === 'spontaneous' ? '자연발생설' : '산소 차단·영양 변질 반론';
+        emitLabLog('가설수립', `초기 가설로 [${label}] 관점 선택`);
+        updateStepDonePills();
+      };
+
+      // =========================================================
+      // STEP 2: 중립 4구역 직접 변인 설계
+      // =========================================================
+      function evaluateDesign() {
+        let hasControl = false, hasPerfectSwan = false, hasComparisonFail = false;
+        state.zones.forEach(z => {
+          if (z.neck === 'straight') hasControl = true;
+          if (z.neck === 'swan' && z.temp >= 100 && z.time >= 5 && z.curve >= 80) hasPerfectSwan = true;
+          if (z.neck === 'swan' && (z.temp < 100 || z.time < 5 || z.curve < 80)) hasComparisonFail = true;
         });
+        state.hasControl = hasControl;
+        state.hasPerfectSwan = hasPerfectSwan;
+        state.hasComparisonFail = hasComparisonFail;
+        state.designScore = (hasControl ? 10 : 0) + (hasPerfectSwan ? 12 : 0) + (hasComparisonFail ? 8 : 0);
 
-        state.countedMicrobes = [0, 0, 0, 0];
-        state.clickedSets = [new Set(), new Set(), new Set(), new Set()];
-        state.bugsList = state.actualMicrobes.map(count =>
-          Array.from({ length: count }).map((_, i) => ({
-            id: i,
-            x: Math.random() * 64 + 18,
-            y: Math.random() * 64 + 18,
-            size: Math.random() * 6 + 16,
-            duration: (Math.random() * 1.5 + 1.2).toFixed(2)
-          }))
-        );
-
-        const chk = getDesignCheck();
-        emitLabLog('변인통제', `4구역 설계 확정(대조군:${chk.hasAnyControl ? '포함' : '미포함'}, 완벽통제 S자형:${chk.hasPerfectSwan ? '포함' : '미포함'}) 후 72시간 배양 시작`);
-
-        state.simHours = 0;
-        state.simRunning = true;
-        state.step = 'simulation';
-        renderSimulation();
-
-        if (state.simTimer) clearInterval(state.simTimer);
-        state.simTimer = setInterval(() => {
-          state.simHours += 1;
-          if (state.simHours >= 72) {
-            state.simHours = 72;
-            state.simRunning = false;
-            clearInterval(state.simTimer);
-            state.simTimer = null;
-            emitLabLog('배양완료', '72시간 동시 배양 완료 — 배양액 혼탁도 및 예측 결과 비교 준비');
-          }
-          updateSimulationDOM();
-        }, 40);
-      }
-
-      function renderSimulation() {
-        mainEl.innerHTML = `
-          <div>
-            <h2 class="stage-title">⏱️ 4단계: 72시간 동시 배양 시뮬레이션</h2>
-            <div class="timer-board">
-              <div class="timer-num"><span id="simHourText">00</span> : 00 <span class="timer-sub">/ 72 Hr</span></div>
-              <div class="progress-track"><div class="progress-fill" id="simProgressFill"></div></div>
-            </div>
-
-            <div class="sim-grid">
-              ${state.flasks.map((f, idx) => `
-                <div class="sim-cell">
-                  <div class="sim-label">#${idx + 1} ${f.type === 'straight' ? '일자형' : 'S자형'}</div>
-                  <div class="pred-tag">내 예측: ${state.predictions[idx] === 'clear' ? '맑음(무균)' : '부패(증식)'}</div>
-                  <div id="sim-svg-${f.id}">${renderFlaskSVG(f.type, f.curvature, '#f5b041', false, 'width:94px;height:132px;', 'sim-' + f.id)}</div>
-                  <div class="sim-meta">${f.temp}°C · ${f.time}분${f.type === 'swan' ? ` · 곡률 ${f.curvature}%` : ''}</div>
-                  <div id="sim-status-${f.id}"></div>
-                </div>
-              `).join('')}
-            </div>
-
-            <div class="sim-complete-box" id="simCompleteBox" style="display:none;">
-              <p style="margin:0 0 6px; font-size:1.06rem; font-weight:800; color:var(--brown-title);">72시간 배양이 완료되었습니다!</p>
-              <p style="margin:0 0 15px; font-size:0.86rem; color:var(--brown-title);">이제 4개 플라스크의 배양액을 현미경으로 관찰해 미생물 개체 수를 정량 측정해 보세요.</p>
-              <button class="btn btn-accent" id="btnToObs">현미경 정량화 단계로 이동 →</button>
-            </div>
-          </div>
+        const chips = document.getElementById('designStatusChips');
+        chips.innerHTML = `
+          <span class="px-2.5 py-1 rounded-full ${hasControl ? 'bg-emerald-900/70 text-emerald-300 border border-emerald-500' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+            ${hasControl ? '✔' : '○'} 대조군(일자형)
+          </span>
+          <span class="px-2.5 py-1 rounded-full ${hasPerfectSwan ? 'bg-emerald-900/70 text-emerald-300 border border-emerald-500' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+            ${hasPerfectSwan ? '✔' : '○'} 완벽통제 S자형(100°C·5분+·곡률80%+)
+          </span>
+          <span class="px-2.5 py-1 rounded-full ${hasComparisonFail ? 'bg-emerald-900/70 text-emerald-300 border border-emerald-500' : 'bg-slate-800 text-slate-400 border border-slate-700'}">
+            ${hasComparisonFail ? '✔' : '○'} 불완전 통제 비교군
+          </span>
+          <span class="px-2.5 py-1 rounded-full bg-teal-950 text-teal-200 border border-teal-700">설계 점수 ${state.designScore}/30점</span>
         `;
-        document.getElementById('btnToObs').addEventListener('click', () => {
-          state.step = 'observation';
-          render();
-        });
-        updateSimulationDOM();
       }
 
-      function updateSimulationDOM() {
-        const hrEl = document.getElementById('simHourText');
-        const fillEl = document.getElementById('simProgressFill');
-        if (!hrEl || !fillEl) return;
-
-        hrEl.innerText = String(state.simHours).padStart(2, '0');
-        fillEl.style.width = `${Math.min(100, (state.simHours / 72) * 100)}%`;
-
-        const isFinished = state.simHours >= 72 && !state.simRunning;
-        state.flasks.forEach(f => {
-          const broth = getBrothColor(f, state.simHours);
-          const isSpoiled = broth === '#7d6608';
-          const svgContainer = document.getElementById(`sim-svg-${f.id}`);
-          const statusEl = document.getElementById(`sim-status-${f.id}`);
-          if (svgContainer) {
-            svgContainer.innerHTML = renderFlaskSVG(f.type, f.curvature, broth, state.simHours > 24, 'width:94px;height:132px;', 'sim-' + f.id);
-          }
-          if (statusEl) {
-            if (isSpoiled) {
-              statusEl.innerHTML = `<span class="sim-status st-spoiled">배양액 변색(부패)</span>`;
-            } else if (isFinished) {
-              statusEl.innerHTML = `<span class="sim-status st-clear">맑음 유지(무균)</span>`;
-            } else {
-              statusEl.innerHTML = '';
-            }
-          }
-        });
-
-        const doneBox = document.getElementById('simCompleteBox');
-        if (doneBox) doneBox.style.display = isFinished ? 'block' : 'none';
-      }
-
-      // ---------- Step 5: 현미경 관찰 및 정량화 ----------
-      function renderObservation() {
-        mainEl.innerHTML = `
-          <div>
-            <h2 class="stage-title">🔬 5단계: 현미경 관찰 및 다중 정량화</h2>
-            <div class="info-callout">
-              <span>각 현미경 렌즈 안에 보이는 초록색 미생물을 <strong style="color:#b91c1c;">클릭(마킹)</strong>하여 개체 수를 기록하세요. (플라스크당 최대 10마리)</span>
-              <button class="btn btn-demo" id="btnAutoMark">⚡ 데모용 빠른 마킹</button>
+      function renderDesignGrid() {
+        const grid = document.getElementById('designGrid');
+        grid.innerHTML = state.zones.map((z, idx) => `
+          <div class="glass-card p-4 flex flex-col gap-3">
+            <div class="flex justify-between items-center border-b border-slate-700 pb-2">
+              <strong class="text-teal-300 text-sm">실험 구역 #${z.id}</strong>
+              <span class="text-xs px-2 py-0.5 rounded ${z.neck === 'swan' ? 'bg-sky-900/70 text-sky-200' : 'bg-amber-900/70 text-amber-200'} font-bold">
+                ${z.neck === 'swan' ? 'S자 백조목' : '일자형 목'}
+              </span>
             </div>
 
-            <div class="grid-2x2">
-              ${state.flasks.map((f, idx) => {
-                const bugs = state.bugsList[idx];
-                const clicked = state.clickedSets[idx];
-                const remaining = bugs.length - clicked.size;
-                return `
-                  <div class="obs-card">
-                    <div class="obs-info">
-                      <h3>#${idx + 1} ${f.type === 'straight' ? '일자형 (대조군)' : 'S자형 (실험군)'}</h3>
-                      <p class="obs-cond">조건: ${f.temp}°C / ${f.time}분${f.type === 'swan' ? ` / 곡률 ${f.curvature}%` : ''}</p>
-                      <div class="count-box">
-                        <span class="lbl">마킹한 미생물 수</span>
-                        <div class="val">${state.countedMicrobes[idx]} <span style="font-size:0.84rem; font-family:inherit;">마리</span></div>
-                      </div>
-                    </div>
-
-                    <div class="lens">
-                      ${bugs.map(bug => clicked.has(bug.id) ? '' : `
-                        <button
-                          type="button"
-                          class="microbe-dot"
-                          data-fidx="${idx}"
-                          data-bid="${bug.id}"
-                          aria-label="미생물 마킹"
-                          style="width:${bug.size}px; height:${bug.size}px; left:${bug.x}%; top:${bug.y}%; animation: microbeWiggle ${bug.duration}s ease-in-out infinite alternate;"
-                        ></button>
-                      `).join('')}
-                      ${bugs.length === 0 ? `<div class="lens-msg">무균 상태 (0마리)</div>` : ''}
-                      ${bugs.length > 0 && remaining === 0 ? `<div class="lens-msg" style="background:rgba(4,120,87,0.1); color:#065f46;">모두 마킹 완료!</div>` : ''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
+            <div class="flex gap-1.5">
+              <button type="button" onclick="updateZone(${idx}, 'neck', 'straight')"
+                      class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${z.neck === 'straight' ? 'bg-amber-600 border-amber-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                일자형
+              </button>
+              <button type="button" onclick="updateZone(${idx}, 'neck', 'swan')"
+                      class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${z.neck === 'swan' ? 'bg-teal-600 border-teal-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-400'}">
+                S자형
+              </button>
             </div>
 
-            <div class="action-bar right-only">
-              <button class="btn btn-primary" id="btnToConclusion">가설 판정 및 결론 도출 단계로 이동 →</button>
-            </div>
-          </div>
-        `;
-
-        mainEl.querySelectorAll('.microbe-dot').forEach(btn => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const fidx = Number(btn.dataset.fidx);
-            const bid = Number(btn.dataset.bid);
-            state.clickedSets[fidx].add(bid);
-            state.countedMicrobes[fidx] = state.clickedSets[fidx].size;
-            renderObservation();
-          });
-        });
-
-        document.getElementById('btnAutoMark').addEventListener('click', () => {
-          state.bugsList.forEach((bugs, idx) => {
-            bugs.forEach(b => state.clickedSets[idx].add(b.id));
-            state.countedMicrobes[idx] = state.clickedSets[idx].size;
-          });
-          emitLabLog('정량관찰', `4구역 현미경 미생물 개체 수 정량화 완료 (${state.countedMicrobes.join(' / ')}마리)`);
-          renderObservation();
-        });
-
-        document.getElementById('btnToConclusion').addEventListener('click', () => {
-          const totalDiff = state.actualMicrobes.reduce(
-            (sum, act, idx) => sum + Math.abs(act - state.countedMicrobes[idx]),
-            0
-          );
-          emitLabLog('정량관찰', `현미경 정량 측정 기록 확정 (${state.countedMicrobes.join(' / ')}마리, 실제와 총 오차 ${totalDiff}마리)`);
-          state.step = 'conclusion';
-          render();
-        });
-      }
-
-      // ---------- Step 6: 가설 채택/기각 판정 및 결론 서술 (신규) ----------
-      function renderConclusion() {
-        const selectedHypo = getSelectedHypo();
-
-        mainEl.innerHTML = `
-          <div style="max-width:860px; margin:0 auto;">
-            <h2 class="stage-title">✍️ 6단계: 관찰 근거 기반 가설 판정 및 결론 도출</h2>
-
-            <div class="report-block" style="overflow-x:auto;">
-              <h3>1. 나의 예측 vs 현미경 관찰 결과 대조표</h3>
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>구역</th>
-                    <th>형태 및 통제 조건</th>
-                    <th>배양 전 예측</th>
-                    <th>관찰 개체 수</th>
-                    <th>예측 일치 여부</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  ${state.flasks.map((f, idx) => {
-                    const obsOutcome = state.countedMicrobes[idx] > 0 ? 'spoiled' : 'clear';
-                    const matched = state.predictions[idx] === obsOutcome;
-                    return `
-                      <tr>
-                        <td><strong>#${idx + 1}</strong></td>
-                        <td>${f.type === 'straight' ? '일자형' : `S자형(곡률 ${f.curvature}%)`} · ${f.temp}°C · ${f.time}분</td>
-                        <td>${state.predictions[idx] === 'clear' ? '맑음(무균)' : '부패(증식)'}</td>
-                        <td style="font-family:Consolas,monospace; font-weight:800;">${state.countedMicrobes[idx]}마리</td>
-                        <td style="font-weight:800; color:${matched ? '#047857' : '#b45309'};">${matched ? '✔ 일치' : '✘ 불일치'}</td>
-                      </tr>
-                    `;
-                  }).join('')}
-                </tbody>
-              </table>
-            </div>
-
-            <div class="report-block">
-              <h3>2. 초기 가설에 대한 나의 최종 판정</h3>
-              <p class="hypo-quote">“${selectedHypo ? selectedHypo.text : ''}”</p>
-
-              <div class="decision-grid">
-                <div class="decision-card ${state.studentDecision === 'accept' ? 'selected-accept' : ''}" id="decAccept">
-                  <h4>✅ 초기 가설 채택</h4>
-                  <p>4구역 실험 관찰 결과가 내가 세운 가설의 예측과 일관되게 부합하므로 가설을 채택합니다.</p>
+            <div class="text-xs space-y-2.5">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-400">가열 온도</span>
+                  <strong class="font-mono text-white">${z.temp}°C</strong>
                 </div>
-                <div class="decision-card ${state.studentDecision === 'reject' ? 'selected-reject' : ''}" id="decReject">
-                  <h4>🔄 초기 가설 기각 및 수정</h4>
-                  <p>관찰 데이터 중 초기 가설과 어긋나는 반례가 나타났으므로 기존 가설을 기각하고 수정합니다.</p>
-                </div>
+                <input type="range" min="20" max="100" step="10" value="${z.temp}" oninput="updateZone(${idx}, 'temp', Number(this.value))" />
               </div>
 
-              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:10px; flex-wrap:wrap;">
-                <h3 style="margin:0;">3. 관찰 수치(#1~#4)를 근거로 한 결론 서술 (1~2문장)</h3>
-                <button class="btn btn-demo" id="btnDemoConclusion">⚡ 예시 결론 입력</button>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-400">가열 시간</span>
+                  <strong class="font-mono text-white">${z.time}분</strong>
+                </div>
+                <input type="range" min="0" max="10" step="1" value="${z.time}" oninput="updateZone(${idx}, 'time', Number(this.value))" />
               </div>
-              <textarea
-                id="conclusionInput"
-                class="conclusion-textarea"
-                placeholder="예: 대조군(#1)에서는 미생물이 증식했으나, 100°C·10분 멸균 및 곡률 90%로 외부 유입을 차단한 S자형(#2)에서는 0마리가 관찰되었다. 따라서 미생물은 자연발생하지 않고 외부에서 유입된다는 결론을 내렸다."
-              >${state.conclusionText}</textarea>
-            </div>
 
-            <div class="action-bar">
-              <button class="btn btn-outline" id="btnBackToObs">← 현미경 다시 관찰</button>
-              <button class="btn btn-accent" id="btnFinalSubmit">📤 연구 보고서 발간 및 탐구 로그 전송</button>
+              <div class="${z.neck === 'swan' ? '' : 'opacity-40 pointer-events-none'}">
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-400">S자 곡률</span>
+                  <strong class="font-mono text-white">${z.neck === 'swan' ? z.curve + '%' : '해당 없음'}</strong>
+                </div>
+                <input type="range" min="0" max="100" step="10" value="${z.curve}" oninput="updateZone(${idx}, 'curve', Number(this.value))" />
+              </div>
             </div>
           </div>
-        `;
+        `).join('');
+        evaluateDesign();
+      }
 
-        document.getElementById('decAccept').addEventListener('click', () => {
-          state.studentDecision = 'accept';
-          state.conclusionText = document.getElementById('conclusionInput').value;
-          renderConclusion();
+      window.updateZone = function (idx, field, val) {
+        state.zones[idx][field] = val;
+        if (field === 'neck' && val === 'straight') state.zones[idx].curve = 0;
+        if (field === 'neck' && val === 'swan' && state.zones[idx].curve === 0) state.zones[idx].curve = 50;
+        state.incubDone = false;
+        state.microVerified = false;
+        renderDesignGrid();
+      };
+
+      window.applyDemoDesign = function () {
+        const preset = [
+          { neck: 'straight', temp: 100, time: 10, curve: 0 },
+          { neck: 'swan',     temp: 100, time: 10, curve: 90 },
+          { neck: 'swan',     temp: 60,  time: 10, curve: 90 },
+          { neck: 'swan',     temp: 100, time: 10, curve: 20 }
+        ];
+        state.zones.forEach((z, i) => {
+          Object.assign(z, preset[i]);
+          z.prediction = '';
         });
-        document.getElementById('decReject').addEventListener('click', () => {
-          state.studentDecision = 'reject';
-          state.conclusionText = document.getElementById('conclusionInput').value;
-          renderConclusion();
-        });
+        state.incubDone = false;
+        state.microVerified = false;
+        renderDesignGrid();
+        showToast('⚡ 대조군·완벽통제 실험군·불완전 비교군 권장 설계가 적용되었습니다.');
+      };
 
-        document.getElementById('btnDemoConclusion').addEventListener('click', () => {
-          const selectedHypoObj = getSelectedHypo();
-          const hasSterileSwan = state.countedMicrobes.some((cnt, i) => state.flasks[i].type === 'swan' && cnt === 0);
-          const hasSpoiledStraight = state.countedMicrobes.some((cnt, i) => state.flasks[i].type === 'straight' && cnt > 0);
+      window.confirmDesignAndNext = function () {
+        evaluateDesign();
+        emitLabLog('변인통제', `4구역 변인 설계 완료 (설계 ${state.designScore}/30점 · 대조군:${state.hasControl ? 'O' : 'X'}, 완벽S자:${state.hasPerfectSwan ? 'O' : 'X'}, 비교군:${state.hasComparisonFail ? 'O' : 'X'})`);
+        goStep(3);
+      };
 
-          if (selectedHypoObj && selectedHypoObj.isCorrect && hasSterileSwan && hasSpoiledStraight) {
-            state.studentDecision = 'accept';
-            state.conclusionText =
-              `대조군(일자형)에서는 미생물이 증식했으나, 100°C 이상·5분 이상 멸균하고 유리관 곡률 80% 이상으로 외부 유입을 차단한 S자형 실험군에서는 미생물이 0마리 관찰되었다. 반면 멸균이나 곡률이 부족한 비교군에서는 부패가 발생해, 미생물은 자연발생하지 않고 외부에서 유입된다는 초기 가설을 채택하였다.`;
+      // =========================================================
+      // STEP 3: 배양 전 사전 예측 (POE)
+      // =========================================================
+      function renderPredictGrid() {
+        const grid = document.getElementById('predictGrid');
+        grid.innerHTML = state.zones.map((z, idx) => `
+          <div class="glass-card p-4 flex flex-col gap-3">
+            <div class="border-b border-slate-700 pb-2">
+              <strong class="text-teal-300 text-sm">구역 #${z.id} 설계 요약</strong>
+              <div class="text-xs text-slate-300 mt-1 space-y-0.5">
+                <div>• 목 모양: <strong>${z.neck === 'swan' ? `S자형 (곡률 ${z.curve}%)` : '일자형'}</strong></div>
+                <div>• 멸균 조건: <strong>${z.temp}°C · ${z.time}분</strong></div>
+              </div>
+            </div>
+            <div class="text-xs font-bold text-amber-200">72시간 후 예상 결과:</div>
+            <div class="flex flex-col gap-2">
+              <button type="button" onclick="setZonePrediction(${idx}, 'decay')"
+                      class="py-2 px-3 rounded-lg text-xs font-bold border transition ${z.prediction === 'decay' ? 'bg-amber-600 border-amber-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-amber-400'}">
+                🦠 부패 (미생물 증식)
+              </button>
+              <button type="button" onclick="setZonePrediction(${idx}, 'sterile')"
+                      class="py-2 px-3 rounded-lg text-xs font-bold border transition ${z.prediction === 'sterile' ? 'bg-emerald-600 border-emerald-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-400'}">
+                ✨ 무균 (맑게 유지)
+              </button>
+            </div>
+          </div>
+        `).join('');
+
+        const allDone = state.zones.every(z => Boolean(z.prediction));
+        document.getElementById('btnStartIncubation').disabled = !allDone;
+        document.getElementById('predictStatusText').innerText = allDone
+          ? '✔ 4구역 사전 예측이 모두 기록되었습니다. 이제 배양을 시작하세요!'
+          : `예측 완료: ${state.zones.filter(z => z.prediction).length} / 4구역`;
+      }
+
+      window.setZonePrediction = function (idx, val) {
+        state.zones[idx].prediction = val;
+        renderPredictGrid();
+      };
+
+      // =========================================================
+      // STEP 4: 72시간 배양 시뮬레이션
+      // =========================================================
+      function computeBiologicalOutcomes() {
+        let matchCount = 0;
+        state.zones.forEach((z, idx) => {
+          z.isSterile = (z.neck === 'swan' && z.temp >= 100 && z.time >= 5 && z.curve >= 80);
+          if (z.isSterile) {
+            z.actualCount = 0;
           } else {
-            state.studentDecision = 'reject';
-            state.conclusionText =
-              `완전 멸균과 고곡률(80% 이상)로 외부 미생물 유입을 차단한 S자형 실험군에서는 미생물이 발생하지 않고 맑게 유지되었다. 이는 초기 가설과 어긋나는 반례이므로 기존 가설을 기각하고, 미생물은 외부에서 유입되어 증식한다는 생물속생설 관점으로 가설을 수정하였다.`;
-          }
-          renderConclusion();
-        });
-
-        document.getElementById('btnBackToObs').addEventListener('click', () => {
-          state.conclusionText = document.getElementById('conclusionInput').value;
-          state.step = 'observation';
-          render();
-        });
-
-        document.getElementById('btnFinalSubmit').addEventListener('click', () => {
-          const text = document.getElementById('conclusionInput').value.trim();
-          if (!state.studentDecision) {
-            showToast('먼저 초기 가설을 채택할지 기각·수정할지 선택해 주세요.', true);
-            return;
-          }
-          if (text.length < 15) {
-            showToast('관찰 수치를 근거로 한 결론을 최소 15자 이상 작성해 주세요.', true);
-            return;
+            // 세기 적당하고 뚜렷한 개체 수 (6~16마리)
+            const base = z.neck === 'straight' ? 12 : 7;
+            z.actualCount = base + ((idx * 3 + Math.floor(Math.random() * 4)) % 5);
           }
 
-          const kwDict = ['멸균', '곡률', '유입', '차단', '대조군', '실험군', '자연발생', '생물속생설', '변인', '무균', '반례', '기각'];
-          state.conclusionText = text;
-          state.conclusionKeywords = kwDict.filter(k => text.includes(k));
+          // 현미경 개체 초기 좌표 생성
+          z.microbes = Array.from({ length: z.actualCount }, () => {
+            const ang = Math.random() * Math.PI * 2;
+            const rad = Math.random() * 115;
+            return {
+              x: 160 + Math.cos(ang) * rad,
+              y: 160 + Math.sin(ang) * rad,
+              vx: (Math.random() - 0.5) * 1.1,
+              vy: (Math.random() - 0.5) * 1.1,
+              rot: Math.random() * Math.PI
+            };
+          });
 
-          submitFinalReport();
+          const actualLabel = z.isSterile ? 'sterile' : 'decay';
+          if (z.prediction === actualLabel) matchCount++;
+          z.studentCount = '';
         });
+        state.predictionMatchCount = matchCount;
       }
 
-      // ---------- Step 7: 최종 보고서 산출 및 탐구 로그 전송 ----------
-      function submitFinalReport() {
-        const summary = computeCurrentSummary();
-        let grade = '수습 연구원';
-        if (summary.score >= 88) grade = '수석 연구원';
-        else if (summary.score >= 68) grade = '정식 연구원';
+      window.startIncubation = function () {
+        computeBiologicalOutcomes();
+        const predLog = state.zones.map(z => `#${z.id}:${z.prediction === 'sterile' ? '무균' : '부패'}`).join(', ');
+        emitLabLog('결과예측', `배양 전 4구역 결과 예측 기록 완료 (${predLog})`);
 
-        const classData = loadAndUpdateClassStats(summary.success, summary.accuracyScore);
+        state.incubDone = false;
+        state.incubProgress = 0;
+        document.getElementById('incubSummaryBar').classList.add('hidden');
+        document.getElementById('incubSummaryBar').classList.remove('flex');
 
-        state.report = {
-          score: summary.score,
-          designScore: summary.designScore,
-          accuracyScore: summary.accuracyScore,
-          conclusionScore: summary.conclusionScore,
-          totalDiff: summary.totalDiff,
-          predictionMatchCount: summary.predictionMatchCount,
-          grade,
-          success: summary.success,
-          hypothesisText: summary.hypothesisText,
-          hypothesisCorrect: summary.hypothesisCorrect,
-          studentDecision: summary.studentDecision,
-          decisionLogical: summary.decisionLogical,
-          conclusionText: state.conclusionText,
-          conclusionKeywords: [...state.conclusionKeywords],
-          actualMicrobes: [...state.actualMicrobes],
-          countedMicrobes: [...state.countedMicrobes],
-          predictions: [...state.predictions],
-          flasksSnapshot: state.flasks.map(f => ({ ...f })),
-          classData
-        };
-
-        state.step = 'report';
-
-        emitLabLog(
-          summary.studentDecision === 'reject' ? '가설기각' : '가설채택',
-          `관찰 근거 판정(${summary.studentDecision === 'accept' ? '초기 가설 채택' : '초기 가설 기각·수정'}, 예측 일치 ${summary.predictionMatchCount}/4건, 핵심어: ${state.conclusionKeywords.slice(0, 4).join('·') || '관찰근거'})`
-        );
-        emitLabLog(
-          '탐구완료',
-          `연구 성과 보고서 제출 완료 (${summary.score}점 · ${grade} · 생물속생설 ${summary.success ? '증명 완료' : '미완료'})`,
-          true
-        );
-
-        showToast('✅ 탐구 로그가 성공적으로 전송되었습니다!');
-        render();
-      }
-
-      function renderReport() {
-        const r = state.report;
-        const gradeColor = r.grade === '수석 연구원' ? '#8b5a2b' : r.grade === '정식 연구원' ? '#1e3a8a' : '#4b5563';
-
-        mainEl.innerHTML = `
-          <div style="display:flex; flex-direction:column; align-items:center; gap:18px;">
-            <div class="report-sheet">
-              <div class="stamp">PASTEUR<br />INSTITUTE<br />APPROVED</div>
-
-              <div class="report-title-box">
-                <h2>연구 성과 보고서</h2>
-                <p>CERTIFICATE OF DEDUCTIVE SCIENTIFIC INQUIRY</p>
-              </div>
-
-              <div class="report-top-grid">
-                <div class="report-kpi">
-                  <div class="k-lbl">최종 부여 연구 등급</div>
-                  <div class="k-val" style="color:${gradeColor};">${r.grade}</div>
-                </div>
-                <div class="report-kpi">
-                  <div class="k-lbl">생물속생설 증명 여부</div>
-                  <div class="k-val" style="color:${r.success ? '#047857' : '#b91c1c'};">
-                    ${r.success ? '✔ 증명 완료' : '✘ 증명 미완료'}
-                  </div>
-                </div>
-                <div class="report-kpi">
-                  <div class="k-lbl">가설 판정 논리성</div>
-                  <div class="k-val" style="color:${r.decisionLogical ? '#047857' : '#b45309'};">
-                    ${r.decisionLogical ? '✔ 타당함' : '⚠ 재검토 필요'}
-                  </div>
-                </div>
-              </div>
-
-              <div class="report-block">
-                <h3>1. 수립한 가설 및 학생의 최종 판정</h3>
-                <p class="hypo-quote"><strong>[초기 가설]</strong> “${r.hypothesisText}”</p>
-                <p class="hypo-quote" style="background:#f4fbf7; border-color:#a7f3d0;">
-                  <strong>[나의 결론 (${r.studentDecision === 'accept' ? '가설 채택' : '가설 기각·수정'})]</strong><br />
-                  ${r.conclusionText}
-                </p>
-                <p style="margin:0; font-size:0.86rem; font-weight:700; color:${r.decisionLogical ? '#047857' : '#b45309'}; font-family:'Pretendard',sans-serif;">
-                  ${r.decisionLogical
-                    ? '✔ 실험 데이터에 근거하여 초기 가설을 논리적으로 판정했습니다. (배양 전 예측 일치: ' + r.predictionMatchCount + '/4구역)'
-                    : '⚠ 관찰된 실험 데이터(무균 S자형 여부)와 선택한 가설 판정이 일치하는지 다시 비교해 보세요.'}
-                </p>
-              </div>
-
-              <div class="report-block" style="overflow-x:auto;">
-                <h3>2. 4구역 예측 · 관찰 데이터 비교</h3>
-                <table class="data-table">
-                  <thead>
-                    <tr>
-                      <th>구역</th>
-                      <th>형태 · 설정 조건</th>
-                      <th>사전 예측</th>
-                      <th>실제 개체 수</th>
-                      <th>관찰 기록</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${r.flasksSnapshot.map((f, idx) => `
-                      <tr>
-                        <td><strong>#${idx + 1}</strong></td>
-                        <td>${f.type === 'straight' ? '일자형' : `S자형(곡률 ${f.curvature}%)`} · ${f.temp}°C / ${f.time}분</td>
-                        <td>${r.predictions[idx] === 'clear' ? '맑음(무균)' : '부패(증식)'}</td>
-                        <td style="font-family:Consolas,monospace; font-weight:700;">${r.actualMicrobes[idx]}마리</td>
-                        <td style="font-family:Consolas,monospace; font-weight:700; color:${r.actualMicrobes[idx] === r.countedMicrobes[idx] ? '#047857' : '#dc2626'};">
-                          ${r.countedMicrobes[idx]}마리
-                        </td>
-                      </tr>
-                    `).join('')}
-                  </tbody>
-                </table>
-              </div>
-
-              <div class="score-summary">
-                <div class="score-head">
-                  <span>종합 평가 점수</span>
-                  <span style="font-size:1.45rem; color:var(--brown-border);">${r.score} / 100점</span>
-                </div>
-                <div class="score-parts">
-                  <div>변인 통제 설계: <strong>${r.designScore} / 30</strong></div>
-                  <div>현미경 정량 관찰: <strong>${r.accuracyScore} / 35</strong></div>
-                  <div>예측·판정·결론: <strong>${r.conclusionScore} / 35</strong></div>
-                </div>
-              </div>
-
-              <div class="class-board">
-                <h3>ℹ️ 전체 연구원 공동 데이터 요약</h3>
-                <div class="class-grid">
-                  <div>
-                    <div class="c-lbl">누적 연구 건수</div>
-                    <div class="c-val">${r.classData.total}건</div>
-                  </div>
-                  <div>
-                    <div class="c-lbl">실험 성공률</div>
-                    <div class="c-val" style="color:#34d399;">${r.classData.successRate}%</div>
-                  </div>
-                  <div>
-                    <div class="c-lbl">평균 정량 관찰 점수</div>
-                    <div class="c-val" style="color:#7dd3fc;">${r.classData.avgAccuracy}점</div>
-                  </div>
-                </div>
-                <p style="text-align:center; font-size:0.75rem; margin:12px 0 0; color:#d4c4a8; opacity:0.85;">
-                  탐구 로그 전송 완료 · 과학은 경쟁이 아닌 협력적 데이터를 통해 진실에 다가갑니다.
-                </p>
-              </div>
-            </div>
-
-            <button class="btn btn-outline" id="btnResetLab">↺ 새로운 다중 탐구 시작하기</button>
-          </div>
-        `;
-
-        document.getElementById('btnResetLab').addEventListener('click', resetLab);
-      }
-
-      function resetLab() {
-        if (state.simTimer) {
-          clearInterval(state.simTimer);
-          state.simTimer = null;
+        state.step = 4;
+        document.getElementById('mainTitle').innerText = TITLES[4];
+        for (let i = 1; i <= 7; i++) {
+          const sec = document.getElementById(`step-${i}`);
+          sec.classList.toggle('hidden', i !== 4);
+          if (i === 4) sec.classList.add('flex');
+          else sec.classList.remove('flex');
+          document.getElementById(`nav-${i}`).classList.toggle('active', i === 4);
         }
-        state.step = 'setup';
-        state.hypothesis = '';
-        state.flasks = createNeutralFlasks();
-        state.predictions = [null, null, null, null];
-        state.simHours = 0;
-        state.simRunning = false;
-        state.actualMicrobes = [0, 0, 0, 0];
-        state.countedMicrobes = [0, 0, 0, 0];
-        state.bugsList = [[], [], [], []];
-        state.clickedSets = [new Set(), new Set(), new Set(), new Set()];
+
+        const timer = setInterval(() => {
+          state.incubProgress = Math.min(72, state.incubProgress + 2);
+          document.getElementById('incubHourText').innerText = state.incubProgress;
+          document.getElementById('incubBar').style.width = `${(state.incubProgress / 72) * 100}%`;
+          drawIncubCanvas();
+
+          if (state.incubProgress >= 72) {
+            clearInterval(timer);
+            state.incubDone = true;
+            const bar = document.getElementById('incubSummaryBar');
+            bar.classList.remove('hidden');
+            bar.classList.add('flex');
+            document.getElementById('incubMatchText').innerHTML =
+              `✅ 72시간 배양 완료! 사전 예측 일치율: <strong>${state.predictionMatchCount} / 4구역</strong> · 이제 현미경으로 각 구역의 미생물 개체 수를 정량 측정하세요.`;
+            emitLabLog('배양완료', `72시간 배양 완료 (사전 예측 ${state.predictionMatchCount}/4구역 일치)`);
+            updateStepDonePills();
+          }
+        }, 48);
+      };
+
+      function drawSingleFlask(ctx, cx, baseY, z, progressRatio, isBroken = false, extraDecay = 0) {
+        ctx.save();
+        // 플라스크 유리 몸통 (둥근 바닥)
+        const R = 52;
+        const bodyY = baseY - R;
+
+        // 배양액 색상 (맑은 황금빛 -> 부패 시 혼탁한 녹갈색)
+        const decayFactor = isBroken ? extraDecay : (z.isSterile ? 0 : progressRatio);
+        const r = Math.round(245 - decayFactor * 115);
+        const g = Math.round(195 - decayFactor * 45);
+        const b = Math.round(66 + decayFactor * 10);
+
+        // 배양액 채우기 (하단 반원 영역)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, bodyY, R - 4, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${0.78 + decayFactor * 0.18})`;
+        ctx.fillRect(cx - R, bodyY + 4, R * 2, R);
+
+        // 부패 시 혼탁 입자
+        if (decayFactor > 0.2) {
+          ctx.fillStyle = `rgba(180, 230, 120, ${decayFactor * 0.65})`;
+          for (let k = 0; k < Math.floor(decayFactor * 22); k++) {
+            const px = cx - 36 + ((k * 29) % 72);
+            const py = bodyY + 12 + ((k * 17) % 34);
+            ctx.beginPath(); ctx.arc(px, py, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // 플라스크 외곽선
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.85)';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, bodyY, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 목 그리기
+        ctx.beginPath();
+        if (isBroken) {
+          // 부러진 짧은 톱니 목
+          ctx.moveTo(cx - 10, bodyY - R + 2);
+          ctx.lineTo(cx - 10, bodyY - R - 26);
+          ctx.lineTo(cx - 4, bodyY - R - 20);
+          ctx.lineTo(cx + 3, bodyY - R - 28);
+          ctx.lineTo(cx + 10, bodyY - R - 21);
+          ctx.lineTo(cx + 10, bodyY - R + 2);
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        } else if (z.neck === 'straight') {
+          ctx.moveTo(cx - 10, bodyY - R + 2);
+          ctx.lineTo(cx - 10, bodyY - R - 78);
+          ctx.moveTo(cx + 10, bodyY - R + 2);
+          ctx.lineTo(cx + 10, bodyY - R - 78);
+          ctx.stroke();
+        } else {
+          // S자 백조목
+          const bend = (z.curve / 100) * 46;
+          ctx.lineWidth = 9;
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx, bodyY - R + 2);
+          ctx.bezierCurveTo(cx, bodyY - R - 50, cx + 28, bodyY - R - 60, cx + 48, bodyY - R - 30 + bend * 0.7);
+          ctx.bezierCurveTo(cx + 66, bodyY - R + bend * 0.9, cx + 82, bodyY - R - 36, cx + 92, bodyY - R - 46);
+          ctx.stroke();
+
+          // 굴곡부 먼지·미생물 포집 표현 (곡률 높을 때)
+          if (z.curve >= 80 && progressRatio > 0.25) {
+            ctx.fillStyle = '#f59e0b';
+            ctx.beginPath();
+            ctx.arc(cx + 55, bodyY - R - 4 + bend * 0.48, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 10px Noto Sans KR';
+            ctx.textAlign = 'center';
+            ctx.fillText('먼지 포집', cx + 56, bodyY - R + 12 + bend * 0.48);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawIncubCanvas() {
+        const canvas = document.getElementById('incubCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const ratio = state.incubProgress / 72;
+        state.zones.forEach((z, idx) => {
+          const cx = 130 + idx * 230;
+          drawSingleFlask(ctx, cx, 245, z, ratio, false, 0);
+
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#e2e8f0';
+          ctx.font = 'bold 14px Noto Sans KR';
+          ctx.fillText(`구역 #${z.id} (${z.neck === 'swan' ? 'S자' : '일자'})`, cx, 274);
+
+          ctx.font = '11px Noto Sans KR';
+          ctx.fillStyle = '#94a3b8';
+          ctx.fillText(`${z.temp}°C · ${z.time}분${z.neck === 'swan' ? ` · 곡률${z.curve}%` : ''}`, cx, 293);
+
+          if (state.incubProgress >= 72) {
+            ctx.font = 'bold 12px Noto Sans KR';
+            ctx.fillStyle = z.isSterile ? '#34d399' : '#fbbf24';
+            ctx.fillText(z.isSterile ? '✨ 맑음 (무균 유지)' : '🦠 탁함 (부패 발생)', cx, 314);
+          }
+        });
+      }
+
+      // =========================================================
+      // STEP 5: 현미경 정량 관찰
+      // =========================================================
+      function renderMicroscopeUI() {
+        const tabs = document.getElementById('microZoneTabs');
+        tabs.innerHTML = state.zones.map((z, i) => `
+          <button type="button" onclick="selectMicroZone(${i})"
+                  class="flex-1 py-2 rounded-lg text-xs font-bold border transition ${state.activeMicroZone === i ? 'bg-teal-600 border-teal-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'}">
+            구역 #${z.id}
+          </button>
+        `).join('');
+
+        const curZ = state.zones[state.activeMicroZone];
+        document.getElementById('microZoneMeta').innerText =
+          `구역 #${curZ.id} 시야 (${curZ.neck === 'swan' ? `S자·곡률${curZ.curve}%` : '일자형'} · ${curZ.temp}°C · ${curZ.time}분)`;
+
+        const rows = document.getElementById('microInputRows');
+        rows.innerHTML = state.zones.map((z, i) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border ${state.activeMicroZone === i ? 'border-teal-500 bg-teal-950/30' : 'border-slate-700 bg-slate-900/70'}">
+            <div class="text-xs">
+              <strong class="text-white text-sm">구역 #${z.id}</strong>
+              <span class="text-slate-400 ml-1.5">${z.neck === 'swan' ? `S자(${z.curve}%)` : '일자형'} · ${z.temp}°C · ${z.time}분</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="selectMicroZone(${i})" class="text-xs bg-slate-800 hover:bg-slate-700 px-2.5 py-1.5 rounded text-teal-300 font-bold">시야 보기</button>
+              <input type="number" min="0" max="50" value="${z.studentCount}" placeholder="마리 수"
+                     oninput="updateMicroInput(${i}, this.value)"
+                     class="w-24 p-1.5 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-center font-bold text-sm" />
+              <span class="text-xs text-slate-400">마리</span>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      window.selectMicroZone = function (idx) {
+        state.activeMicroZone = idx;
+        renderMicroscopeUI();
+      };
+
+      window.updateMicroInput = function (idx, val) {
+        state.zones[idx].studentCount = val;
+      };
+
+      window.toggleMicroPause = function () {
+        state.microPaused = !state.microPaused;
+        document.getElementById('btnPauseMicro').innerText = state.microPaused ? '▶ 움직임 재개' : '⏸ 일시정지해서 세기';
+      };
+
+      window.autoFillMicroscopeDemo = function () {
+        state.zones.forEach(z => { z.studentCount = String(z.actualCount); });
+        renderMicroscopeUI();
+        showToast('⚡ 4구역 현미경 정량 개체 수가 입력되었습니다. [채점 및 기록]을 눌러주세요.');
+      };
+
+      window.verifyMicroscopeCounts = function () {
+        if (state.zones.some(z => z.studentCount === '' || isNaN(Number(z.studentCount)))) {
+          showToast('4구역 모두 관찰한 미생물 개체 수를 입력해 주세요.', true);
+          return;
+        }
+        let diffSum = 0;
+        state.zones.forEach(z => {
+          diffSum += Math.abs(Number(z.studentCount) - z.actualCount);
+        });
+        state.totalDiff = diffSum;
+        state.accuracyScore = Math.max(0, Math.round(35 - diffSum * 2.5));
+        state.microVerified = true;
+
+        const box = document.getElementById('microCheckResult');
+        box.className = 'p-3.5 rounded-xl text-sm leading-relaxed ' + (diffSum <= 3
+          ? 'bg-emerald-950/60 border border-emerald-500 text-emerald-100'
+          : 'bg-amber-950/60 border border-amber-500 text-amber-100');
+        box.innerHTML = `
+          <strong>📊 현미경 정량화 채점 완료:</strong> 총 오차 <strong>${diffSum}마리</strong> · 정량 정확도 <strong>${state.accuracyScore} / 35점</strong><br />
+          <span class="text-xs opacity-90">실제 개체 수 — ${state.zones.map(z => `#${z.id}: ${z.actualCount}마리`).join(' / ')}</span>
+        `;
+        box.classList.remove('hidden');
+        document.getElementById('btnGoStep6').disabled = false;
+        emitLabLog('정량관찰', `현미경 4개 시야 정량화 완료 (총 오차 ${diffSum}마리, 정확도 ${state.accuracyScore}/35점)`);
+        updateStepDonePills();
+      };
+
+      function drawMicroscopeCanvas() {
+        const canvas = document.getElementById('microCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const z = state.zones[state.activeMicroZone];
+        const grad = ctx.createRadialGradient(160, 160, 15, 160, 160, 160);
+        grad.addColorStop(0, z.isSterile ? '#0f2933' : '#1b2e22');
+        grad.addColorStop(1, '#040914');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 320, 320);
+
+        // 현미경 눈금 십자선
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(160, 0); ctx.lineTo(160, 320); ctx.moveTo(0, 160); ctx.lineTo(320, 160); ctx.stroke();
+
+        // 미생물 렌더링
+        z.microbes.forEach(m => {
+          if (!state.microPaused) {
+            m.x += m.vx; m.y += m.vy; m.rot += 0.02;
+            const d = Math.hypot(m.x - 160, m.y - 160);
+            if (d > 130) { m.vx *= -1; m.vy *= -1; }
+          }
+          ctx.save();
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.rot);
+          ctx.fillStyle = '#a3e635';
+          ctx.strokeStyle = '#ecfccb';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(-9, -4, 18, 8, 4);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        if (z.actualCount === 0) {
+          ctx.fillStyle = 'rgba(110, 231, 183, 0.75)';
+          ctx.font = 'bold 13px Noto Sans KR';
+          ctx.textAlign = 'center';
+          ctx.fillText('미생물 관찰되지 않음 (무균)', 160, 156);
+        }
+      }
+
+      // =========================================================
+      // STEP 6 (신규): 무균 S자 플라스크 목 부러뜨리기 반증 실험
+      // =========================================================
+      function getSterileSampleZone() {
+        const found = state.zones.find(z => z.isSterile);
+        if (found) return { zone: found, isFallback: false };
+        return {
+          zone: { id: '표준', neck: 'swan', temp: 100, time: 10, curve: 90, isSterile: true },
+          isFallback: true
+        };
+      }
+
+      function initBreakStageUI() {
+        const { zone, isFallback } = getSterileSampleZone();
+        document.getElementById('step6SampleNote').innerText = isFallback
+          ? '※ 2단계 설계에 무균 S자 플라스크가 없어 파스퇴르 표준 무균 S자 시료(100°C·10분·곡률 90%)를 불러왔습니다.'
+          : `※ 방금 무균(0마리)으로 확인된 나의 구역 #${zone.id} S자 플라스크로 추가 반증 실험을 진행합니다.`;
+        drawBreakCanvas();
+      }
+
+      window.selectBreakPrediction = function (pred, btnEl) {
+        state.breakPrediction = pred;
+        state.breakPredCorrect = (pred === 'will_decay');
+        document.querySelectorAll('#breakPoeBox .choice-card').forEach(c => c.classList.remove('selected'));
+        btnEl.classList.add('selected');
+        document.getElementById('btnExecuteBreak').disabled = false;
+        emitLabLog('결과예측', `목 부러뜨리기 반증 실험 사전 예측: “${pred === 'will_decay' ? '외부 미생물 유입으로 부패할 것' : '영양 변질로 여전히 맑을 것'}”`);
+      };
+
+      window.executeNeckBreak = function () {
+        if (state.breakPhase !== 'idle') return;
+        state.breakPhase = 'breaking';
+        state.breakProgress = 0;
+        document.getElementById('btnExecuteBreak').disabled = true;
+
+        // 낙하하는 공기 중 미생물 입자 생성
+        state.breakAirDust = Array.from({ length: 18 }, (_, i) => ({
+          x: 472 + (Math.random() - 0.5) * 18,
+          y: 40 + i * 7,
+          vy: 1.5 + Math.random() * 1.4
+        }));
+
+        const timer = setInterval(() => {
+          state.breakProgress = Math.min(24, state.breakProgress + 0.8);
+          state.breakAirDust.forEach(p => {
+            if (p.y < 235) p.y += p.vy * 2.2;
+          });
+          document.getElementById('breakStatusDesc').innerHTML =
+            `🔨 유리관 목 절단 완료! 외부 공기·먼지 직접 유입 후 추가 배양 중: <strong class="text-rose-300">${Math.round(state.breakProgress)} / 24시간</strong>`;
+          drawBreakCanvas();
+
+          if (state.breakProgress >= 24) {
+            clearInterval(timer);
+            state.breakPhase = 'done';
+            state.neckBreakTested = true;
+            document.getElementById('btnGoStep7').disabled = false;
+            document.getElementById('breakStatusDesc').innerHTML =
+              `🦠 목 절단 후 24시간 경과: 맑았던 배양액이 급속 혼탁·부패함! (현미경 관찰 개체 수: <strong class="text-rose-400">0마리 → 24마리 급증</strong>)`;
+
+            const insight = document.getElementById('breakInsightBox');
+            insight.innerHTML = `
+              <strong>🎯 결정적 반증 성공!</strong> 내 사전 예측(${state.breakPredCorrect ? '<span class="text-emerald-300">적중</span>' : '<span class="text-amber-300">실험으로 교정</span>'})과 비교해 보세요.<br />
+              목을 부러뜨리자마자 맑았던 배양액이 하루 만에 썩어버렸습니다. 즉, <strong>100°C로 끓인 고깃국물의 영양분은 멀쩡했고 산소도 문제없었으며, 오직 S자 유리관이 외부 미생물 유입만 막고 있었음</strong>이 완벽히 증명되었습니다!
+            `;
+            insight.classList.remove('hidden');
+            emitLabLog('추가반증', `무균 S자 플라스크 목 부러뜨리기 후 24시간 만에 부패 확인 → 산소 차단·영양 변질 반론 완전 반증`);
+            updateStepDonePills();
+            showToast('🔨 추가 반증 실험 완료! 이제 7단계 최종 결론으로 이동하세요.');
+          }
+        }, 65);
+      };
+
+      function drawBreakCanvas() {
+        const canvas = document.getElementById('breakCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const { zone } = getSterileSampleZone();
+        const isBroken = state.breakPhase !== 'idle';
+        const decayRatio = state.breakProgress / 24;
+
+        // 좌측: 절단 전 기준 비교 (S자 유지)
+        drawSingleFlask(ctx, 220, 250, zone, 1, false, 0);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#6ee7b7';
+        ctx.font = 'bold 13px Noto Sans KR';
+        ctx.fillText('비교: S자 목 유지 시', 220, 282);
+        ctx.fillStyle = '#94a3b8'; ctx.font = '11px Noto Sans KR';
+        ctx.fillText('72h + 24h 경과해도 무균(0마리)', 220, 300);
+
+        // 화살표
+        ctx.fillStyle = '#64748b'; ctx.font = 'bold 24px Arial';
+        ctx.fillText('➔', 355, 195);
+
+        // 중앙: 목 부러뜨리기 실험 대상
+        drawSingleFlask(ctx, 480, 250, zone, 1, isBroken, decayRatio);
+        if (isBroken) {
+          // 부러져 떨어져 나간 유리관 조각 표현
+          ctx.save();
+          ctx.translate(615, 220);
+          ctx.rotate(0.45);
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-25, 0);
+          ctx.bezierCurveTo(-5, -24, 15, 24, 38, -10);
+          ctx.stroke();
+          ctx.restore();
+          ctx.fillStyle = '#94a3b8'; ctx.font = '11px Noto Sans KR';
+          ctx.fillText('절단된 S자 유리관', 620, 256);
+
+          // 떨어지는 외부 미생물
+          state.breakAirDust.forEach(p => {
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.arc(p.x, p.y, 2.8, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        ctx.fillStyle = isBroken ? '#fda4af' : '#bae6fd';
+        ctx.font = 'bold 13px Noto Sans KR';
+        ctx.fillText(isBroken ? `목 절단 후 ${Math.round(state.breakProgress)}시간 경과` : '실험 대상: 무균 S자 플라스크', 480, 282);
+        ctx.fillStyle = isBroken && decayRatio >= 0.8 ? '#fbbf24' : '#94a3b8';
+        ctx.font = '11px Noto Sans KR';
+        ctx.fillText(isBroken ? (decayRatio >= 0.8 ? '외부 미생물 유입 → 급속 부패!' : '공기 중 미생물 낙하 중...') : '버튼을 눌러 목을 부러뜨려 보세요', 480, 300);
+
+        // 우측: 상태 요약 카드 (캔버스 내)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.fillRect(725, 70, 205, 190);
+        ctx.strokeStyle = isBroken && decayRatio >= 1 ? '#f43f5e' : '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(725, 70, 205, 190);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 13px Noto Sans KR';
+        ctx.fillText('📌 반증 포인트 점검', 742, 100);
+        ctx.font = '11px Noto Sans KR';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('• 끓인 배양액의 영양 상태:', 742, 130);
+        ctx.fillStyle = isBroken && decayRatio >= 1 ? '#6ee7b7' : '#94a3b8';
+        ctx.fillText(isBroken && decayRatio >= 1 ? '  → 정상 (미생물 잘 증식함!)' : '  → 검증 대기 중', 742, 148);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('• S자 목이 막았던 것:', 742, 182);
+        ctx.fillStyle = isBroken && decayRatio >= 1 ? '#fde047' : '#94a3b8';
+        ctx.fillText(isBroken && decayRatio >= 1 ? '  → 산소가 아닌 외부 미생물!' : '  → 검증 대기 중', 742, 200);
+
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('• 미생물 개체 수 변화:', 742, 232);
+        ctx.fillStyle = isBroken && decayRatio >= 1 ? '#fb7185' : '#6ee7b7';
+        ctx.font = 'bold 12px Consolas, monospace';
+        ctx.fillText(`  0 → ${Math.round(decayRatio * 24)}마리`, 742, 250);
+      }
+
+      // =========================================================
+      // STEP 7: 가설 채택/기각 판정 & 결론 서술
+      // =========================================================
+      function renderReportUI() {
+        const tbody = document.getElementById('reportTableBody');
+        tbody.innerHTML = state.zones.map(z => `
+          <tr class="bg-slate-900/60">
+            <td class="p-2 border border-slate-700 font-bold text-teal-300">#${z.id}</td>
+            <td class="p-2 border border-slate-700">${z.neck === 'swan' ? `S자(곡률${z.curve}%)` : '일자형'} · ${z.temp}°C · ${z.time}분</td>
+            <td class="p-2 border border-slate-700">${z.prediction === 'sterile' ? '무균' : '부패'}</td>
+            <td class="p-2 border border-slate-700 font-bold ${z.isSterile ? 'text-emerald-300' : 'text-amber-300'}">${z.isSterile ? '무균 유지' : '부패'}</td>
+            <td class="p-2 border border-slate-700 font-mono">${z.studentCount}마리 <span class="text-slate-400">(실제 ${z.actualCount})</span></td>
+          </tr>
+        `).join('') + `
+          <tr class="bg-purple-950/35">
+            <td class="p-2 border border-slate-700 font-bold text-purple-300">추가</td>
+            <td class="p-2 border border-slate-700">무균 S자 플라스크 목 부러뜨리기</td>
+            <td class="p-2 border border-slate-700">${state.breakPrediction === 'will_decay' ? '부패' : '무균'}</td>
+            <td class="p-2 border border-slate-700 font-bold text-rose-300">24h 내 급속 부패</td>
+            <td class="p-2 border border-slate-700 font-mono text-rose-300">0 → 24마리</td>
+          </tr>
+        `;
+        document.getElementById('reportHypoText').innerText = `“${state.hypothesisText}”`;
+      }
+
+      window.selectDecision = function (dec, btnEl) {
+        state.studentDecision = dec;
+        document.querySelectorAll('#decisionGrid .choice-card').forEach(c => c.classList.remove('selected'));
+        btnEl.classList.add('selected');
+
+        const isLogical = (state.hypothesisCorrect && dec === 'accept') || (!state.hypothesisCorrect && dec === 'reject');
+        state.decisionLogical = isLogical;
+        const hint = document.getElementById('decisionHint');
+        hint.classList.remove('hidden');
+        if (isLogical) {
+          hint.className = 'mt-2 text-xs font-bold text-emerald-300';
+          hint.innerText = state.hypothesisCorrect
+            ? '✔ 실험 데이터와 일치하는 타당한 가설 채택 판정입니다.'
+            : '✔ 반례 데이터를 근거로 초기 가설을 객관적으로 기각·수정한 과학적 태도가 매우 우수합니다!';
+        } else {
+          hint.className = 'mt-2 text-xs font-bold text-amber-300';
+          hint.innerText = 'ℹ️ 위 표의 무균 실험군(0마리) 및 목 부러뜨리기 후 부패 결과를 초기 가설과 다시 대조해 보세요.';
+        }
+      };
+
+      window.fillDemoConclusion = function () {
+        const targetDec = state.hypothesisCorrect ? 'accept' : 'reject';
+        const btn = document.querySelector(`#decisionGrid .choice-card[data-dec="${targetDec}"]`);
+        if (btn) selectDecision(targetDec, btn);
+
+        document.getElementById('conclusionTextarea').value = state.hypothesisCorrect
+          ? '대조군(일자형)과 불완전 멸균·저곡률 비교군에서는 미생물이 증식했으나, 100°C·10분 멸균 및 곡률 90%로 외부 유입을 차단한 S자형 실험군에서는 0마리가 관찰되었다. 또한 맑게 유지된 S자 플라스크의 목을 부러뜨리자 24시간 만에 부패했으므로, 산소 차단이나 배양액 변질이 아니라 외부 미생물의 유입 차단이 핵심 원인임을 확인해 초기 가설을 채택하였다.'
+          : '초기 가설과 달리 100°C·10분 멸균 및 곡률 90% S자형 실험군에서는 미생물이 0마리인 반례가 확인되었고, 그 플라스크의 목을 부러뜨려 외부 공기와 먼지가 직접 닿게 하자 24시간 만에 24마리로 급증하며 부패하였다. 따라서 기존 가설을 기각하고 미생물은 외부에서 유입된다는 생물속생설로 결론을 수정하였다.';
+      };
+
+      window.submitFinalReport = function () {
+        const text = document.getElementById('conclusionTextarea').value.trim();
+        if (!state.studentDecision) {
+          showToast('1번 가설 채택 또는 기각 판정을 먼저 선택해 주세요.', true);
+          return;
+        }
+        if (text.length < 25) {
+          showToast('2번 관찰 근거 결론 서술을 25자 이상 구체적으로 작성해 주세요.', true);
+          return;
+        }
+
+        const kwPool = ['대조군', '실험군', '멸균', '곡률', '유입', '차단', '부러뜨리', '반례', '산소', '자연발생', '생물속생설', '기각', '채택'];
+        const matched = kwPool.filter(k => text.includes(k));
+        state.conclusionText = text;
+        state.conclusionKeywords = matched;
+        state.conclusionScore = Math.min(35, (state.decisionLogical ? 15 : 5) + Math.min(20, matched.length * 4));
+        state.completed = true;
+
+        const finalScore = computeTotalScore();
+        const cat = state.studentDecision === 'reject' ? '가설기각' : '가설채택';
+        emitLabLog(cat, `가설 판정(${state.decisionLogical ? '타당' : '검토'}) 및 목 부러뜨리기 반증 포함 결론 서술 완료 · ${getGrade(finalScore)}(${finalScore}점)`, true);
+
+        const banner = document.getElementById('finalReportBanner');
+        banner.innerHTML = `
+          <strong>✅ 최종 연구 보고서와 탐구 로그가 성공적으로 전송되었습니다!</strong><br />
+          • 종합 수행 점수: <strong>${finalScore}점 (${getGrade(finalScore)})</strong> · 변인 설계 ${state.designScore}/30 · 현미경 정량 ${state.accuracyScore}/35 · 결론 ${state.conclusionScore}/35 + 반증 보너스<br />
+          • 추출된 핵심 과학어: <strong>${matched.join(', ') || '일반 서술'}</strong> · 누적 탐구 로그 <strong>${state.logs.length}건</strong>
+        `;
+        banner.classList.remove('hidden');
+        updateStepDonePills();
+        showToast('✅ 최종 연구 보고서가 전송되었습니다!');
+      };
+
+      window.resetAllLab = function () {
+        state.step = 1;
+        state.hypoId = '';
+        state.hypothesisText = '';
+        state.hypothesisCorrect = false;
+        state.zones = createDefaultZones();
+        state.designScore = 0;
+        state.incubDone = false;
+        state.incubProgress = 0;
+        state.microVerified = false;
+        state.breakPrediction = '';
+        state.breakPhase = 'idle';
+        state.breakProgress = 0;
+        state.neckBreakTested = false;
         state.studentDecision = '';
         state.conclusionText = '';
         state.conclusionKeywords = [];
-        state.designAdjustCount = 0;
-        state.report = null;
+        state.conclusionScore = 0;
+        state.completed = false;
         state.logs = [];
-        logCountEl.innerText = '0';
-        emitLabLog('탐구시작', '1-2-2 파스퇴르 연역적 탐구 새 세션 시작');
-        render();
+        logCountNum.innerText = '0';
+        document.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+        document.getElementById('btnStep1Next').disabled = true;
+        document.getElementById('btnGoStep6').disabled = true;
+        document.getElementById('btnExecuteBreak').disabled = true;
+        document.getElementById('btnGoStep7').disabled = true;
+        document.getElementById('breakInsightBox').classList.add('hidden');
+        document.getElementById('finalReportBanner').classList.add('hidden');
+        document.getElementById('microCheckResult').classList.add('hidden');
+        document.getElementById('conclusionTextarea').value = '';
+        goStep(1);
+        emitLabLog('탐구시작', '1-2-2 파스퇴르 연역적 탐구 실험실 초기화');
+      };
+
+      function animate() {
+        if (state.step === 5) drawMicroscopeCanvas();
+        if (state.step === 6 && state.breakPhase === 'idle') drawBreakCanvas();
+        requestAnimationFrame(animate);
       }
 
       window.addEventListener('message', (event) => {
@@ -1631,7 +1396,7 @@
       });
 
       emitLabLog('탐구시작', '1-2-2 파스퇴르 연역적 탐구 실험실 접속');
-      render();
+      animate();
     })();
   </script>
 </body>
