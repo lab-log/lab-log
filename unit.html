@@ -197,7 +197,7 @@
     <section id="stage-2" class="hidden flex-col gap-3.5">
       <div class="glass-card p-3.5 bg-sky-950/30 border-sky-700/50 flex flex-wrap justify-between items-center gap-2">
         <p class="text-xs sm:text-sm text-sky-100 m-0">
-          🛰️ <strong>1999년 NASA 화성 기후 궤도선 실화 재현:</strong> 목표 진입 고도는 <strong>1,000 m</strong>입니다. 그러나 연구팀 A는 <strong>미터(m)</strong>로, 연구팀 B는 <strong>야드(yd)</strong>로 추력 데이터를 입력했습니다!
+          🛰️ <strong>화성 탐사선 단위 불일치 모의실험 (1999년 NASA 화성 기후 궤도선 사고 모티브):</strong> 실제 사고는 추력 충격량 단위(lbf·s vs N·s) 혼용으로 발생했습니다. 여기서는 이해를 돕기 위해 목표 진입 고도 <strong>1,000 m</strong>에 팀 A는 <strong>미터(m)</strong>, 팀 B는 <strong>야드(yd)</strong>를 입력한 상황으로 단순화해 재현합니다.
         </p>
         <span class="text-xs font-mono bg-slate-900 border border-slate-700 px-2.5 py-1 rounded text-amber-300">환산 기준: 1 yd = 0.9144 m</span>
       </div>
@@ -221,13 +221,13 @@
         <!-- 단계 B: 1차 폭발 후 오차 분석 & SI 단위 통일 교정 -->
         <div id="s2FixPanel" class="hidden flex-col gap-3 bg-slate-900/90 border border-sky-600/60 rounded-xl p-4">
           <div class="text-xs sm:text-sm text-amber-200 leading-relaxed">
-            💥 <strong>사고 원인 분석:</strong> 팀 B가 입력한 <code>1,000 yd</code>는 SI 단위로 환산 시 실제 <strong>914.4 m</strong>에 불과해 목표(1,000 m)보다 <strong>85.6 m (약 8.6%)</strong> 낮게 진입하면서 대기 마찰로 소실되었습니다!
+            💥 <strong>사고 원인 분석:</strong> 팀 B가 입력한 <code>1,000 yd</code>는 미터(m)로 환산 시 목표 진입 고도(1,000 m)보다 낮아 대기 마찰로 소실되었습니다! 우측 상단 환산 기준(<code>1 yd = 0.9144 m</code>)으로 실제 미터 값을 직접 계산해 입력하고 단위를 통일하세요.
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
             <div>
               <label class="block text-xs font-bold text-slate-300 mb-1">1) 팀 B가 잘못 입력했던 1,000 yd의 실제 미터(m) 환산값</label>
-              <input type="number" step="0.1" id="marsConvertInput" placeholder="예: 914.4"
+              <input type="number" step="0.1" id="marsConvertInput" placeholder="환산값 입력 (m)"
                      class="w-full p-2.5 rounded-lg bg-slate-950 border border-slate-600 text-white font-mono text-sm font-bold" />
             </div>
             <div>
@@ -298,12 +298,12 @@
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs sm:text-sm">
             <div>
               <label class="block font-bold text-amber-950 mb-1">1) 횡령한 비단 1.5자의 SI 길이 (m)</label>
-              <input type="number" step="0.01" id="inputSilkM" placeholder="예: 0.45"
+              <input type="number" step="0.01" id="inputSilkM" placeholder="숫자 입력 (m)"
                      class="w-full p-2 rounded border-2 border-amber-800/50 bg-white font-mono font-bold text-slate-900" />
             </div>
             <div>
               <label class="block font-bold text-amber-950 mb-1">2) 횡령한 쌀 5되의 SI 질량 (kg)</label>
-              <input type="number" step="0.1" id="inputRiceKg" placeholder="예: 9.0"
+              <input type="number" step="0.1" id="inputRiceKg" placeholder="숫자 입력 (kg)"
                      class="w-full p-2 rounded border-2 border-amber-800/50 bg-white font-mono font-bold text-slate-900" />
             </div>
             <div>
@@ -762,7 +762,7 @@
         const errEl = document.getElementById('s2ErrorMsg');
 
         if (isNaN(val) || Math.abs(val - 914.4) > 1.0) {
-          errEl.innerText = '⚠️ 1,000 yd × 0.9144 m/yd 계산값을 정확히 입력해 주세요. (예: 914.4)';
+          errEl.innerText = '⚠️ 1,000 yd × 0.9144 m/yd 계산값을 소수 첫째 자리까지 정확히 입력해 주세요.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -850,12 +850,12 @@
             ctx2.font = '72px Arial';
             ctx2.fillText('💥', shipX, shipY);
             drawSpeechBubble(ctx2, '아니! 왜 고도가 낮아 추락한 거야?!', 130, 290, '#fee2e2');
-            drawSpeechBubble(ctx2, '난 야드(914.4m)였고 넌 미터(1,000m)였어?!', 310, 290, '#fef3c7');
+            drawSpeechBubble(ctx2, '난 야드(yd)였고 넌 미터(m)였어?!', 310, 290, '#fef3c7');
             if (!state.marsFailDone) {
               state.marsFailDone = true;
               document.getElementById('s2FixPanel').classList.remove('hidden');
               document.getElementById('s2FixPanel').classList.add('flex');
-              showToast('💥 단위 불일치(85.6m 오차)로 탐사선이 소실되었습니다! 아래에서 단위를 통일하세요.', true);
+              showToast('💥 단위 불일치로 진입 고도가 낮아 탐사선이 소실되었습니다! 아래에서 단위를 환산·통일하세요.', true);
             }
           } else {
             ctx2.font = '42px Arial';
