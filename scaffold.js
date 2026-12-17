@@ -211,6 +211,8 @@
     { match: '데모 답안', label: '⚡ 시연용 자동 입력' },
     { match: '정답 배치', label: '⚡ 시연용 자동 입력 (배치)' },
     { match: '예시 논증 채우기', label: '⚡ 시연용 자동 입력 (논증)' },
+    { match: '표본 일괄 수집', label: '⚡ 시연용 자동 입력 (5섬 표집)' },
+    { match: '분석 자동 완료', label: '⚡ 시연용 자동 입력 (산점도·노이즈)' },
     { match: '예시 답안 입력', label: '⚡ 시연용 자동 입력 (논증)' },
     { match: '권장 설계 적용', label: '⚡ 시연용 자동 입력 (설계)' },
     { match: '정량 자동 입력', label: '⚡ 시연용 자동 입력 (정량)' },
@@ -358,7 +360,7 @@
       keywords: ['도시화', '열섬', '북반구', '중위도', '대륙', '비열'],
       starters: [
         '한반도는 급속한 ____로 인한 열섬 현상과 바다보다 비열이 작은 ____ 대륙에 위치한 특성 때문에 전 세계보다 ____배 가파르게 상승한다.',
-        '실측 자료 비교 결과, 한반도 기온 상승(+2.8°C)이 빠른 까닭은 ____ 요인과 ____ 특성이 함께 작용했기 때문이다.'
+        '실측 자료 비교 결과, 한반도 기온 상승(+____°C)이 빠른 까닭은 ____ 요인과 ____ 특성이 함께 작용했기 때문이다.'
       ]
     },
     policyEssayInput: {
@@ -487,6 +489,7 @@
   // 4. 오답 · 미흡 시 단계별 스캐폴딩 힌트
   // =========================================================
   const errCounts = (window.__llErrCounts = window.__llErrCounts || {});
+  const errLastBump = (window.__llErrLastBump = window.__llErrLastBump || {});
 
   const ERROR_RULES = [
     // 1-1-1 천동설·지동설
@@ -634,8 +637,11 @@
     const isNewNode = rule.isDynamic && !el.dataset.llErrSeen;
     if (isNewNode) el.dataset.llErrSeen = '1';
 
-    if (bumpCount || (!wasActive && !rule.isDynamic) || isNewNode) {
+    const now = Date.now();
+    const shouldBump = bumpCount || (!wasActive && !rule.isDynamic) || isNewNode;
+    if (shouldBump && (now - (errLastBump[rule.id] || 0) > 300)) {
       errCounts[rule.id] = (errCounts[rule.id] || 0) + 1;
+      errLastBump[rule.id] = now;
     }
     el.dataset.llErrActive = '1';
 
