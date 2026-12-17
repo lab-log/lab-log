@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>비글호의 탐험 일지: 핀치새 부리의 비밀</title>
+  <title>비글호의 탐험 일지: 핀치새 부리의 비밀 (1-2-1 귀납적 추론)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&family=Noto+Serif+KR:wght@700;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700;900&family=Noto+Serif+KR:wght@700;900&display=swap');
     body {
       font-family: 'Noto Sans KR', sans-serif;
       background-color: #fdf6e3;
@@ -19,8 +19,8 @@
     }
     .grid-paper {
       background-image:
-        linear-gradient(to right, rgba(226, 209, 179, 0.45) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(226, 209, 179, 0.45) 1px, transparent 1px);
+        linear-gradient(to right, rgba(226, 209, 179, 0.5) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 209, 179, 0.5) 1px, transparent 1px);
       background-size: 20px 20px;
     }
     .dot-pattern {
@@ -34,14 +34,36 @@
     .finch-flying { animation: finchFloat 0.9s ease-in-out infinite; }
     .point-tooltip { display: none; }
     .scatter-point:hover .point-tooltip { display: block; }
+
+    .lablog-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+      box-shadow: 0 0 6px #10b981; display: inline-block; animation: pulseDot 1.6s infinite;
+    }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .toast-box {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      z-index: 200; padding: 11px 22px; border-radius: 999px;
+      font-size: 0.88rem; font-weight: 700; display: none;
+      box-shadow: 0 10px 25px rgba(62, 39, 35, 0.35);
+    }
+    .toast-box.show { display: block; animation: fadeDrop 0.25s ease; }
+    @keyframes fadeDrop { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
   </style>
 </head>
-<body class="min-h-screen pb-8 selection:bg-[#d2b48c] selection:text-white">
+<body class="min-h-screen pb-10 selection:bg-[#d2b48c] selection:text-white">
 
-  <nav class="bg-[#3e2723] text-[#fdfaf3] px-5 py-3.5 shadow-md flex justify-between items-center">
-    <div class="flex items-center gap-2 font-serif-kr font-bold text-lg sm:text-xl">
-      <span class="text-[#d2b48c]">📖</span>
-      <span>비글호 탐험 일지 <span class="text-xs sm:text-sm font-normal text-gray-300 ml-1">1-2-1 귀납적 추론</span></span>
+  <div id="toastBox" class="toast-box bg-emerald-800 text-white border border-emerald-400"></div>
+
+  <nav class="bg-[#3e2723] text-[#fdfaf3] px-5 py-3.5 shadow-md flex flex-wrap justify-between items-center gap-3">
+    <div class="flex items-center gap-2.5 flex-wrap">
+      <span class="text-[#d2b48c] text-xl">📖</span>
+      <span class="font-serif-kr font-bold text-lg sm:text-xl">비글호 탐험 일지</span>
+      <span class="text-xs sm:text-sm text-amber-200/90">1-2-1 귀납적 추론</span>
+      <span class="inline-flex items-center gap-1.5 bg-black/35 border border-emerald-400/50 px-2.5 py-0.5 rounded-full text-xs font-bold text-emerald-200">
+        <span class="lablog-dot"></span>
+        LabLog 연동 · 기록 <strong id="logCountNum">0</strong>건
+      </span>
     </div>
     <button id="navResetBtn" class="hidden text-xs bg-[#5c4033] hover:bg-[#8b7355] px-3 py-1.5 rounded text-[#fdfaf3] font-bold transition">
       ↺ 처음으로
@@ -53,15 +75,24 @@
   <script>
     (function () {
       const VARIABLES = {
-        foodHardness: { label: '먹이 단단함 (섬)', max: 10 },
-        temperature: { label: '평균 기온 (섬)', max: 10 },
-        vegetation: { label: '식생 밀도 (섬)', max: 10 },
-        beakThickness: { label: '부리 두께 (새)', max: 10 },
-        birdSize: { label: '몸집 크기 (새)', max: 10 },
-        wingLength: { label: '날개 길이 (새)', max: 10 },
-        colorBrightness: { label: '깃털 밝기 (새)', max: 10 },
-        eyeSize: { label: '눈 크기 (새)', max: 10 }
+        foodHardness: { label: '먹이 단단함 (섬)', max: 10, isNoise: false },
+        temperature: { label: '평균 기온 (섬)', max: 10, isNoise: true },
+        vegetation: { label: '식생 밀도 (섬)', max: 10, isNoise: true },
+        beakThickness: { label: '부리 두께 (새)', max: 10, isNoise: false },
+        birdSize: { label: '몸집 크기 (새)', max: 10, isNoise: true },
+        wingLength: { label: '날개 길이 (새)', max: 10, isNoise: true },
+        colorBrightness: { label: '깃털 밝기 (새)', max: 10, isNoise: true },
+        eyeSize: { label: '눈 크기 (새)', max: 10, isNoise: true }
       };
+
+      const NOISE_CANDIDATES = [
+        { key: 'temperature', label: '평균 기온 (섬)' },
+        { key: 'vegetation', label: '식생 밀도 (섬)' },
+        { key: 'birdSize', label: '몸집 크기 (새)' },
+        { key: 'wingLength', label: '날개 길이 (새)' },
+        { key: 'colorBrightness', label: '깃털 밝기 (새)' },
+        { key: 'eyeSize', label: '눈 크기 (새)' }
+      ];
 
       const ISLANDS = [
         { id: 'espanola', name: '에스파뇰라 섬', foodName: '크고 단단한 씨앗', foodHardness: 9, targetBeak: 9, temperature: 8, vegetation: 3, bg: '#e6d5b8' },
@@ -88,6 +119,8 @@
         islandFinches: [],
         xAxis: 'birdSize',
         yAxis: 'temperature',
+        axisPairsExplored: new Set(['birdSize-temperature']),
+        excludedNoise: [],
         q1: '',
         q2: '',
         hypoError: '',
@@ -95,17 +128,89 @@
         predictedBeak: 5,
         simSurvivals: null,
         feedbackData: null,
+        essayInduction: '',
+        essaySelection: '',
+        matchedKeywords: [],
+        completed: false,
+        logs: [],
         animTimer: null
       };
 
       const rootEl = document.getElementById('appRoot');
       const navResetBtn = document.getElementById('navResetBtn');
+      const logCountNum = document.getElementById('logCountNum');
+      const toastBox = document.getElementById('toastBox');
+      let toastTimer = null;
+
+      function showToast(msg, isWarn = false) {
+        toastBox.innerText = msg;
+        toastBox.className = 'toast-box show ' + (isWarn
+          ? 'bg-red-800 text-white border border-red-400'
+          : 'bg-emerald-800 text-white border border-emerald-400');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBox.classList.remove('show'); }, 3600);
+      }
+
+      function getTimeStr() {
+        return new Date().toTimeString().slice(0, 8);
+      }
 
       function stopAnim() {
         if (state.animTimer) {
           clearInterval(state.animTimer);
           state.animTimer = null;
         }
+      }
+
+      function computeScore() {
+        let sc = 0;
+        sc += Math.min(15, state.collectedData.length * 1.5);
+        sc += Math.min(10, state.axisPairsExplored.size * 3);
+        if (state.excludedNoise.length >= 2) sc += 10;
+        if (state.q1 === '단단할수록' && state.q2 === '크고 두껍다') sc += 15;
+        if (state.feedbackData) {
+          sc += Math.round(state.feedbackData.accuracyScore * 0.22); // 최대 22점
+        }
+        if (state.essayInduction.length >= 15) sc += 14;
+        if (state.essaySelection.length >= 15) sc += 14;
+        return Math.min(100, sc);
+      }
+
+      function emitLabLog(category, message, isFinalSubmit = false) {
+        if (category && message) {
+          state.logs.push({ time: getTimeStr(), category, message });
+          logCountNum.innerText = state.logs.length;
+        }
+        const payload = {
+          type: 'LABLOG_UPDATE',
+          moduleId: 'darwin',
+          moduleTitle: '1-2-1 귀납적 추론 자연선택설 조건 유추',
+          standardCode: '[10과탐1-02-01]',
+          isFinalSubmit,
+          updatedAt: new Date().toISOString(),
+          summary: {
+            stage: state.stage,
+            completed: state.completed,
+            score: computeScore(),
+            sampleCount: state.collectedData.length,
+            axisPairCount: state.axisPairsExplored.size,
+            excludedNoiseCount: state.excludedNoise.length,
+            patternCorrect: state.q1 === '단단할수록' && state.q2 === '크고 두껍다',
+            predictedBeak: state.predictedBeak,
+            optimalBeak: state.feedbackData ? state.feedbackData.optimalBeak : null,
+            survivingCount: state.feedbackData ? state.feedbackData.survivingCount : null,
+            essayInduction: state.essayInduction,
+            essaySelection: state.essaySelection,
+            matchedKeywords: [...state.matchedKeywords]
+          },
+          logs: state.logs
+        };
+        try { localStorage.setItem('lablog_darwin_latest', JSON.stringify(payload)); } catch (e) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage(payload, '*');
+          }
+        } catch (e) {}
       }
 
       function renderFinchSVG(beakThickness, birdSize = 5, colorBrightness = 5, isFlying = false, fixedSize = null) {
@@ -161,13 +266,22 @@
         state.q1 = '';
         state.q2 = '';
         state.hypoError = '';
+        state.excludedNoise = [];
+        state.axisPairsExplored = new Set(['birdSize-temperature']);
         state.simSurvivals = null;
         state.feedbackData = null;
+        state.essayInduction = '';
+        state.essaySelection = '';
+        state.matchedKeywords = [];
+        state.completed = false;
         state.predictedBeak = 5;
         state.xAxis = 'birdSize';
         state.yAxis = 'temperature';
+        state.logs = [];
+        logCountNum.innerText = '0';
         generateFinches(ISLANDS[0]);
         state.stage = 'sampling';
+        emitLabLog('탐구시작', '비글호 5개 섬 8변인 표집 및 귀납적 탐구 시작');
         render();
       }
 
@@ -183,13 +297,14 @@
       // ---------- 0. 인트로 ----------
       function renderIntro() {
         rootEl.innerHTML = `
-          <div class="flex flex-col items-center justify-center min-h-[78vh] p-8 bg-[#fdfaf3] border-4 border-[#8b7355] rounded-xl shadow-2xl relative overflow-hidden notebook-bg">
+          <div class="flex flex-col items-center justify-center min-h-[76vh] p-8 bg-[#fdfaf3] border-4 border-[#8b7355] rounded-xl shadow-2xl relative overflow-hidden notebook-bg">
             <div class="text-6xl mb-5">📖</div>
             <h1 class="text-3xl sm:text-4xl font-black text-[#3e2723] mb-2 font-serif-kr text-center">비글호의 탐험 일지</h1>
             <h2 class="text-lg sm:text-xl text-[#5c4033] mb-6 font-serif-kr italic">진화의 증거를 찾아서 (귀납적 탐구)</h2>
-            <p class="max-w-lg text-center text-sm sm:text-base text-[#5c4033] bg-white/80 p-4 rounded-lg border border-[#d2b48c] mb-8 leading-relaxed">
+            <p class="max-w-xl text-center text-sm sm:text-base text-[#5c4033] bg-white/85 p-5 rounded-lg border border-[#d2b48c] mb-8 leading-relaxed">
               갈라파고스 5개 섬을 항해하며 핀치새의 8가지 생물·환경 변인을 직접 표집하고,<br />
-              다중 산점도 분석을 통해 자연선택설의 규칙성을 귀납적으로 발견해 보세요.
+              다중 산점도로 노이즈 변인을 걸러내어 자연선택의 규칙성을 귀납적으로 추론해 보세요.<br />
+              <span class="text-xs text-[#7c5e48] block mt-1.5">※ 탐구 과정과 작성한 논증 기록은 교사 대시보드로 자동 전송됩니다.</span>
             </p>
             <button id="btnStartExp" class="w-full max-w-sm py-4 bg-[#8b7355] hover:bg-[#5c4033] text-[#fdfaf3] font-bold rounded-lg text-lg transition shadow-lg">
               🧭 생물 표본 수집하러 가기
@@ -206,13 +321,13 @@
         const canProceed = caughtInThisIsland >= 2;
 
         rootEl.innerHTML = `
-          <div class="flex flex-col h-[82vh]">
-            <div class="bg-[#fdfaf3] p-4 border-b-2 border-[#d2b48c] rounded-t-xl flex justify-between items-center shadow-sm">
+          <div class="flex flex-col h-[80vh] min-h-[540px]">
+            <div class="bg-[#fdfaf3] p-4 border-b-2 border-[#d2b48c] rounded-t-xl flex flex-wrap justify-between items-center gap-3 shadow-sm">
               <div>
-                <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr">🗺️ 단계 1: 표집 및 관측</h2>
+                <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr">🗺️ 단계 1: 5개 섬 표집 및 관측</h2>
                 <p class="text-[#5c4033] mt-1 text-sm sm:text-base">
                   현재 위치: <strong class="text-[#8b7355]">${island.name}</strong> (${state.currentIslandIdx + 1} / ${ISLANDS.length})
-                  <span class="ml-2 text-xs bg-[#f4ebd0] px-2 py-0.5 rounded border border-[#d2b48c]">주된 먹이: ${island.foodName}</span>
+                  <span class="ml-2 text-xs bg-[#f4ebd0] px-2.5 py-0.5 rounded border border-[#d2b48c]">주된 먹이: <strong>${island.foodName}</strong> (단단함 ${island.foodHardness}/10)</span>
                 </p>
               </div>
               <div class="text-right">
@@ -223,11 +338,11 @@
 
             <div id="islandArena" class="flex-grow relative overflow-hidden border-4 border-[#8b7355] mt-3 rounded-xl shadow-inner dot-pattern"
                  style="background-color: ${island.bg};">
-              <div class="absolute top-4 left-4 bg-white/90 p-3 rounded-lg border border-[#8b7355] shadow z-10 max-w-md">
+              <div class="absolute top-4 left-4 bg-white/95 p-3 rounded-lg border border-[#8b7355] shadow z-10 max-w-md">
                 <h3 class="font-bold text-[#3e2723] text-sm">🔍 관찰 미션</h3>
                 <p class="text-xs sm:text-sm text-[#5c4033] mt-0.5">
                   섬마다 최소 2마리씩 클릭해 표본을 기록하세요. (<strong id="islandCaughtText">${caughtInThisIsland}</strong>/2)<br />
-                  <span class="text-xs text-[#7c5e48]">부리 두께 외 몸집·깃털 밝기·기온 등 8종 데이터가 함께 기록됩니다.</span>
+                  <span class="text-xs text-[#7c5e48]">부리 두께·몸집·날개·깃털 밝기·눈 크기 + 섬의 먹이 단단함·기온·식생 밀도가 기록됩니다.</span>
                 </p>
               </div>
 
@@ -243,14 +358,13 @@
 
               <div id="nextIslandWrap" class="absolute bottom-5 right-5 z-10 ${canProceed ? '' : 'hidden'}">
                 <button id="btnNextIsland" class="py-3 px-6 bg-[#8b7355] text-white font-bold rounded-full shadow-xl hover:bg-[#5c4033] transition animate-bounce">
-                  ${state.currentIslandIdx < ISLANDS.length - 1 ? '다음 섬으로 항해하기 →' : '데이터 분석실로 이동 →'}
+                  ${state.currentIslandIdx < ISLANDS.length - 1 ? '다음 섬으로 항해하기 →' : '다중 산점도 분석실로 이동 →'}
                 </button>
               </div>
             </div>
           </div>
         `;
 
-        // 클릭 이벤트 연결
         rootEl.querySelectorAll('.finch-item').forEach(el => {
           el.addEventListener('click', () => {
             const fid = el.dataset.fid;
@@ -287,12 +401,12 @@
             generateFinches(ISLANDS[state.currentIslandIdx]);
             render();
           } else {
+            emitLabLog('표본수집', `5개 섬에서 핀치새 ${state.collectedData.length}개체 8종 변인 표집 완료 → 산점도 분석 진입`);
             state.stage = 'analysis';
             render();
           }
         });
 
-        // 부드러운 이동 루프 (DOM 좌표만 직접 갱신)
         state.animTimer = setInterval(() => {
           state.islandFinches.forEach(f => {
             f.x += f.vx;
@@ -312,7 +426,7 @@
         }, 55);
       }
 
-      // ---------- 2&3. 다중 산점도 및 귀납적 추론 ----------
+      // ---------- 2&3. 다중 산점도, 노이즈 변인 배제 및 귀납적 규칙 도출 ----------
       function renderAnalysis() {
         const varOptions = Object.entries(VARIABLES)
           .map(([k, v]) => `<option value="${k}">${v.label}</option>`)
@@ -321,22 +435,25 @@
         rootEl.innerHTML = `
           <div class="flex flex-col gap-4">
             <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr bg-[#fdfaf3] p-3.5 rounded-lg shadow-sm border border-[#d2b48c]">
-              📊 단계 2&3: 데이터 다중 시각화 및 귀납적 추론 (총 ${state.collectedData.length}개 표본)
+              📊 단계 2&3: 8변인 산점도 교차 탐색, 노이즈 배제 및 귀납적 규칙 도출 (총 ${state.collectedData.length}개 표본)
             </h2>
 
             <div class="flex flex-col lg:flex-row gap-4">
               <!-- 산점도 패널 -->
               <div class="flex-[3] bg-white p-4 rounded-xl border-2 border-[#8b7355] shadow-inner flex flex-col min-h-[450px]">
-                <div class="flex flex-wrap gap-4 mb-2 justify-center items-center bg-[#f9f6f0] p-2.5 rounded-lg">
-                  <div class="flex items-center gap-2 text-sm">
-                    <span class="font-bold text-red-700">Y축 변인:</span>
-                    <select id="yAxisSelect" class="border border-[#d2b48c] rounded p-1.5 bg-white font-bold">${varOptions}</select>
+                <div class="flex flex-wrap gap-3 mb-2 justify-between items-center bg-[#f9f6f0] p-2.5 rounded-lg">
+                  <div class="flex flex-wrap gap-3 items-center text-sm">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-red-700">Y축:</span>
+                      <select id="yAxisSelect" class="border border-[#d2b48c] rounded p-1.5 bg-white font-bold text-xs sm:text-sm">${varOptions}</select>
+                    </div>
+                    <span class="text-gray-400 font-bold">vs</span>
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-bold text-blue-700">X축:</span>
+                      <select id="xAxisSelect" class="border border-[#d2b48c] rounded p-1.5 bg-white font-bold text-xs sm:text-sm">${varOptions}</select>
+                    </div>
                   </div>
-                  <span class="text-gray-400 font-bold">vs</span>
-                  <div class="flex items-center gap-2 text-sm">
-                    <span class="font-bold text-blue-700">X축 변인:</span>
-                    <select id="xAxisSelect" class="border border-[#d2b48c] rounded p-1.5 bg-white font-bold">${varOptions}</select>
-                  </div>
+                  <span class="text-xs font-bold text-[#5c4033]" id="pairCountBadge">탐색한 축 조합: ${state.axisPairsExplored.size}종</span>
                 </div>
 
                 <div class="flex-grow relative bg-[#fdfaf3] border-l-4 border-b-4 border-[#3e2723] ml-14 mr-6 mt-4 mb-12 grid-paper min-h-[320px]">
@@ -346,39 +463,58 @@
                   <span id="xAxisLabel" class="absolute -bottom-10 left-1/2 -translate-x-1/2 text-base sm:text-lg font-black text-blue-700 whitespace-nowrap">
                     ${VARIABLES[state.xAxis].label} (0~10)
                   </span>
-
                   <div id="scatterLayer" class="absolute inset-0"></div>
                 </div>
               </div>
 
-              <!-- 다윈의 연구 노트 -->
-              <div class="flex-[2] bg-[#fdfaf3] p-6 rounded-xl border-2 border-[#d2b48c] shadow-lg flex flex-col justify-center">
-                <div class="text-4xl text-center mb-2">🪶</div>
-                <h3 class="text-xl font-bold text-[#3e2723] mb-4 text-center font-serif-kr">다윈의 연구 노트 정리</h3>
+              <!-- 다윈의 연구 노트 + 노이즈 변인 선택 -->
+              <div class="flex-[2] bg-[#fdfaf3] p-5 rounded-xl border-2 border-[#d2b48c] shadow-lg flex flex-col justify-between gap-4">
+                <div>
+                  <div class="text-3xl text-center mb-1">🪶</div>
+                  <h3 class="text-lg font-bold text-[#3e2723] mb-3 text-center font-serif-kr">다윈의 귀납적 추론 노트</h3>
 
-                <div class="bg-white p-5 rounded-lg border border-dashed border-[#8b7355] text-base leading-loose text-[#3e2723]">
-                  "수집한 8종의 데이터를 교차 분석해 본 결과, 대부분의 특성은 무작위로 분포되어 있었지만 특정 변인 간에는 규칙성이 존재했다.<br /><br />
-                  섬에 있는 주된 먹이가
-                  <select id="q1Select" class="mx-1 p-1 border-b-2 border-red-500 bg-[#f9f6f0] font-bold text-red-700">
-                    <option value="">[선택]</option>
-                    <option value="부드러울수록" ${state.q1 === '부드러울수록' ? 'selected' : ''}>부드러울수록</option>
-                    <option value="단단할수록" ${state.q1 === '단단할수록' ? 'selected' : ''}>단단할수록</option>
-                  </select>
-                  생존에 유리한 핀치새의 부리는
-                  <select id="q2Select" class="mx-1 p-1 border-b-2 border-red-500 bg-[#f9f6f0] font-bold text-red-700">
-                    <option value="">[선택]</option>
-                    <option value="작고 얇다" ${state.q2 === '작고 얇다' ? 'selected' : ''}>작고 얇다</option>
-                    <option value="크고 두껍다" ${state.q2 === '크고 두껍다' ? 'selected' : ''}>크고 두껍다</option>
-                  </select>
-                  라는 결론을 내릴 수 있다."
+                  <!-- 노이즈 변인 직접 배제 (2개 이상) -->
+                  <div class="bg-amber-50/90 p-3 rounded-lg border border-[#d2b48c] mb-3">
+                    <div class="flex justify-between items-center mb-1.5">
+                      <span class="text-xs font-black text-[#3e2723]">① 먹이 단단함과 무관한 노이즈 변인 배제 (2개 이상 선택)</span>
+                      <span class="text-xs font-bold text-[#8b7355]" id="noiseCountLabel">${state.excludedNoise.length}/2+</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5" id="noiseChipsWrap">
+                      ${NOISE_CANDIDATES.map(nc => {
+                        const active = state.excludedNoise.includes(nc.key);
+                        return `
+                          <button type="button" data-nkey="${nc.key}"
+                                  class="noise-chip px-2.5 py-1 rounded-full text-xs font-bold border transition ${active ? 'bg-[#3e2723] text-white border-[#3e2723]' : 'bg-white text-[#5c4033] border-[#d2b48c] hover:bg-[#f4ebd0]'}">
+                            ${active ? '✕ ' : ''}${nc.label}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <div class="bg-white p-4 rounded-lg border border-dashed border-[#8b7355] text-sm sm:text-base leading-relaxed text-[#3e2723]">
+                    "② 수집한 표본의 규칙성을 종합할 때, 섬의 먹이가
+                    <select id="q1Select" class="mx-1 p-1 border-b-2 border-red-500 bg-[#f9f6f0] font-bold text-red-700">
+                      <option value="">[선택]</option>
+                      <option value="부드러울수록" ${state.q1 === '부드러울수록' ? 'selected' : ''}>부드러울수록</option>
+                      <option value="단단할수록" ${state.q1 === '단단할수록' ? 'selected' : ''}>단단할수록</option>
+                    </select>
+                    생존에 유리한 핀치새의 부리는
+                    <select id="q2Select" class="mx-1 p-1 border-b-2 border-red-500 bg-[#f9f6f0] font-bold text-red-700">
+                      <option value="">[선택]</option>
+                      <option value="작고 얇다" ${state.q2 === '작고 얇다' ? 'selected' : ''}>작고 얇다</option>
+                      <option value="크고 두껍다" ${state.q2 === '크고 두껍다' ? 'selected' : ''}>크고 두껍다</option>
+                    </select>
+                    라는 규칙성을 귀납적으로 도출할 수 있다."
+                  </div>
+
+                  <div id="hypoErrorBox" class="${state.hypoError ? '' : 'hidden'} mt-3 p-3 bg-red-50 border-l-4 border-red-500 text-red-800 text-xs sm:text-sm font-bold rounded">
+                    ℹ️ ${state.hypoError}
+                  </div>
                 </div>
 
-                <div id="hypoErrorBox" class="${state.hypoError ? '' : 'hidden'} mt-4 p-3.5 bg-red-50 border-l-4 border-red-500 text-red-800 text-sm font-bold rounded">
-                  ℹ️ ${state.hypoError}
-                </div>
-
-                <button id="btnToSim" class="mt-6 py-3.5 px-6 bg-[#3e2723] w-full text-white font-bold rounded-lg shadow-md hover:bg-[#2a1a17] transition">
-                  ✅ 규칙성 발견 및 시뮬레이션 돌입
+                <button id="btnToSim" class="py-3.5 px-6 bg-[#3e2723] w-full text-white font-bold rounded-lg shadow-md hover:bg-[#2a1a17] transition">
+                  ✅ 규칙성 확정 및 환경 변화 시뮬레이션 돌입 →
                 </button>
               </div>
             </div>
@@ -411,15 +547,42 @@
           }).join('');
         }
 
+        function recordAxisPair() {
+          const pairKey = `${state.xAxis}-${state.yAxis}`;
+          state.axisPairsExplored.add(pairKey);
+          document.getElementById('pairCountBadge').innerText = `탐색한 축 조합: ${state.axisPairsExplored.size}종`;
+          drawScatterPoints();
+        }
+
         drawScatterPoints();
 
-        xSel.addEventListener('change', (e) => { state.xAxis = e.target.value; drawScatterPoints(); });
-        ySel.addEventListener('change', (e) => { state.yAxis = e.target.value; drawScatterPoints(); });
+        xSel.addEventListener('change', (e) => { state.xAxis = e.target.value; recordAxisPair(); });
+        ySel.addEventListener('change', (e) => { state.yAxis = e.target.value; recordAxisPair(); });
+
+        rootEl.querySelectorAll('.noise-chip').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const nkey = btn.dataset.nkey;
+            if (state.excludedNoise.includes(nkey)) {
+              state.excludedNoise = state.excludedNoise.filter(k => k !== nkey);
+            } else {
+              state.excludedNoise.push(nkey);
+            }
+            renderAnalysis();
+          });
+        });
+
         document.getElementById('q1Select').addEventListener('change', (e) => { state.q1 = e.target.value; });
         document.getElementById('q2Select').addEventListener('change', (e) => { state.q2 = e.target.value; });
 
         document.getElementById('btnToSim').addEventListener('click', () => {
+          if (state.excludedNoise.length < 2) {
+            state.hypoError = '먹이 단단함과 상관관계가 적은 노이즈 변인을 2개 이상 선택해 배제해 보세요.';
+            renderAnalysis();
+            return;
+          }
           if (state.q1 === '단단할수록' && state.q2 === '크고 두껍다') {
+            const excludedNames = state.excludedNoise.map(k => VARIABLES[k].label.split(' (')[0]).join(', ');
+            emitLabLog('귀납추론', `산점도 ${state.axisPairsExplored.size}개 조합 탐색 및 노이즈(${excludedNames}) 배제 후 "먹이 단단함↔부리 두께" 규칙 도출`);
             state.hypoError = '';
             state.scenario = SCENARIOS[Math.floor(Math.random() * SCENARIOS.length)];
             state.simSurvivals = null;
@@ -427,13 +590,13 @@
             state.stage = 'simulation';
             render();
           } else {
-            state.hypoError = '수집한 데이터를 바탕으로 X, Y축을 변경해가며 명확한 경향성(규칙성)을 찾아내세요. 관련이 적은 변인들을 묶으면 가설이 성립하지 않습니다!';
+            state.hypoError = '산점도에서 [먹이 단단함]과 [부리 두께]를 축으로 선택해 두 변인 사이의 명확한 경향성을 확인한 뒤 다시 선택해 보세요!';
             renderAnalysis();
           }
         });
       }
 
-      // ---------- 4. 환경 변화와 자연선택 시뮬레이션 ----------
+      // ---------- 4. 환경 변화 시뮬레이션 + 용불용설 반박 논증 ----------
       function renderSimulation() {
         if (!state.simSurvivals) {
           rootEl.innerHTML = `
@@ -451,7 +614,7 @@
                 <div class="bg-white p-7 rounded-xl shadow border border-[#d2b48c] w-full max-w-md text-center">
                   <h4 class="font-bold text-xl text-[#3e2723] mb-3">가설 기반 생존 예측</h4>
                   <p class="text-[#5c4033] mb-6 text-sm">
-                    앞서 찾아낸 규칙성을 바탕으로,<br />이 변화된 환경에서 번성할 핀치새의 부리 두께를 수치로 예측하세요.
+                    귀납적으로 찾아낸 규칙성을 바탕으로,<br />이 변화된 환경에서 살아남을 핀치새의 부리 두께를 예측하세요.
                   </p>
 
                   <div class="mb-7">
@@ -495,16 +658,24 @@
               return { id: i, beakThickness: randBeak, isSurviving };
             });
 
+            const survivorsOnly = survivals.filter(s => s.isSurviving);
+            const avgSurvivingBeak = survivorsOnly.length > 0
+              ? (survivorsOnly.reduce((a, b) => a + b.beakThickness, 0) / survivorsOnly.length).toFixed(1)
+              : optimalBeak.toFixed(1);
+
             state.simSurvivals = survivals;
             state.feedbackData = {
               accuracyScore: Math.round(accuracyScore),
               timeBonus,
               totalScore,
-              survivingCount: survivals.filter(s => s.isSurviving).length,
+              survivingCount: survivorsOnly.length,
+              avgSurvivingBeak,
               optimalBeak,
               predictedBeak: state.predictedBeak,
               diff: diff.toFixed(1)
             };
+
+            emitLabLog('자연선택실험', `[${state.scenario.title}] 예측 부리 ${state.predictedBeak} vs 적정 부리 ${optimalBeak} (오차 ${diff.toFixed(1)}, 생존 ${survivorsOnly.length}/10마리)`);
             renderSimulation();
           });
           return;
@@ -512,18 +683,18 @@
 
         const fb = state.feedbackData;
         rootEl.innerHTML = `
-          <div class="flex flex-col gap-4">
+          <div class="flex flex-col gap-5">
             <h2 class="text-xl sm:text-2xl font-bold text-[#3e2723] font-serif-kr bg-[#fdfaf3] p-3.5 rounded-lg shadow-sm border border-[#d2b48c]">
-              🧬 단계 4: 자연선택 시뮬레이션 결과 (${state.scenario.title})
+              🧬 단계 4: 자연선택 시뮬레이션 결과 및 귀납적·진화적 논증 (${state.scenario.title})
             </h2>
 
             <div class="flex flex-col md:flex-row gap-5">
               <div class="flex-[2] flex flex-col items-center justify-center bg-zinc-900 rounded-xl p-6 border border-zinc-700 shadow-xl">
-                <h3 class="text-xl sm:text-2xl font-black text-white mb-5">세대 교체 결과 (10마리 군집)</h3>
-                <div class="w-full min-h-[250px] border border-zinc-800 bg-zinc-800 rounded-xl grid grid-cols-5 gap-3 p-4 items-center justify-items-center shadow-inner">
+                <h3 class="text-xl sm:text-2xl font-black text-white mb-4">세대 교체 결과 (10마리 군집)</h3>
+                <div class="w-full min-h-[240px] border border-zinc-800 bg-zinc-800 rounded-xl grid grid-cols-5 gap-3 p-4 items-center justify-items-center shadow-inner">
                   ${state.simSurvivals.map(f => `
                     <div class="flex flex-col items-center transition-all duration-700 ${f.isSurviving ? 'scale-110' : 'scale-75 opacity-20 grayscale'}">
-                      ${renderFinchSVG(f.beakThickness, 5, 5, false, 62)}
+                      ${renderFinchSVG(f.beakThickness, 5, 5, false, 60)}
                       <span class="text-[11px] font-bold mt-1 ${f.isSurviving ? 'text-emerald-400' : 'text-zinc-500'}">
                         부리 ${f.beakThickness.toFixed(1)}
                       </span>
@@ -532,40 +703,114 @@
                 </div>
               </div>
 
-              <div class="flex-[1] bg-white rounded-xl border-2 border-[#8b7355] p-6 shadow-lg flex flex-col justify-between">
+              <div class="flex-[1] bg-white rounded-xl border-2 border-[#8b7355] p-5 shadow-lg flex flex-col justify-between">
                 <div>
-                  <h3 class="text-xl font-bold text-[#3e2723] border-b-2 border-[#d2b48c] pb-2 mb-4">✅ 결과 분석 리포트</h3>
-                  <div class="space-y-3 text-sm text-[#5c4033]">
-                    <p class="bg-[#fdfaf3] p-3 rounded border border-[#e2d1b3]">
-                      <span class="block font-bold mb-1">🎯 최종 생존 개체 수</span>
-                      총 10마리 중 <strong class="text-xl text-green-600">${fb.survivingCount}마리</strong>가 자연선택되어 살아남았습니다.
+                  <h3 class="text-lg font-bold text-[#3e2723] border-b-2 border-[#d2b48c] pb-2 mb-3">✅ 시뮬레이션 계측 요약</h3>
+                  <div class="space-y-2.5 text-xs sm:text-sm text-[#5c4033]">
+                    <p class="bg-[#fdfaf3] p-2.5 rounded border border-[#e2d1b3] m-0">
+                      <span class="block font-bold mb-0.5">🎯 생존 개체 / 평균 부리</span>
+                      <strong>${fb.survivingCount}/10마리</strong> 생존 · 생존군 평균 부리 <strong class="text-emerald-700">${fb.avgSurvivingBeak}</strong>
                     </p>
-                    <p class="bg-[#fdfaf3] p-3 rounded border border-[#e2d1b3]">
-                      <span class="block font-bold mb-1">📊 예측 오차 분석</span>
-                      이상적인 부리 두께는 <strong>${fb.optimalBeak}</strong>이며,<br />
-                      예측치(<strong>${fb.predictedBeak}</strong>)와의 오차는 <strong class="text-red-600">${fb.diff}</strong>입니다.
+                    <p class="bg-[#fdfaf3] p-2.5 rounded border border-[#e2d1b3] m-0">
+                      <span class="block font-bold mb-0.5">📊 예측 오차 분석</span>
+                      적정 <strong>${fb.optimalBeak}</strong> vs 예측 <strong>${fb.predictedBeak}</strong> (오차 <strong class="text-red-600">${fb.diff}</strong>)
                     </p>
-                    <div class="bg-[#f9f6f0] p-3 rounded border border-[#e2d1b3]">
-                      <span class="block font-bold mb-1">⭐ 점수 산출 내역</span>
-                      <ul class="list-disc pl-5 space-y-1">
-                        <li>예측 정확도: ${fb.accuracyScore}점</li>
-                        <li>탐구 소요 시간 보너스: +${fb.timeBonus}점</li>
-                      </ul>
+                    <div class="bg-[#f9f6f0] p-2.5 rounded border border-[#e2d1b3]">
+                      예측 정확도 <strong>${fb.accuracyScore}점</strong> + 시간 보너스 <strong>+${fb.timeBonus}점</strong>
                     </div>
                   </div>
                 </div>
 
-                <div class="mt-6 text-center">
-                  <p class="text-sm text-gray-500 mb-1">최종 획득 점수</p>
-                  <p class="text-5xl font-black text-[#8b7355] mb-5">${fb.totalScore} <span class="text-xl">점</span></p>
-                  <button id="btnRetryAll" class="w-full py-3 bg-[#e2d1b3] text-[#3e2723] font-bold rounded-lg hover:bg-[#d2b48c] transition">
-                    ↺ 다시 탐구하기
-                  </button>
+                <div class="mt-4 text-center">
+                  <p class="text-xs text-gray-500 mb-0.5">시뮬레이션 환산 점수</p>
+                  <p class="text-4xl font-black text-[#8b7355] mb-0">${fb.totalScore} <span class="text-lg">점</span></p>
                 </div>
+              </div>
+            </div>
+
+            <!-- 귀납적 추론 & 용불용설 반박 논증 서술 -->
+            <div class="bg-[#fdfaf3] p-6 rounded-xl border-2 border-[#8b7355] shadow-lg">
+              <div class="flex flex-wrap justify-between items-center gap-2 border-b border-[#d2b48c] pb-3 mb-4">
+                <h3 class="text-lg sm:text-xl font-black text-[#3e2723] font-serif-kr m-0">
+                  ✍️ 탐구 결론 및 자연선택 원리 서술
+                </h3>
+                <button type="button" id="btnDemoEssay" class="px-3.5 py-1.5 rounded-lg bg-[#f4ebd0] hover:bg-[#e6d5b8] border border-[#8b7355] text-xs font-bold text-[#3e2723]">
+                  ⚡ 예시 답안 입력
+                </button>
+              </div>
+
+              <div class="space-y-4 text-sm">
+                <div>
+                  <label for="essayInduction" class="block font-bold text-[#3e2723] mb-1">
+                    1. [귀납적 추론 과정] 5개 섬의 8가지 변인 중 규칙성을 찾아낸 과정과 도출한 일반화 규칙을 서술하세요.
+                  </label>
+                  <textarea id="essayInduction" rows="2" placeholder="예: 8개 변인을 산점도로 교차 비교해 기온·식생 밀도·깃털 밝기 등 무관한 변인을 배제하고, 섬 먹이의 단단함과 핀치새 부리 두께 사이에 양의 상관관계가 있다는 규칙을 귀납적으로 도출했다."
+                    class="w-full p-3 rounded-lg bg-white border border-[#8b7355] focus:outline-none focus:ring-2 focus:ring-[#8b7355] leading-relaxed">${state.essayInduction}</textarea>
+                </div>
+
+                <div>
+                  <label for="essaySelection" class="block font-bold text-[#3e2723] mb-1">
+                    2. [자연선택 vs 용불용설] 환경 변화 이후 특정 부리 형질이 살아남아 비율이 높아진 원리를 ‘변이·생존 경쟁·자연선택’ 개념으로 설명하세요. (개체가 억지로 힘을 주어 부리를 키운 것이 아닌 이유 포함)
+                  </label>
+                  <textarea id="essaySelection" rows="3" placeholder="예: 개체들이 노력해서 부리를 키운 것이 아니라, 원래 집단 내에 다양한 부리 두께의 변이가 존재하던 상태에서 환경 변화로 바뀐 먹이에 적합한 부리를 가진 개체가 생존과 번식에 유리해 살아남았고, 그 형질이 다음 세대로 전해지며 비율이 높아진 자연선택의 결과이다."
+                    class="w-full p-3 rounded-lg bg-white border border-[#8b7355] focus:outline-none focus:ring-2 focus:ring-[#8b7355] leading-relaxed">${state.essaySelection}</textarea>
+                </div>
+              </div>
+
+              <div id="finalSubmitBanner" class="${state.completed ? '' : 'hidden'} mt-4 p-4 rounded-lg bg-emerald-50 border border-emerald-500 text-emerald-950 text-sm leading-relaxed"></div>
+
+              <div class="flex flex-wrap justify-between items-center gap-3 mt-5 pt-4 border-t border-[#d2b48c]">
+                <button type="button" id="btnRetryAll" class="py-2.5 px-5 bg-[#e2d1b3] text-[#3e2723] font-bold rounded-lg hover:bg-[#d2b48c] transition">
+                  ↺ 처음부터 다시 탐구하기
+                </button>
+                <button type="button" id="btnSubmitDarwin" class="py-3 px-6 bg-[#3e2723] hover:bg-[#2a1a17] text-white font-extrabold rounded-lg shadow-lg transition">
+                  📤 최종 논증 제출 및 탐구 로그 전송
+                </button>
               </div>
             </div>
           </div>
         `;
+
+        document.getElementById('btnDemoEssay').addEventListener('click', () => {
+          document.getElementById('essayInduction').value =
+            '5개 섬에서 수집한 8가지 변인을 산점도로 교차 분석해 먹이 단단함과 무관한 노이즈 변인을 걸러내고, 먹이가 단단할수록 부리가 두꺼운 핀치새가 분포한다는 규칙성을 귀납적으로 도출했다.';
+          document.getElementById('essaySelection').value =
+            '핀치새가 스스로 노력해 부리를 단련시킨 것이 아니라, 집단 내 본래 존재하던 부리 두께의 변이 중 변화된 먹이 환경에 유리한 형질을 지닌 개체가 생존과 번식에 성공해 자손에게 전달된 자연선택의 결과이다.';
+        });
+
+        document.getElementById('btnSubmitDarwin').addEventListener('click', () => {
+          const e1 = document.getElementById('essayInduction').value.trim();
+          const e2 = document.getElementById('essaySelection').value.trim();
+
+          if (e1.length < 15) {
+            showToast('1번 [귀납적 추론 과정]을 15자 이상 구체적으로 작성해 주세요.', true);
+            return;
+          }
+          if (e2.length < 15) {
+            showToast('2번 [자연선택 원리]를 15자 이상 작성해 주세요.', true);
+            return;
+          }
+
+          state.essayInduction = e1;
+          state.essaySelection = e2;
+          const kwPool = ['귀납', '규칙', '노이즈', '변인', '변이', '생존', '자연선택', '적응', '부리', '먹이'];
+          const combined = `${e1} ${e2}`;
+          state.matchedKeywords = kwPool.filter(k => combined.includes(k));
+          state.completed = true;
+
+          const finalScore = computeScore();
+          emitLabLog('논증서술', `귀납적 규칙 도출 및 자연선택 논증 작성 (핵심어: ${state.matchedKeywords.slice(0, 5).join('·') || '자연선택'})`);
+          emitLabLog('탐구완료', `1-2-1 핀치새 자연선택 탐구 완료 (종합 점수 ${finalScore}점)`, true);
+
+          const banner = document.getElementById('finalSubmitBanner');
+          banner.innerHTML = `
+            <strong>✅ 탐구 로그가 성공적으로 전송되었습니다!</strong><br />
+            • 종합 수행 점수: <strong>${finalScore}점</strong> · 추출된 핵심 과학어: <strong>${state.matchedKeywords.join(', ') || '일반 서술'}</strong><br />
+            • 누적 탐구 과정 로그: 총 <strong>${state.logs.length}건</strong>이 기록되었습니다.
+          `;
+          banner.classList.remove('hidden');
+          showToast('✅ 최종 논증과 탐구 로그가 전송되었습니다!');
+        });
 
         document.getElementById('btnRetryAll').addEventListener('click', () => {
           state.stage = 'login';
@@ -576,6 +821,12 @@
       navResetBtn.addEventListener('click', () => {
         state.stage = 'login';
         render();
+      });
+
+      window.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'LABLOG_REQUEST_SYNC') {
+          emitLabLog(null, null, false);
+        }
       });
 
       render();
