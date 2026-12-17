@@ -854,7 +854,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v6';
+    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v7';
     const ALL_MODULE_IDS = ['paradigm', 'unit', 'periodic', 'darwin', 'pasteur', 'prism', 'climate'];
 
     // =========================================================
@@ -1083,6 +1083,15 @@
       const code = ch.charCodeAt(0);
       if (code < 0xAC00 || code > 0xD7A3) return false;
       return (code - 0xAC00) % 28 === 20; // 종성 'ㅆ'
+    }
+
+    function eulReul(str) {
+      const clean = (str || '').trim().replace(/\([^)]*\)\s*$/g, '').replace(/[)"'”’]+$/, '').trim();
+      if (!clean) return '을';
+      const last = clean[clean.length - 1];
+      if (/[가-힣]/.test(last)) return hasBatchim(last) ? '을' : '를';
+      if (/[0-9]/.test(last)) return '013678'.includes(last) ? '을' : '를';
+      return '을';
     }
 
     function extractCompleteSentences(rawText, mergeMaxLen = 190) {
@@ -1537,7 +1546,7 @@
         if (s.venusQuizPassed) acts.push('갈릴레이의 금성 보름달 위상 반례');
         if ((s.missionsDoneCount || 0) >= 1) acts.push(`행성 공전 속도 변인 미션(${s.missionsDoneCount}/3)을 통한 역행 조건`);
         if (acts.length > 0) {
-          parts.push(`천동설·지동설 비교 탐구에서 ${acts.join(', ')}을 검증함.`);
+          parts.push(\천동설·지동설 비교 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 검증함.`);
         }
         if ((s.rubricScore || 0) > 0 && !compactForIntegrated) {
           parts.push(`이론 비교 평가표(${s.rubricScore}/3 타당)를 작성해 두 우주 모형의 설명력을 대조함.`);
@@ -1548,7 +1557,7 @@
         }
       } else if (modId === 'unit') {
         const acts = [];
-        if (s.s1QuizPassed) acts.push('신체 단위(뼘)의 최대 3.75배 오차 원인');
+        if (s.s1QuizPassed) acts.push('신체 단위(뼘)의 최대 3.75배 오차 원인 분석'); 및 parts.push(\도량형 표준화 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 수행함.`);
         if (s.marsSuccessDone) acts.push('화성 궤도선 m·yd 혼용의 SI 단위(m) 교정');
         if (s.joseonReportPassed) acts.push('표준 유척·양지 계측값의 SI 단위(0.45 m, 9.0 kg) 환산');
         if (acts.length > 0) {
@@ -1567,7 +1576,7 @@
         if (s.inversionQuizPassed) acts.push("원자량 역전 구간('머' 39.9 vs '버' 39.1)의 화학적 주기성 기준 판별");
         if ((s.solvedCount || 0) > 0) acts.push(`미지 원소 ${s.solvedCount}/3종의 성질·근거 추론`);
         if (acts.length > 0) {
-          parts.push(`멘델레예프 주기율표 탐구에서 ${acts.join(', ')}을 완료함.`);
+          parts.push(\멘델레예프 주기율표 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 완료함.`);
         }
         if (s.essayInversion) parts.push(nominalizeStudentSentence(s.essayInversion, '라고 배열 원리를 설명함.'));
         if (!compactForIntegrated && s.essayPrediction && lengthMode !== 'short') {
@@ -1579,7 +1588,7 @@
         if ((s.axisPairCount || 0) > 0 && (s.excludedNoiseCount || 0) > 0) acts.push(`다중 산점도(${s.axisPairCount}조합) 노이즈 ${s.excludedNoiseCount}종 배제`);
         if (s.optimalBeak != null) acts.push(`환경 변화 생존 부리 예측(${s.predictedBeak ?? '-'} vs 적정 ${s.optimalBeak})`);
         if (acts.length > 0) {
-          parts.push(`귀납적 자연선택 탐구에서 ${acts.join(', ')}을 수행함.`);
+          parts.push(\귀납적 자연선택 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 수행함.`);
         }
         if (s.essaySelection) parts.push(nominalizeStudentSentence(s.essaySelection, '라고 자연선택 원리를 구분해 서술함.'));
         else if (s.essayInduction) parts.push(nominalizeStudentSentence(s.essayInduction, '라고 귀납적 규칙을 도출함.'));
@@ -1594,7 +1603,7 @@
         }
         if (s.neckBreakTested) acts.push('무균 S자 플라스크 목 부러뜨리기 추가 반증 실험');
         if (acts.length > 0) {
-          parts.push(`파스퇴르 생물속생설 탐구에서 ${acts.join(', ')}을 수행함.`);
+          parts.push(\파스퇴르 생물속생설 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 수행함.`);
         }
         if (s.conclusionText) parts.push(nominalizeStudentSentence(s.conclusionText, '라고 연역적 결론을 도출함.'));
       } else if (modId === 'prism') {
@@ -1672,6 +1681,16 @@
       let combined = moduleChunks.join(' ');
       if (lengthMode !== 'short' && topTag && calcNeisBytes(combined + ' ' + topTag.phrase) <= 1460) {
         combined += ' ' + topTag.phrase;
+      }
+      if (calcNeisBytes(combined) > 1480) {
+        combined = realIds.map(id => {
+          const rec = stu.modules[id];
+          const s = rec.summary || {};
+          const essayRaw = s.policyEssayText || s.essaySelection || s.conclusionText || s.essayEvidence || s.essayInversion || s.essayCrucis || s.essayText || '';
+          return essayRaw
+            ? nominalizeStudentSentence(essayRaw, '라고 서술함.')
+            : buildSingleModuleDraft(rec, 'short', true);
+        }).join(' ');
       }
       if (calcNeisBytes(combined) > 1480) {
         combined = realIds.map(id => buildSingleModuleDraft(stu.modules[id], 'short', true)).join(' ');
@@ -2304,6 +2323,11 @@ ${evidenceBlocks}
       if (viewName === 'student') {
         ensureModuleFrameLoaded(appState.activeStudentModule);
       } else if (viewName === 'teacher') {
+        document.querySelectorAll('.sim-frame').forEach(f => {
+          if (f.getAttribute('src') && f.contentWindow) {
+            try { f.contentWindow.postMessage({ type: 'LABLOG_REQUEST_SYNC' }, '*'); } catch (e) {}
+          }
+        });
         syncFromLocalStorage();
         renderStudentList();
         renderSelectedStudent();
