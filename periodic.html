@@ -1013,6 +1013,8 @@
         state.logs = [];
         logCountText.innerText = '0';
         closeChallengeModal();
+        document.getElementById('essayInversion').value = '';
+        document.getElementById('essayPrediction').value = '';
         document.getElementById('finalSentBanner').classList.add('hidden');
         document.getElementById('inversionFeedback').classList.add('hidden');
         document.getElementById('btnGoStep2').disabled = true;
