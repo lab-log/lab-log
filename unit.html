@@ -952,7 +952,10 @@
         markRulerVerified();
         state.bowlFakeAmount = 33;
         state.bowlStdAmount = 100;
-        state.bowlVerified = true;
+        if (!state.bowlVerified) {
+          state.bowlVerified = true;
+          emitLabLog('도량형적발', '가짜 되와 표준 양지 대조 계측 결과 1회당 쌀 5되 초과 횡령 적발');
+        }
         const el = document.getElementById('clue-bowl');
         el.className = 'p-3 rounded-xl border border-emerald-500 bg-emerald-950/50 text-emerald-100';
         el.innerHTML = '<strong class="text-emerald-300 block mb-0.5">✔ 현장 증거 2 확보: 표준 양지(10되) 초과분 5되 적발</strong>가짜 되 가득 찬 쌀을 표준 양지에 옮기자 10되가 차고도 5되가 남았습니다!';
