@@ -193,6 +193,49 @@
     }
     .mod-pill:hover { border-color: #93c5fd; background: #eff6ff; }
     .mod-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .mode-switch {
+      display: inline-flex; align-items: center; gap: 3px;
+      background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 999px; padding: 3px;
+    }
+    .mode-btn {
+      border: none; background: transparent; color: #475569;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.15s; white-space: nowrap;
+    }
+    .mode-btn.active-demo { background: #fef3c7; color: #92400e; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .mode-btn.active-class { background: #0f1f3d; color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.14); }
+    .scaffold-filter-bar {
+      padding: 8px 10px; border-bottom: 1px solid var(--border); background: #fffbeb;
+    }
+    .scaffold-filter-btn {
+      width: 100%; border: 1px solid #fcd34d; background: #fff; color: #92400e;
+      padding: 6px 10px; border-radius: 8px; font-size: 0.75rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .scaffold-filter-btn:hover { background: #fef3c7; }
+    .scaffold-filter-btn.active { background: #d97706; border-color: #b45309; color: #fff; }
+    .stu-scaf-pill {
+      font-size: 0.67rem; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+      background: #fef3c7; color: #92400e; border: 1px solid #fde68a;
+    }
+    .stu-scaf-pill.support { background: #ffedd5; color: #c2410c; border-color: #fdba74; }
+    .scaffold-summary-bar {
+      background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 9px 13px; margin-bottom: 12px; font-size: 0.78rem; line-height: 1.5;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .scaffold-summary-bar.has-support {
+      background: #fffbeb; border-color: #fcd34d; color: #78350f;
+    }
+    .scaffold-status-chip {
+      font-size: 0.71rem; font-weight: 800; padding: 2px 9px; border-radius: 999px; white-space: nowrap;
+      background: #e2e8f0; color: #334155;
+    }
+    .scaffold-status-chip.support { background: #f59e0b; color: #fff; }
+    .scaffold-status-chip.used { background: #0d9488; color: #fff; }
+    .scaffold-status-chip.auto { background: #dcfce7; color: #166534; }
+
     .live-sync-pill {
       display: inline-flex; align-items: center; gap: 6px; font-size: 0.79rem; font-weight: 700;
       color: var(--teal); background: var(--teal-soft); border: 1px solid #99f6e4;
@@ -556,6 +599,10 @@
     <div class="student-bar">
       <div class="student-bar-left" id="studentModPills"></div>
       <div class="student-bar-left">
+        <div class="mode-switch" role="group" aria-label="시연·실제 수업 모드 전환">
+          <button type="button" class="mode-btn active-demo" id="btnModeDemo" onclick="setDemoMode(true)" title="심사·점검용 [시연용 자동 입력] 버튼 표시">⚡ 시연 모드</button>
+          <button type="button" class="mode-btn" id="btnModeClass" onclick="setDemoMode(false)" title="실제 학교 수업용 — 모든 자동 입력 버튼 숨김">🏫 수업 모드</button>
+        </div>
         <span class="live-sync-pill" id="studentSyncStatus">
           ● 포트폴리오 연동 · <strong id="studentModCount">0</strong>개 단원 (<strong id="studentLogCount">0</strong>건)
         </span>
@@ -656,6 +703,11 @@
             <button class="filter-btn" data-filter="prism" onclick="setModuleFilter('prism')">1-2-3</button>
             <button class="filter-btn" data-filter="climate" onclick="setModuleFilter('climate')">1-2-4</button>
           </div>
+          <div class="scaffold-filter-bar">
+            <button type="button" class="scaffold-filter-btn" id="btnScaffoldFilter" onclick="toggleScaffoldFilter()">
+              🪜 최성보 비계 지원 학생만 보기 (<span id="scaffoldSupportCount">0</span>명)
+            </button>
+          </div>
           <div class="student-list" id="studentList"></div>
         </aside>
 
@@ -672,6 +724,7 @@
           <div class="panel-body">
             <div class="std-banner" id="stdBanner"></div>
             <div class="partial-warn-banner" id="partialWarnBanner"></div>
+            <div class="scaffold-summary-bar" id="scaffoldSummaryBar"></div>
             <div class="metric-grid" id="metricGrid"></div>
 
             <!-- 학생 서술 원문 1 -->
@@ -854,7 +907,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v7';
+    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v8';
     const ALL_MODULE_IDS = ['paradigm', 'unit', 'periodic', 'darwin', 'pasteur', 'prism', 'climate'];
 
     // =========================================================
@@ -1192,12 +1245,20 @@
       const selectedTags = Array.isArray(data.selectedTags)
         ? data.selectedTags
         : (data.isPlaceholder ? [] : getAutoTagsForRecord(moduleId, summary));
+      const rawScaf = data.scaffoldStats || {};
       return {
         moduleId,
         stdCode: m.std,
         isPlaceholder: Boolean(data.isPlaceholder),
         selectedTags,
         summary,
+        scaffoldStats: {
+          errHintCount: Number(rawScaf.errHintCount || 0),
+          errHintMaxLevel: Number(rawScaf.errHintMaxLevel || 0),
+          essayHintCount: Number(rawScaf.essayHintCount || 0),
+          starterInsertCount: Number(rawScaf.starterInsertCount || 0),
+          lastAction: rawScaf.lastAction || ''
+        },
         logs: data.logs || [],
         seotuk: '',
         manualEdited: false
@@ -1382,6 +1443,7 @@
             }),
             climate: makeModRec('climate', {
               selectedTags: ['errfix', 'sustain'],
+              scaffoldStats: { errHintCount: 1, errHintMaxLevel: 1, essayHintCount: 1, starterInsertCount: 0, lastAction: '오답 힌트 1단계 확인' },
               summary: {
                 phase: 3, completed: true, score: 86,
                 mathPassedCount: 3, mathMistakes: 2, calcPassed: true, calcMistakes: 1,
@@ -1414,6 +1476,7 @@
           modules: {
             pasteur: makeModRec('pasteur', {
               selectedTags: ['revise', 'neckbreak'],
+              scaffoldStats: { errHintCount: 2, errHintMaxLevel: 2, essayHintCount: 2, starterInsertCount: 2, lastAction: '문장 시작 틀 삽입' },
               summary: {
                 step: 'report', completed: true, score: 91,
                 designScore: 30, accuracyScore: 31, conclusionScore: 30,
@@ -1433,6 +1496,7 @@
             }),
             paradigm: makeModRec('paradigm', {
               selectedTags: ['occam', 'retro'],
+              scaffoldStats: { errHintCount: 1, errHintMaxLevel: 2, essayHintCount: 1, starterInsertCount: 1, lastAction: '오답 힌트 2단계 확인' },
               summary: {
                 stage: 4, completed: true, score: 88,
                 epicycleMaxReached: 3, venusQuizPassed: true, venusQuizMistakes: 1,
@@ -1458,6 +1522,7 @@
           modules: {
             unit: makeModRec('unit', {
               selectedTags: ['span', 'repro'],
+              scaffoldStats: { errHintCount: 2, errHintMaxLevel: 2, essayHintCount: 1, starterInsertCount: 1, lastAction: '문장 시작 틀 삽입' },
               summary: {
                 stage: 4, completed: true, score: 90,
                 s1QuizPassed: true, marsSuccessDone: true, joseonReportPassed: true, siScore: 4,
@@ -1493,11 +1558,32 @@
       activeView: 'hub',
       activeStudentModule: 'climate',
       moduleFilter: 'all',
+      scaffoldOnlyFilter: false,
+      demoMode: true,
       selectedStudentId: 'live-student',
       draftLength: 'standard',
       storageAvailable: true,
       students: []
     };
+
+    function getModScaffoldTotal(modRec) {
+      const sc = (modRec && modRec.scaffoldStats) || {};
+      return Number(sc.errHintCount || 0) + Number(sc.essayHintCount || 0) + Number(sc.starterInsertCount || 0);
+    }
+
+    function getStudentScaffoldTotals(stu) {
+      const res = { errHintCount: 0, errHintMaxLevel: 0, essayHintCount: 0, starterInsertCount: 0, total: 0, needsSupport: false };
+      getStudentModuleIds(stu).forEach(id => {
+        const sc = (stu.modules[id] && stu.modules[id].scaffoldStats) || {};
+        res.errHintCount += Number(sc.errHintCount || 0);
+        res.errHintMaxLevel = Math.max(res.errHintMaxLevel, Number(sc.errHintMaxLevel || 0));
+        res.essayHintCount += Number(sc.essayHintCount || 0);
+        res.starterInsertCount += Number(sc.starterInsertCount || 0);
+      });
+      res.total = res.errHintCount + res.essayHintCount + res.starterInsertCount;
+      res.needsSupport = res.total >= 3 || res.errHintMaxLevel >= 2 || stu.level === '하';
+      return res;
+    }
 
     function formatMs(ms) {
       const sec = Math.floor((ms || 0) / 1000);
@@ -1755,6 +1841,11 @@
         if (s.actionPlanText) lines.push(`  - 학생 서술(기후 적응 실천): "${s.actionPlanText}"`);
       }
 
+      const sc = modRec.scaffoldStats || {};
+      const scTotal = getModScaffoldTotal(modRec);
+      if (scTotal > 0) {
+        lines.push(`  - 개별 비계(최소 성취수준 보장 지도) 활용: 오답 힌트 ${sc.errHintCount || 0}회(최대 ${sc.errHintMaxLevel || 0}단계), 작성 힌트 ${sc.essayHintCount || 0}회, 문장 시작 틀 ${sc.starterInsertCount || 0}회 활용하며 스스로 탐구 완수`);
+      }
       const tagTexts = (OBS_TAGS_BY_MODULE[modRec.moduleId] || [])
         .filter(t => (modRec.selectedTags || []).includes(t.id))
         .map(t => t.label);
@@ -2055,12 +2146,20 @@ ${evidenceBlocks}
 
     function renderStudentList() {
       const container = document.getElementById('studentList');
-      const filtered = appState.students.filter(stu =>
-        appState.moduleFilter === 'all' ? true : Boolean(stu.modules && stu.modules[appState.moduleFilter])
-      );
+      const supportCnt = appState.students.filter(stu => getStudentScaffoldTotals(stu).needsSupport).length;
+      const scCntEl = document.getElementById('scaffoldSupportCount');
+      const scBtnEl = document.getElementById('btnScaffoldFilter');
+      if (scCntEl) scCntEl.innerText = supportCnt;
+      if (scBtnEl) scBtnEl.classList.toggle('active', appState.scaffoldOnlyFilter);
+
+      const filtered = appState.students.filter(stu => {
+        const modOk = appState.moduleFilter === 'all' ? true : Boolean(stu.modules && stu.modules[appState.moduleFilter]);
+        const scafOk = !appState.scaffoldOnlyFilter || getStudentScaffoldTotals(stu).needsSupport;
+        return modOk && scafOk;
+      });
 
       if (filtered.length === 0) {
-        container.innerHTML = '<div style="padding:20px; text-align:center; font-size:0.82rem; color:#64748b;">해당 단원을 수행한 학생이 아직 없습니다.</div>';
+        container.innerHTML = `<div style="padding:20px; text-align:center; font-size:0.82rem; color:#64748b;">${appState.scaffoldOnlyFilter ? '최성보 비계 지원 대상 학생이 없습니다.' : '해당 단원을 수행한 학생이 아직 없습니다.'}</div>`;
         return;
       }
 
@@ -2070,6 +2169,7 @@ ${evidenceBlocks}
         const modIds = realIds.length > 0 ? realIds : getStudentModuleIds(stu);
         const avgScore = getStudentAvgScore(stu);
         const needsReview = studentNeedsReview(stu);
+        const scaf = getStudentScaffoldTotals(stu);
 
         const badgeHtml = needsReview
           ? `<span class="mini-badge badge-warn">검수 필요</span>`
@@ -2083,7 +2183,9 @@ ${evidenceBlocks}
           const m = MODULE_MAP[id];
           const done = stu.modules[id] && stu.modules[id].summary && stu.modules[id].summary.completed;
           return `<span class="stu-mod-chip ${done ? 'done' : ''}">${m.icon} ${m.code}</span>`;
-        }).join('');
+        }).join('') + (scaf.total > 0
+          ? `<span class="stu-scaf-pill ${scaf.needsSupport ? 'support' : ''}" title="오답 힌트 ${scaf.errHintCount}회 · 작성 힌트 ${scaf.essayHintCount}회 · 문장 틀 ${scaf.starterInsertCount}회">🪜 ${scaf.needsSupport ? '최성보 비계' : '비계'} ${scaf.total}회</span>`
+          : '');
 
         return `
           <div class="student-item ${stu.isLive ? 'live-card' : ''} ${isSelected ? 'active' : ''}" onclick="selectStudent('${stu.id}')">
@@ -2136,6 +2238,26 @@ ${evidenceBlocks}
         warnBanner.innerHTML = `⚠️ <strong>건너뛴·미완료 단계 감지:</strong> ${missingStages.join(', ')}<br />세특 초안 및 AI 프롬프트에는 <strong>실제 완료된 활동만</strong> 반영됩니다.`;
       } else {
         warnBanner.style.display = 'none';
+      }
+
+      // 개별 비계(최성보) 활용 현황 바 렌더링
+      const scBar = document.getElementById('scaffoldSummaryBar');
+      const sc = modRec.scaffoldStats || { errHintCount: 0, errHintMaxLevel: 0, essayHintCount: 0, starterInsertCount: 0 };
+      const scTotal = getModScaffoldTotal(modRec);
+      const isSupport = scTotal >= 3 || (sc.errHintMaxLevel || 0) >= 2 || stu.level === '하';
+      scBar.className = `scaffold-summary-bar${isSupport ? ' has-support' : ''}`;
+      if (modRec.isPlaceholder && scTotal === 0) {
+        scBar.innerHTML = `<span><strong>🪜 개별 비계(최성보) 트래킹 대기:</strong> 오답 힌트·작성 힌트·문장 시작 틀 사용 횟수가 자동 집계됩니다.</span><span class="scaffold-status-chip">대기중</span>`;
+      } else if (scTotal > 0) {
+        scBar.innerHTML = `
+          <span><strong>🪜 개별 비계 활용 (${mod.code}):</strong> 오답 힌트 <strong>${sc.errHintCount || 0}회</strong>${sc.errHintMaxLevel ? `(최대 ${sc.errHintMaxLevel}단계)` : ''} · 작성 힌트 <strong>${sc.essayHintCount || 0}회</strong> · 문장 시작 틀 <strong>${sc.starterInsertCount || 0}회</strong></span>
+          <span class="scaffold-status-chip ${isSupport ? 'support' : 'used'}">${isSupport ? '🎯 최성보 비계 지원' : '비계 활용 완료'}</span>
+        `;
+      } else {
+        scBar.innerHTML = `
+          <span><strong>🪜 개별 비계 활용 (${mod.code}):</strong> 0회 (힌트·문장 시작 틀 도움 없이 자율 탐구 수행)</span>
+          <span class="scaffold-status-chip auto">자율 수행</span>
+        `;
       }
 
       // 중앙 상단: 이 학생이 수행한 단원별 통합 탭
@@ -2338,11 +2460,61 @@ ${evidenceBlocks}
       }
     };
 
+    function broadcastDemoMode() {
+      document.querySelectorAll('.sim-frame').forEach(f => {
+        if (f.getAttribute('src') && f.contentWindow) {
+          try { f.contentWindow.postMessage({ type: 'LABLOG_SET_MODE', demoMode: appState.demoMode }, '*'); } catch (e) {}
+        }
+      });
+    }
+
+    function updateDemoModeUI() {
+      const btnDemo = document.getElementById('btnModeDemo');
+      const btnClass = document.getElementById('btnModeClass');
+      if (btnDemo) btnDemo.classList.toggle('active-demo', appState.demoMode);
+      if (btnClass) btnClass.classList.toggle('active-class', !appState.demoMode);
+    }
+
+    window.setDemoMode = function(isDemo) {
+      appState.demoMode = Boolean(isDemo);
+      try { localStorage.setItem('lablog_demo_mode', appState.demoMode ? 'demo' : 'class'); } catch (e) {}
+      updateDemoModeUI();
+      broadcastDemoMode();
+      showToast(
+        appState.demoMode
+          ? '⚡ 시연 모드로 전환되었습니다 — 심사·점검용 [시연용 자동 입력] 버튼이 표시됩니다.'
+          : '🏫 실제 수업 모드로 전환되었습니다 — 7개 모듈의 모든 [시연용 자동 입력] 버튼이 숨겨졌습니다.',
+        false
+      );
+    };
+
+    window.toggleScaffoldFilter = function() {
+      appState.scaffoldOnlyFilter = !appState.scaffoldOnlyFilter;
+      if (appState.scaffoldOnlyFilter) {
+        const cur = appState.students.find(s => s.id === appState.selectedStudentId);
+        if (!cur || !getStudentScaffoldTotals(cur).needsSupport) {
+          const firstSup = appState.students.find(s => getStudentScaffoldTotals(s).needsSupport);
+          if (firstSup) appState.selectedStudentId = firstSup.id;
+        }
+      }
+      renderStudentList();
+      renderSelectedStudent();
+    };
+
     function ensureModuleFrameLoaded(moduleId) {
       document.querySelectorAll('.sim-frame').forEach(f => f.classList.remove('active'));
       const targetFrame = document.getElementById(`frame-${moduleId}`);
       if (targetFrame) {
+        if (!targetFrame.dataset.llLoadBound) {
+          targetFrame.dataset.llLoadBound = '1';
+          targetFrame.addEventListener('load', () => {
+            try { targetFrame.contentWindow.postMessage({ type: 'LABLOG_SET_MODE', demoMode: appState.demoMode }, '*'); } catch (e) {}
+          });
+        }
         if (!targetFrame.getAttribute('src')) targetFrame.setAttribute('src', targetFrame.dataset.src);
+        else {
+          try { targetFrame.contentWindow.postMessage({ type: 'LABLOG_SET_MODE', demoMode: appState.demoMode }, '*'); } catch (e) {}
+        }
         targetFrame.classList.add('active');
       }
       renderStudentModPills();
@@ -2640,8 +2812,16 @@ ${evidenceBlocks}
       if (!confirm('브라우저에 저장된 편집 기록과 실시간 체험 포트폴리오를 초기 상태로 되돌릴까요?')) return;
       try {
         localStorage.removeItem(STORAGE_KEY_STUDENTS);
-        ALL_MODULE_IDS.forEach(id => localStorage.removeItem(`lablog_${id}_latest`));
+        localStorage.removeItem('lablog_demo_mode');
+        ALL_MODULE_IDS.forEach(id => {
+          localStorage.removeItem(`lablog_${id}_latest`);
+          localStorage.removeItem(`lablog_scaffold_${id}`);
+        });
       } catch (e) {}
+      appState.demoMode = true;
+      appState.scaffoldOnlyFilter = false;
+      updateDemoModeUI();
+      broadcastDemoMode();
       initStudentsData();
       appState.selectedStudentId = 'live-student';
       renderStudentList();
@@ -2675,7 +2855,7 @@ ${evidenceBlocks}
     }
 
     window.exportClassCSV = function() {
-      const header = ['학번', '성명', '수행 단원 수', '수행 단원 목록', '성취기준', '평균 수행점수', '수준', '단원별 탐구 로그 요약', '학생 서술 원문 종합', 'NEIS 바이트', '과목별 세부능력 및 특기사항'];
+      const header = ['학번', '성명', '수행 단원 수', '수행 단원 목록', '성취기준', '평균 수행점수', '수준', '개별 비계(최성보) 활용', '단원별 탐구 로그 요약', '학생 서술 원문 종합', 'NEIS 바이트', '과목별 세부능력 및 특기사항'];
       const rows = appState.students.map(stu => {
         const realIds = getRealModuleIds(stu);
         const modList = realIds.map(id => MODULE_MAP[id].shortLabel).join(', ') || '대기중';
@@ -2686,9 +2866,13 @@ ${evidenceBlocks}
         const finalText = getActiveSeotukText(stu);
         const bytes = calcNeisBytes(finalText);
         const cleanText = finalText.replace(/"/g, '""').replace(/\r?\n/g, ' ');
+        const scaf = getStudentScaffoldTotals(stu);
+        const scafNote = scaf.total > 0
+          ? `총 ${scaf.total}회 (오답힌트 ${scaf.errHintCount}/최대${scaf.errHintMaxLevel}단계, 작성힌트 ${scaf.essayHintCount}, 문장틀 ${scaf.starterInsertCount})`
+          : '자율 수행 (0회)';
         return [
           `"${stu.num}"`, `"${stu.name}"`, realIds.length, `"${modList}"`, `"${stdList}"`,
-          avgSc, `"${stu.level}"`, `"${summaryNote}"`, `"${writingNote}"`, bytes, `"${cleanText}"`
+          avgSc, `"${stu.level}"`, `"${scafNote}"`, `"${summaryNote}"`, `"${writingNote}"`, bytes, `"${cleanText}"`
         ].join(',');
       });
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
@@ -2743,11 +2927,13 @@ ${evidenceBlocks}
       }
 
       if (!existingMod || existingMod.isPlaceholder) {
+        const prevScaf = existingMod ? existingMod.scaffoldStats : null;
         const isPh = isInitPingOnly && !payload.isFinalSubmit;
         liveStu.modules[payload.moduleId] = makeModRec(payload.moduleId, {
           isPlaceholder: isPh,
           selectedTags: isPh ? [] : getAutoTagsForRecord(payload.moduleId, payload.summary || {}),
           summary: payload.summary || {},
+          scaffoldStats: prevScaf || undefined,
           logs: incomingLogs
         });
       } else {
@@ -2784,6 +2970,42 @@ ${evidenceBlocks}
       }
     }
 
+    function applyScaffoldPayload(payload) {
+      if (!payload || payload.type !== 'LABLOG_SCAFFOLD') return;
+      if (!ALL_MODULE_IDS.includes(payload.moduleId) || !payload.stats) return;
+
+      let liveStu = appState.students.find(s => s.id === 'live-student');
+      if (!liveStu) {
+        liveStu = getDefaultStudents()[0];
+        appState.students.unshift(liveStu);
+      }
+
+      if (!liveStu.modules[payload.moduleId]) {
+        liveStu.modules[payload.moduleId] = makeModRec(payload.moduleId, {
+          isPlaceholder: true,
+          selectedTags: [],
+          summary: {},
+          logs: []
+        });
+      }
+      const rec = liveStu.modules[payload.moduleId];
+      const cur = rec.scaffoldStats || { errHintCount: 0, errHintMaxLevel: 0, essayHintCount: 0, starterInsertCount: 0, lastAction: '' };
+      const inc = payload.stats;
+      rec.scaffoldStats = {
+        errHintCount: Math.max(cur.errHintCount || 0, Number(inc.errHintCount || 0)),
+        errHintMaxLevel: Math.max(cur.errHintMaxLevel || 0, Number(inc.errHintMaxLevel || 0)),
+        essayHintCount: Math.max(cur.essayHintCount || 0, Number(inc.essayHintCount || 0)),
+        starterInsertCount: Math.max(cur.starterInsertCount || 0, Number(inc.starterInsertCount || 0)),
+        lastAction: inc.lastAction || cur.lastAction || ''
+      };
+
+      saveStudentsToBrowser();
+      if (appState.activeView === 'teacher') {
+        renderStudentList();
+        if (appState.selectedStudentId === 'live-student') renderSelectedStudent();
+      }
+    }
+
     function syncFromLocalStorage() {
       if (!appState.storageAvailable) return;
       ALL_MODULE_IDS.forEach(id => {
@@ -2793,12 +3015,19 @@ ${evidenceBlocks}
             const parsed = JSON.parse(raw);
             if (parsed && parsed.logs && parsed.logs.length > 0) applyLivePayload(parsed);
           }
+          const rawScaf = localStorage.getItem(`lablog_scaffold_${id}`);
+          if (rawScaf) {
+            const parsedScaf = JSON.parse(rawScaf);
+            if (parsedScaf && parsedScaf.type === 'LABLOG_SCAFFOLD') applyScaffoldPayload(parsedScaf);
+          }
         } catch (e) {}
       });
     }
 
     window.addEventListener('message', (event) => {
-      if (event.data && event.data.type === 'LABLOG_UPDATE') applyLivePayload(event.data);
+      if (!event.data) return;
+      if (event.data.type === 'LABLOG_UPDATE') applyLivePayload(event.data);
+      else if (event.data.type === 'LABLOG_SCAFFOLD') applyScaffoldPayload(event.data);
     });
 
     document.getElementById('seotukEditor').addEventListener('input', (e) => {
@@ -2811,6 +3040,10 @@ ${evidenceBlocks}
     });
 
     // 초기화
+    try {
+      appState.demoMode = localStorage.getItem('lablog_demo_mode') !== 'class';
+    } catch (e) { appState.demoMode = true; }
+    updateDemoModeUI();
     initStudentsData();
     renderHubModules();
     renderStudentModPills();

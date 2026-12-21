@@ -20,6 +20,23 @@
       opacity: 1;
       filter: brightness(1.08);
     }
+    body.ll-class-mode .ll-demo-btn {
+      display: none !important;
+    }
+    body.ll-embedded {
+      padding-top: 8px !important;
+      padding-bottom: 14px !important;
+    }
+    body.ll-embedded header,
+    body.ll-embedded > nav:first-of-type {
+      padding: 8px 14px !important;
+      margin-bottom: 8px !important;
+    }
+    body.ll-embedded header h1 {
+      font-size: 1.05rem !important;
+      line-height: 1.3 !important;
+      margin-top: 2px !important;
+    }
     .ll-scaf-wrap {
       margin-bottom: 8px;
       font-family: 'Noto Sans KR', -apple-system, sans-serif;
@@ -197,6 +214,94 @@
     }
   `;
   document.head.appendChild(styleEl);
+
+  // =========================================================
+  // 1-2. 모듈 ID 감지 · 비계 활용 실시간 트래킹 · 시연/수업 모드 제어
+  // =========================================================
+  function detectModuleId() {
+    const path = (window.location.pathname || '').toLowerCase();
+    const known = ['paradigm', 'unit', 'periodic', 'darwin', 'pasteur', 'prism', 'climate'];
+    for (const id of known) {
+      if (path.includes(id + '.html') || path.endsWith('/' + id)) return id;
+    }
+    if (document.getElementById('essayEvidence')) return 'paradigm';
+    if (document.getElementById('essayUnitEvidence')) return 'unit';
+    if (document.getElementById('essayInversion')) return 'periodic';
+    if (document.getElementById('essayInduction') || document.getElementById('appRoot')) return 'darwin';
+    if (document.getElementById('conclusionTextarea')) return 'pasteur';
+    if (document.getElementById('essayCrucis')) return 'prism';
+    if (document.getElementById('phase2Essay')) return 'climate';
+    return 'unknown';
+  }
+
+  const scaffoldTelemetry = (window.__llScaffoldTelemetry = window.__llScaffoldTelemetry || {
+    errHintCount: 0,
+    errHintMaxLevel: 0,
+    essayHintCount: 0,
+    starterInsertCount: 0,
+    lastAction: ''
+  });
+
+  function emitScaffoldTelemetry() {
+    const moduleId = detectModuleId();
+    if (moduleId === 'unknown') return;
+    const total = scaffoldTelemetry.errHintCount + scaffoldTelemetry.essayHintCount + scaffoldTelemetry.starterInsertCount;
+    if (total === 0) return;
+    const payload = {
+      type: 'LABLOG_SCAFFOLD',
+      moduleId,
+      stats: { ...scaffoldTelemetry },
+      updatedAt: new Date().toISOString()
+    };
+    try { localStorage.setItem(`lablog_scaffold_${moduleId}`, JSON.stringify(payload)); } catch (e) {}
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, '*');
+      }
+    } catch (e) {}
+  }
+
+  function recordScaffoldEvent(kind, level = 1) {
+    if (kind === 'errHint') {
+      scaffoldTelemetry.errHintCount += 1;
+      scaffoldTelemetry.errHintMaxLevel = Math.max(scaffoldTelemetry.errHintMaxLevel, level);
+      scaffoldTelemetry.lastAction = `오답 힌트 ${level}단계 확인`;
+    } else if (kind === 'essayHint') {
+      scaffoldTelemetry.essayHintCount += 1;
+      scaffoldTelemetry.lastAction = '작성 힌트·핵심어 열람';
+    } else if (kind === 'starterInsert') {
+      scaffoldTelemetry.starterInsertCount += 1;
+      scaffoldTelemetry.lastAction = '문장 시작 틀 삽입';
+    }
+    emitScaffoldTelemetry();
+  }
+
+  function applyDemoModeFlag(isDemo) {
+    if (!document.body) return;
+    document.body.classList.toggle('ll-class-mode', !isDemo);
+  }
+
+  function syncDemoModeFromStorage() {
+    try {
+      const saved = localStorage.getItem('lablog_demo_mode');
+      applyDemoModeFlag(saved !== 'class');
+    } catch (e) {}
+  }
+
+  window.addEventListener('message', (event) => {
+    if (!event.data) return;
+    if (event.data.type === 'LABLOG_SET_MODE') {
+      applyDemoModeFlag(Boolean(event.data.demoMode));
+    } else if (event.data.type === 'LABLOG_REQUEST_SYNC') {
+      emitScaffoldTelemetry();
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === 'lablog_demo_mode') {
+      applyDemoModeFlag(e.newValue !== 'class');
+    }
+  });
 
   // =========================================================
   // 2. 시연 버튼 라벨 일괄 변환 맵
@@ -396,6 +501,7 @@
       textarea.setSelectionRange(blankIdx, blankIdx + 4);
     }
     textarea.dispatchEvent(new Event('input', { bubbles: true }));
+    recordScaffoldEvent('starterInsert', 1);
   }
 
   function attachTextareaScaffolds() {
@@ -468,6 +574,7 @@
         hintBtn.classList.toggle('is-open', open);
         framePanel.classList.remove('is-open');
         frameBtn.classList.remove('is-open');
+        if (open) recordScaffoldEvent('essayHint', 1);
       });
 
       frameBtn.addEventListener('click', () => {
@@ -642,6 +749,8 @@
     if (shouldBump && (now - (errLastBump[rule.id] || 0) > 300)) {
       errCounts[rule.id] = (errCounts[rule.id] || 0) + 1;
       errLastBump[rule.id] = now;
+      const reachedLv = Math.min(rule.hints.length, errCounts[rule.id]);
+      recordScaffoldEvent('errHint', reachedLv);
     }
     el.dataset.llErrActive = '1';
 
@@ -738,7 +847,9 @@
       panel.textContent = '볼록 렌즈를 고정 프리즘과 우측 과녁의 중간 높이·중앙 부근으로 천천히 움직이며 상단 [초점 정렬도 %]가 커지는 방향을 찾으세요. 초점 마커가 과녁보다 앞에 있으면 렌즈를 왼쪽으로, 뒤에 있으면 오른쪽으로 이동하면 됩니다.';
 
       btn.addEventListener('click', () => {
-        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        const opening = panel.style.display === 'none';
+        panel.style.display = opening ? 'block' : 'none';
+        if (opening) recordScaffoldEvent('essayHint', 1);
       });
       note.appendChild(btn);
       note.insertAdjacentElement('afterend', panel);
@@ -779,6 +890,12 @@
   });
 
   function start() {
+    try {
+      if (window.parent && window.parent !== window) {
+        document.body.classList.add('ll-embedded');
+      }
+    } catch (e) {}
+    syncDemoModeFromStorage();
     applyAll();
     observer.observe(document.body, {
       childList: true,
