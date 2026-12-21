@@ -241,7 +241,114 @@
       color: var(--teal); background: var(--teal-soft); border: 1px solid #99f6e4;
       padding: 5px 11px; border-radius: 999px;
     }
-    .iframe-stage { width: 100%; height: calc(100vh - 122px); min-height: 580px; background: #090e1a; position: relative; }
+    .student-progress-strip {
+      background: #f8fafd; border-bottom: 1px solid var(--border);
+      padding: 5px 20px; display: flex; align-items: center; gap: 12px;
+      font-size: 0.74rem; color: #475569;
+    }
+    .student-progress-track {
+      flex: 1; max-width: 420px; height: 6px; background: #e2e8f0;
+      border-radius: 999px; overflow: hidden;
+    }
+    .student-progress-fill {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #0d9488, #2563eb);
+      transition: width 0.25s ease;
+    }
+    .student-progress-text { font-weight: 800; color: var(--navy); white-space: nowrap; }
+
+    /* 데이터 관리 드롭다운 */
+    .dropdown-wrap { position: relative; display: inline-block; }
+    .dropdown-menu {
+      position: absolute; right: 0; top: calc(100% + 6px); z-index: 90;
+      min-width: 196px; background: #fff; border: 1px solid var(--border);
+      border-radius: 12px; box-shadow: 0 12px 28px rgba(15, 31, 61, 0.16);
+      padding: 6px; display: none; flex-direction: column; gap: 3px;
+    }
+    .dropdown-menu.open { display: flex; }
+    .dropdown-item {
+      width: 100%; border: none; background: transparent; color: var(--text);
+      text-align: left; padding: 8px 10px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; gap: 7px;
+    }
+    .dropdown-item:hover { background: var(--surface-soft); }
+    .dropdown-item.danger { color: #be123c; }
+    .dropdown-item.danger:hover { background: #fff1f2; }
+    .dropdown-divider { height: 1px; background: var(--border); margin: 3px 4px; }
+
+    /* 중앙 포트폴리오 2탭 분리 */
+    .center-subtabs {
+      display: flex; gap: 6px; padding: 5px; background: #f1f5f9;
+      border-radius: 10px; margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .center-subtab-btn {
+      flex: 1; border: none; background: transparent; color: #475569;
+      padding: 7px 10px; border-radius: 7px; font-size: 0.79rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .center-subtab-btn.active {
+      background: #fff; color: var(--navy);
+      box-shadow: 0 1px 5px rgba(15, 31, 61, 0.12);
+    }
+    .center-subpanel { display: none; }
+    .center-subpanel.active { display: block; }
+
+    /* 우측 AI 안내 슬림 배너 */
+    .ai-slim-bar {
+      background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 9px;
+      padding: 7px 11px; margin-bottom: 10px; font-size: 0.75rem; color: #3730a3;
+    }
+    .ai-slim-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .ai-slim-toggle {
+      border: 1px solid #c7d2fe; background: #fff; color: #4338ca;
+      padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; flex-shrink: 0;
+    }
+    .ai-slim-toggle:hover { background: #eef2ff; }
+    .ai-slim-detail {
+      display: none; margin-top: 7px; padding-top: 7px;
+      border-top: 1px dashed #c7d2fe; line-height: 1.5; color: #312e81;
+    }
+    .ai-slim-detail.open { display: block; }
+
+    /* 학급 일괄 검수표 모달 */
+    .modal-box.modal-wide { max-width: 1040px; }
+    .review-summary-strip {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 14px; margin: 10px 0 12px; font-size: 0.8rem;
+    }
+    .review-filter-group { display: flex; gap: 5px; flex-wrap: wrap; }
+    .review-filter-pill {
+      border: 1px solid var(--border); background: #fff; color: #475569;
+      padding: 4px 10px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      cursor: pointer; font-family: inherit;
+    }
+    .review-filter-pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .review-table-wrap {
+      overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; margin-bottom: 14px;
+    }
+    .review-table {
+      width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left;
+    }
+    .review-table th {
+      background: #f1f5f9; color: var(--navy); font-weight: 800;
+      padding: 9px 10px; border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .review-table td {
+      padding: 9px 10px; border-bottom: 1px solid #f1f5f9; vertical-align: middle;
+    }
+    .review-table tr:last-child td { border-bottom: none; }
+    .review-table tr:hover td { background: #f8fbff; }
+    .review-table tr.row-warn td { background: #fff8f8; }
+    .status-pill-ok { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.71rem; font-weight:800; background:#dcfce7; color:#166534; }
+    .status-pill-warn { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.71rem; font-weight:800; background:#fee2e2; color:#be123c; }
+    .status-pill-caution { display:inline-block; padding:2px 8px; border-radius:999px; font-size:0.71rem; font-weight:800; background:#fef3c7; color:#92400e; }
+
+    .iframe-stage { width: 100%; height: calc(100vh - 148px); min-height: 560px; background: #090e1a; position: relative; }
     .sim-frame { width: 100%; height: 100%; border: none; display: none; background: #fff; }
     .sim-frame.active { display: block; }
 
@@ -371,7 +478,7 @@
     .timeline-box { margin-bottom: 16px; }
     .timeline-box h4 { margin: 0 0 8px; font-size: 0.83rem; color: var(--navy); display: flex; justify-content: space-between; }
     .log-scroll {
-      max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
+      max-height: 280px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px;
       padding: 10px 12px; background: #fcfdff; display: flex; flex-direction: column; gap: 7px;
     }
     .log-entry { display: flex; align-items: flex-start; gap: 8px; font-size: 0.78rem; line-height: 1.45; }
@@ -434,7 +541,7 @@
     .preset-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
     .seotuk-editor {
-      width: 100%; min-height: 235px; padding: 14px; border-radius: 12px;
+      width: 100%; min-height: 215px; padding: 13px; border-radius: 12px;
       border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 0.89rem; line-height: 1.65;
       color: var(--text); resize: vertical; outline: none; transition: border-color 0.2s;
       background: #fff;
@@ -615,6 +722,14 @@
       </div>
     </div>
 
+    <div class="student-progress-strip">
+      <span>🧭 과학탐구실험 1 전체 진도</span>
+      <div class="student-progress-track" aria-label="탐구 완료 진행률">
+        <div class="student-progress-fill" id="studentProgressFill"></div>
+      </div>
+      <span class="student-progress-text" id="studentProgressText">0 / 7 단원 완료 (0%)</span>
+    </div>
+
     <div class="iframe-stage" id="iframeStage">
       <iframe id="frame-paradigm" class="sim-frame" data-src="./paradigm.html" title="1-1-1 천동설과 지동설 패러다임의 변화"></iframe>
       <iframe id="frame-unit" class="sim-frame" data-src="./unit.html" title="1-1-2 과학의 단위 및 도량형 통일"></iframe>
@@ -636,21 +751,26 @@
           <span class="save-status-pill" id="browserSaveBadge">브라우저 자동 저장 활성화</span>
         </div>
         <div class="dash-toolbar-actions">
+          <button class="btn btn-indigo" style="padding:8px 13px; font-size:0.8rem;" onclick="openBatchReviewModal()">
+            📋 학급 일괄 검수표
+          </button>
           <button class="btn btn-soft" style="padding:8px 12px; font-size:0.8rem;" onclick="openArchiveModal()">
-            ➕ 현재 체험 포트폴리오를 새 학생으로 등록
-          </button>
-          <button class="btn btn-soft" style="padding:8px 11px; font-size:0.8rem;" onclick="exportBackupJSON()">
-            💾 백업(JSON)
-          </button>
-          <button class="btn btn-soft" style="padding:8px 11px; font-size:0.8rem;" onclick="document.getElementById('jsonImportInput').click()">
-            📂 불러오기
+            ➕ 새 학생 등록
           </button>
           <button class="btn btn-emerald" style="padding:8px 14px; font-size:0.82rem;" onclick="exportClassCSV()">
-            📥 학급 전체 엑셀(CSV) 다운로드 (<span id="exportCountNum">6</span>명)
+            📥 엑셀(CSV) 다운로드 (<span id="exportCountNum">6</span>명)
           </button>
-          <button class="btn btn-soft" style="padding:8px 11px; font-size:0.78rem; color:#64748b;" onclick="resetAllDemoData()">
-            ↺ 초기화
-          </button>
+          <div class="dropdown-wrap" id="dataManageWrap">
+            <button type="button" class="btn btn-soft" style="padding:8px 11px; font-size:0.8rem;" onclick="toggleDataMenu(event)">
+              ⚙️ 데이터 관리 ▾
+            </button>
+            <div class="dropdown-menu" id="dataManageMenu">
+              <button type="button" class="dropdown-item" onclick="closeDataMenu(); exportBackupJSON();">💾 전체 백업 (JSON)</button>
+              <button type="button" class="dropdown-item" onclick="closeDataMenu(); document.getElementById('jsonImportInput').click();">📂 백업 불러오기 (JSON)</button>
+              <div class="dropdown-divider"></div>
+              <button type="button" class="dropdown-item danger" onclick="closeDataMenu(); resetAllDemoData();">↺ 초기 데모 상태로 복원</button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -722,42 +842,59 @@
           <div class="portfolio-tabs-wrap" id="studentModuleTabs"></div>
 
           <div class="panel-body">
-            <div class="std-banner" id="stdBanner"></div>
             <div class="partial-warn-banner" id="partialWarnBanner"></div>
             <div class="scaffold-summary-bar" id="scaffoldSummaryBar"></div>
-            <div class="metric-grid" id="metricGrid"></div>
 
-            <!-- 학생 서술 원문 1 -->
-            <div class="essay-box" id="studentWorkBox1">
-              <h4 id="workBox1Title">📝 학생 서술 기록 1</h4>
-              <p class="essay-text" id="workBox1Text"></p>
-              <div class="kw-list" id="workBox1Keywords"></div>
+            <!-- 중앙 패널 2탭 전환 (정보 밀도 최적화) -->
+            <div class="center-subtabs" role="tablist">
+              <button type="button" class="center-subtab-btn active" id="subtabBtnWriting" onclick="setCenterSubTab('writing')">
+                📝 서술 원문 · 관찰 태그
+              </button>
+              <button type="button" class="center-subtab-btn" id="subtabBtnMetrics" onclick="setCenterSubTab('metrics')">
+                📊 정량 지표 · 타임라인 (<span id="subtabLogCount">0</span>건)
+              </button>
             </div>
 
-            <!-- 학생 서술 원문 2 -->
-            <div class="essay-box highlight-box" id="studentWorkBox2">
-              <h4 id="workBox2Title">🧭 학생 최종 판단 · 근거 서술</h4>
-              <p class="essay-text" id="workBox2Text"></p>
-              <div class="essay-sub" id="workBox2Sub" style="display:none;"></div>
-              <div class="kw-list" id="workBox2Keywords"></div>
-            </div>
-
-            <div class="timeline-box">
-              <h4>
-                <span>🕒 자동 수집된 탐구 과정 타임라인</span>
-                <span style="font-weight:600; color:var(--text-muted);" id="timelineCountLabel">0건</span>
-              </h4>
-              <div class="log-scroll" id="logTimeline"></div>
-            </div>
-
-            <div class="rubric-section">
-              <h4>🎯 수행평가 수준 및 단원 관찰 태그 (클릭 시 세특·AI 프롬프트 자동 반영)</h4>
-              <div class="level-group" id="levelGroup">
-                <button class="level-btn" data-level="상" onclick="setStudentLevel('상')">상 (우수)</button>
-                <button class="level-btn" data-level="중" onclick="setStudentLevel('중')">중 (보통)</button>
-                <button class="level-btn" data-level="하" onclick="setStudentLevel('하')">하 (기초)</button>
+            <!-- 서브탭 1: 서술 원문 + 관찰 태그 (기본 화면) -->
+            <div class="center-subpanel active" id="subpanelWriting">
+              <!-- 학생 서술 원문 1 -->
+              <div class="essay-box" id="studentWorkBox1">
+                <h4 id="workBox1Title">📝 학생 서술 기록 1</h4>
+                <p class="essay-text" id="workBox1Text"></p>
+                <div class="kw-list" id="workBox1Keywords"></div>
               </div>
-              <div class="tag-cloud" id="obsTagCloud"></div>
+
+              <!-- 학생 서술 원문 2 -->
+              <div class="essay-box highlight-box" id="studentWorkBox2">
+                <h4 id="workBox2Title">🧭 학생 최종 판단 · 근거 서술</h4>
+                <p class="essay-text" id="workBox2Text"></p>
+                <div class="essay-sub" id="workBox2Sub" style="display:none;"></div>
+                <div class="kw-list" id="workBox2Keywords"></div>
+              </div>
+
+              <div class="rubric-section">
+                <h4>🎯 수행평가 수준 및 단원 관찰 태그 (클릭 시 세특·AI 프롬프트 자동 반영)</h4>
+                <div class="level-group" id="levelGroup">
+                  <button class="level-btn" data-level="상" onclick="setStudentLevel('상')">상 (우수)</button>
+                  <button class="level-btn" data-level="중" onclick="setStudentLevel('중')">중 (보통)</button>
+                  <button class="level-btn" data-level="하" onclick="setStudentLevel('하')">하 (기초)</button>
+                </div>
+                <div class="tag-cloud" id="obsTagCloud"></div>
+              </div>
+            </div>
+
+            <!-- 서브탭 2: 성취기준 + 정량 지표 + 탐구 과정 타임라인 -->
+            <div class="center-subpanel" id="subpanelMetrics">
+              <div class="std-banner" id="stdBanner"></div>
+              <div class="metric-grid" id="metricGrid"></div>
+
+              <div class="timeline-box" style="margin-bottom:0;">
+                <h4>
+                  <span>🕒 자동 수집된 탐구 과정 타임라인</span>
+                  <span style="font-weight:600; color:var(--text-muted);" id="timelineCountLabel">0건</span>
+                </h4>
+                <div class="log-scroll" id="logTimeline"></div>
+              </div>
             </div>
           </div>
         </section>
@@ -786,10 +923,12 @@
               </button>
             </div>
 
-            <div class="ai-notice-banner">
-              <span class="ai-notice-icon">🤖</span>
-              <div>
-                <strong>학생 서술 원문 직접 반영 + AI(LLM) 확장 구조</strong><br />
+            <div class="ai-slim-bar">
+              <div class="ai-slim-head">
+                <span>🤖 <strong>학생 서술 원문 직접 반영</strong> · 실제 플랫폼은 <strong>issamGPT</strong> 연계</span>
+                <button type="button" class="ai-slim-toggle" id="btnToggleAiDetail" onclick="toggleAiNoticeDetail()">ⓘ 상세</button>
+              </div>
+              <div class="ai-slim-detail" id="aiNoticeDetail">
                 무서버 시연 환경에서도 <strong>실제 완료된 활동과 학생이 쓴 완결 문장만</strong> 나이스 명사형 어조로 변환해 초안에 반영합니다. 실제 플랫폼에서는 <strong>아이쌤지피티(issamGPT)</strong>와 연계해 전체 서술 원문을 종합·재구성하며, 상단 <strong>[AI 프롬프트 미리보기·복사]</strong>로 실제 입력 프롬프트를 바로 사용할 수 있습니다.
               </div>
             </div>
@@ -875,6 +1014,55 @@
         <div style="display:flex; gap:8px;">
           <button class="btn btn-soft" onclick="closeAiPromptModal()">닫기</button>
           <button class="btn btn-indigo" onclick="copyAiPrompt()">📋 프롬프트 전체 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 학급 전체 세특 일괄 검수표 모달 -->
+  <div class="modal-backdrop" id="batchReviewModal" onclick="if(event.target===this) closeBatchReviewModal()">
+    <div class="modal-box modal-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="code-chip" style="background:#e0e7ff; color:#3730a3;">📋 학급 전체 세특 · 최성보 비계 일괄 검수표</span>
+        <button class="btn btn-soft" style="padding:4px 10px; font-size:0.78rem;" onclick="closeBatchReviewModal()">닫기 ✕</button>
+      </div>
+      <h3>📋 학급 전체 세특 한눈에 검수</h3>
+      <p style="margin:0; font-size:0.83rem; color:var(--text-muted);">
+        등록된 전체 학생의 수행 단원 수, 개별 비계(최성보) 활용, NEIS 바이트, 금지어·어투, 학급 내 최대 유사도를 한 표에서 점검하고 바로 편집하거나 엑셀로 추출할 수 있습니다.
+      </p>
+
+      <div class="review-summary-strip">
+        <div id="batchReviewStats" style="font-weight:700; color:var(--navy);"></div>
+        <div class="review-filter-group">
+          <button type="button" class="review-filter-pill active" id="brFilterAll" onclick="setBatchReviewFilter('all')">전체</button>
+          <button type="button" class="review-filter-pill" id="brFilterWarn" onclick="setBatchReviewFilter('warn')">검수 필요만</button>
+          <button type="button" class="review-filter-pill" id="brFilterScaf" onclick="setBatchReviewFilter('scaf')">최성보 비계만</button>
+        </div>
+      </div>
+
+      <div class="review-table-wrap">
+        <table class="review-table">
+          <thead>
+            <tr>
+              <th>학번 · 성명</th>
+              <th>수행 단원 (평균)</th>
+              <th>개별 비계 (최성보)</th>
+              <th>NEIS 바이트</th>
+              <th>금지어 · 어투</th>
+              <th>최대 유사도</th>
+              <th>최종 판정</th>
+              <th style="text-align:center;">작업</th>
+            </tr>
+          </thead>
+          <tbody id="batchReviewTbody"></tbody>
+        </table>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span style="font-size:0.76rem; color:var(--text-muted);">💡 [편집 →]을 누르면 해당 학생의 세특 편집 화면으로 즉시 이동합니다.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-soft" onclick="closeBatchReviewModal()">닫기</button>
+          <button class="btn btn-emerald" onclick="closeBatchReviewModal(); exportClassCSV();">📥 학급 전체 엑셀(CSV) 다운로드</button>
         </div>
       </div>
     </div>
@@ -1559,6 +1747,8 @@
       activeStudentModule: 'climate',
       moduleFilter: 'all',
       scaffoldOnlyFilter: false,
+      centerSubTab: 'writing',
+      batchReviewFilter: 'all',
       demoMode: true,
       selectedStudentId: 'live-student',
       draftLength: 'standard',
@@ -2131,6 +2321,18 @@ ${evidenceBlocks}
       if (smEl) smEl.innerText = liveModIds.length;
       if (slEl) slEl.innerText = liveLogCount;
 
+      const completedCount = liveStu
+        ? liveModIds.filter(id => liveStu.modules[id] && liveStu.modules[id].summary && liveStu.modules[id].summary.completed).length
+        : 0;
+      const inProgressCount = Math.max(0, liveModIds.length - completedCount);
+      const pctProg = Math.round((completedCount / ALL_MODULE_IDS.length) * 100);
+      const progFill = document.getElementById('studentProgressFill');
+      const progText = document.getElementById('studentProgressText');
+      if (progFill) progFill.style.width = `${pctProg}%`;
+      if (progText) {
+        progText.innerText = `${completedCount} / ${ALL_MODULE_IDS.length} 단원 완료 (${pctProg}%)${inProgressCount > 0 ? ` · 진행 중 ${inProgressCount}` : ''}`;
+      }
+
       let needReviewCount = 0;
       appState.students.forEach(stu => { if (studentNeedsReview(stu)) needReviewCount++; });
       const passCount = totalStu - needReviewCount;
@@ -2397,6 +2599,8 @@ ${evidenceBlocks}
       const logTimeline = document.getElementById('logTimeline');
       const logs = modRec.logs || [];
       document.getElementById('timelineCountLabel').innerText = `${logs.length}건`;
+      const subLogEl = document.getElementById('subtabLogCount');
+      if (subLogEl) subLogEl.innerText = logs.length;
       logTimeline.innerHTML = logs.map(l => {
         let cls = 'log-cat';
         if (['목표달성', '탐구완료', '정량관찰', '가설채택', '배치완료', '성질예측', '반증성공', '탐구성공', '광학검증', '추가반증', '정책채택'].includes(l.category)) cls += ' cat-ok';
@@ -2648,6 +2852,138 @@ ${evidenceBlocks}
       saveStudentsToBrowser();
       renderSelectedStudent();
       renderStudentList();
+    };
+
+    // =========================================================
+    // 11-2. 2단계 UX 고도화 핸들러 (드롭다운 · 중앙 2탭 · AI 배너 · 일괄 검수표)
+    // =========================================================
+    window.toggleDataMenu = function(e) {
+      if (e) e.stopPropagation();
+      const menu = document.getElementById('dataManageMenu');
+      if (menu) menu.classList.toggle('open');
+    };
+    window.closeDataMenu = function() {
+      const menu = document.getElementById('dataManageMenu');
+      if (menu) menu.classList.remove('open');
+    };
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('dataManageWrap');
+      if (wrap && !wrap.contains(e.target)) closeDataMenu();
+    });
+
+    window.setCenterSubTab = function(tabName) {
+      appState.centerSubTab = tabName === 'metrics' ? 'metrics' : 'writing';
+      const isW = appState.centerSubTab === 'writing';
+      const btnW = document.getElementById('subtabBtnWriting');
+      const btnM = document.getElementById('subtabBtnMetrics');
+      const panW = document.getElementById('subpanelWriting');
+      const panM = document.getElementById('subpanelMetrics');
+      if (btnW) btnW.classList.toggle('active', isW);
+      if (btnM) btnM.classList.toggle('active', !isW);
+      if (panW) panW.classList.toggle('active', isW);
+      if (panM) panM.classList.toggle('active', !isW);
+    };
+
+    window.toggleAiNoticeDetail = function() {
+      const box = document.getElementById('aiNoticeDetail');
+      const btn = document.getElementById('btnToggleAiDetail');
+      if (!box) return;
+      const open = !box.classList.contains('open');
+      box.classList.toggle('open', open);
+      if (btn) btn.innerText = open ? '접기 ▴' : 'ⓘ 상세';
+    };
+
+    window.setBatchReviewFilter = function(filter) {
+      appState.batchReviewFilter = filter;
+      ['all', 'warn', 'scaf'].forEach(k => {
+        const idMap = { all: 'brFilterAll', warn: 'brFilterWarn', scaf: 'brFilterScaf' };
+        const el = document.getElementById(idMap[k]);
+        if (el) el.classList.toggle('active', filter === k);
+      });
+      renderBatchReviewTable();
+    };
+
+    function renderBatchReviewTable() {
+      const rowsData = appState.students.map(stu => {
+        const text = getActiveSeotukText(stu);
+        const bytes = calcNeisBytes(text);
+        const issues = checkProhibited(text);
+        const { maxSim } = getMaxSimilarityForStudent(text, stu.id);
+        const needsReview = bytes > 1500 || issues.length > 0 || maxSim >= 45;
+        const scaf = getStudentScaffoldTotals(stu);
+        const realIds = getRealModuleIds(stu);
+        const avgSc = getStudentAvgScore(stu);
+        return { stu, bytes, issues, maxSim, needsReview, scaf, realIds, avgSc };
+      });
+
+      const total = rowsData.length;
+      const warnCnt = rowsData.filter(r => r.needsReview).length;
+      const passCnt = total - warnCnt;
+      const scafCnt = rowsData.filter(r => r.scaf.needsSupport).length;
+      document.getElementById('batchReviewStats').innerHTML =
+        `전체 <strong>${total}명</strong> · 통과 <span style="color:#059669;">${passCnt}명</span> · 검수 필요 <span style="color:${warnCnt > 0 ? '#e11d48' : '#64748b'};">${warnCnt}명</span> · 최성보 비계 지원 <span style="color:#d97706;">${scafCnt}명</span>`;
+
+      const filtered = rowsData.filter(r => {
+        if (appState.batchReviewFilter === 'warn') return r.needsReview;
+        if (appState.batchReviewFilter === 'scaf') return r.scaf.needsSupport;
+        return true;
+      });
+
+      const tbody = document.getElementById('batchReviewTbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:22px; color:#64748b;">조건에 해당하는 학생이 없습니다.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const modLabel = r.realIds.length > 0 ? `${r.realIds.length}단원 (평균 ${r.avgSc}점)` : '대기중';
+        const scafHtml = r.scaf.total > 0
+          ? `<span class="stu-scaf-pill ${r.scaf.needsSupport ? 'support' : ''}">🪜 ${r.scaf.needsSupport ? '최성보' : '비계'} ${r.scaf.total}회</span>`
+          : '<span style="color:#64748b; font-size:0.75rem;">자율 (0회)</span>';
+        const byteColor = r.bytes > 1500 ? '#e11d48' : r.bytes > 1250 ? '#d97706' : '#0f1f3d';
+        const issueHtml = r.issues.length === 0
+          ? '<span style="color:#059669; font-weight:700;">양호</span>'
+          : `<span style="color:#be123c; font-weight:800;">${r.issues.length}건 감지</span>`;
+        const simColor = r.maxSim >= 45 ? '#be123c' : r.maxSim >= 25 ? '#d97706' : '#059669';
+        const statusHtml = r.needsReview
+          ? '<span class="status-pill-warn">검수 필요</span>'
+          : r.stu.saved
+          ? '<span class="status-pill-ok">저장 · 통과</span>'
+          : '<span class="status-pill-ok">통과</span>';
+
+        return `
+          <tr class="${r.needsReview ? 'row-warn' : ''}">
+            <td><strong>${r.stu.name}</strong> <span style="color:#64748b; font-size:0.74rem;">(${r.stu.num})</span></td>
+            <td>${modLabel}</td>
+            <td>${scafHtml}</td>
+            <td style="font-family:Consolas,monospace; font-weight:800; color:${byteColor};">${r.bytes.toLocaleString()} / 1,500B</td>
+            <td>${issueHtml}</td>
+            <td style="font-family:Consolas,monospace; font-weight:800; color:${simColor};">${r.maxSim}%</td>
+            <td>${statusHtml}</td>
+            <td style="text-align:center;">
+              <button type="button" class="btn btn-soft" style="padding:4px 10px; font-size:0.74rem;" onclick="jumpToStudentFromReview('${r.stu.id}')">편집 →</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    window.openBatchReviewModal = function() {
+      appState.batchReviewFilter = 'all';
+      setBatchReviewFilter('all');
+      document.getElementById('batchReviewModal').classList.add('open');
+    };
+    window.closeBatchReviewModal = function() {
+      document.getElementById('batchReviewModal').classList.remove('open');
+    };
+    window.jumpToStudentFromReview = function(stuId) {
+      closeBatchReviewModal();
+      appState.moduleFilter = 'all';
+      appState.scaffoldOnlyFilter = false;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      selectStudent(stuId);
+      const ed = document.getElementById('seotukEditor');
+      if (ed) ed.focus();
     };
 
     window.openAiPromptModal = function() {
