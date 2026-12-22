@@ -1038,7 +1038,7 @@
         </div>
         <div class="school-level-card">
           <span class="sl-badge sl-high">고등 확장</span>
-          <div><strong>고교학점제 전 교과 · 최성보 &amp; NEIS 검수</strong>과학 핵심 7종 레퍼런스 + 타 교과 HTML 업로드, 예방지도 증빙 자료 및 3중 검수</div>
+          <div><strong>고교학점제 전 교과 · 최성보 &amp; NEIS 검수</strong>과학 핵심 7종 레퍼런스 + 타 교과 HTML 업로드, 예방지도 증빙 자료 및 특기사항 3중 검수</div>
         </div>
       </div>
 
@@ -1562,7 +1562,7 @@
               <input type="text" id="upSubjInput" placeholder="예: 사회, 수학, 국어" />
             </div>
             <div>
-              <label for="upTitleInput">웹앱 제목</label>
+              <label for="upTitleInput">웹앱 제목 (12자 이내 권장)</label>
               <input type="text" id="upTitleInput" placeholder="예: 탄소중립 에너지 전환 딜레마" />
             </div>
             <div>
@@ -1949,7 +1949,7 @@ window.parent.postMessage({
 2. 개별 비계(최성보 예방지도): 2단계에 1단계 힌트·2단계 힌트 버튼을 두고, 3단계 서술란 위에 클릭하면 입력되는 문장 시작 틀 버튼을 넣어 줘.
 3. 수식·외부 파일 금지: 외부 CDN(MathJax 등) 없이 브라우저에서 바로 보이도록 LaTeX 문법(\\( ... \\))을 쓰지 말고 유니코드 기호(→, ≠, ², ≤, lim)와 HTML <sup>/<sub> 태그만 사용해 줘.
 4. 단원 맞춤 관찰 태그 생성: 이 단원에 맞는 교사 관찰 태그 3~4개를 obsTags: [{ id, label, phrase }] 배열로 만들어 줘. (phrase는 나이스 명사형 '~함.' 종결)
-5. LabLog 표준 전송: 최종 제출 시 아래 형식으로 window.parent.postMessage(..., '*')를 호출해 줘.
+5. LabLog 표준 전송: 최종 제출 시 아래 형식으로 window.parent.postMessage(..., '*')를 호출해 줘. (moduleTitle은 12자 이내 간결한 제목, score는 0~100점 기준)
    { type: 'LABLOG_UPDATE', moduleId, moduleTitle, standardCode, isFinalSubmit: true,
      summary: { score, completed: true, essay1, matchedKeywords, scaffoldStats: { errHintCount, errHintMaxLevel, essayHintCount, starterInsertCount } },
      obsTags, logs: [{ time: 'HH:MM:SS', category: '단계완료|힌트열람|문장틀활용|탐구완료', message: '한글 요약 문장' }] }`;
@@ -2618,9 +2618,13 @@ window.parent.postMessage({
         .slice(0, 6);
     }
 
-    function makeCleanShortTitle(title, maxChars = 13) {
+    function makeCleanShortTitle(title, maxChars = 12, subj = '') {
       let clean = String(title || '').replace(/\([^)]*\)/g, '').replace(/\[[^\]]*\]/g, '').trim();
-      clean = clean.replace(/\s*(탐구\s*활동|웹활동|웹앱|시뮬레이터|활동)$/g, '').trim() || clean;
+      clean = clean.replace(/\s*(탐구\s*활동|개념\s*탐구|활용\s*탐구|웹활동|웹앱|시뮬레이터|활동)$/g, '').trim() || clean;
+      const subjHead = String(subj || '').split(/[·\s/]/)[0].trim();
+      if (subjHead && clean.startsWith(subjHead) && clean.length > subjHead.length + 1) {
+        clean = clean.slice(subjHead.length).replace(/^[\s·:-]+/, '').trim() || clean;
+      }
       if (clean.length <= maxChars) return clean;
       const words = clean.split(/[\s:·-]+/).filter(Boolean);
       let acc = '';
@@ -2629,13 +2633,23 @@ window.parent.postMessage({
         if (next.length <= maxChars) acc = next;
         else break;
       }
-      return acc || clean.slice(0, maxChars);
+      let out = acc || clean.slice(0, maxChars);
+      out = out.replace(/(과|와|및|의)$/g, '').trim() || out;
+      return out;
     }
 
     function makeCleanBadgeCode(subj, title) {
       const sShort = String(subj || '확장').split(/[·\s/]/)[0].slice(0, 3) || '확장';
-      const tShort = makeCleanShortTitle(title, 8).replace(/\s+/g, '');
-      return tShort ? `${sShort}·${tShort.slice(0, 6)}` : `${sShort}-웹앱`;
+      const cleaned = makeCleanShortTitle(title, 10, subj);
+      const words = cleaned.split(/\s+/).filter(Boolean);
+      let tShort = '';
+      for (const w of words) {
+        const next = tShort ? `${tShort}${w}` : w;
+        if (next.length <= 6) tShort = next;
+        else break;
+      }
+      if (!tShort) tShort = cleaned.replace(/\s+/g, '').slice(0, 5);
+      return tShort ? `${sShort}·${tShort}` : `${sShort}-웹앱`;
     }
 
     function ensureClassUnlockMap(className) {
@@ -2659,7 +2673,7 @@ window.parent.postMessage({
         id: meta.id,
         icon: meta.icon || '🧩',
         subject: subj,
-        shortLabel: meta.shortLabel || `${subj.split(/[·\s/]/)[0].slice(0, 3)} · ${makeCleanShortTitle(title, 12)}`,
+        shortLabel: meta.shortLabel || `${subj.split(/[·\s/]/)[0].slice(0, 3)} · ${makeCleanShortTitle(title, 12, subj)}`,
         file: '',
         code: meta.code || makeCleanBadgeCode(subj, title),
         std: meta.std || '[범교과-AI웹앱]',
@@ -4670,16 +4684,24 @@ ${evidenceBlocks}
       const modId = sanitizeModuleId(rawId);
 
       const bodyMatch = htmlText.match(/<body[^>]*>([\s\S]{0,6000})/i);
-      const probe = (title + ' ' + (bodyMatch ? bodyMatch[1] : htmlText.slice(0, 6000)));
-      let subject = '범교과 확장';
-      let icon = '🧩';
-      if (/사회|SSI|탄소중립|에너지 전환|민주|경제|지리/i.test(probe)) { subject = '사회·SSI'; icon = '🌿'; }
-      else if (/수학|미적분|극한|함수|확률|통계|기하/i.test(probe)) { subject = '수학'; icon = '📐'; }
-      else if (/국어|문학|비문학|독해|논술|화법/i.test(probe)) { subject = '국어'; icon = '📖'; }
-      else if (/영어|English|에세이/i.test(probe)) { subject = '영어'; icon = '🌐'; }
-      else if (/과학|물리|화학|생명|지구/i.test(probe)) { subject = '과학'; icon = '🔬'; }
-      else if (/역사|한국사|세계사/i.test(probe)) { subject = '역사'; icon = '🏛️'; }
-      else if (/정보|코딩|알고리즘|파이썬/i.test(probe)) { subject = '정보'; icon = '💻'; }
+      const bodyVisible = (bodyMatch ? bodyMatch[1] : htmlText.slice(0, 6000))
+        .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+        .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+        .replace(/<[^>]+>/g, ' ');
+      const headerProbe = `${title} ${std} ${rawId}`;
+      const detectSubject = (src) => {
+        if (/영어|\benglish\b|과거분사|현재분사|수동태|영문법|영작/i.test(src)) return { subject: '영어', icon: '🌐' };
+        if (/수학|미적분|함수의\s*극한|확률|통계|기하|방정식|이차함수/i.test(src)) return { subject: '수학', icon: '📐' };
+        if (/국어|문학|비문학|독해|논술|화법|작문/i.test(src)) return { subject: '국어', icon: '📖' };
+        if (/사회|\bSSI\b|탄소중립|에너지\s*전환|민주주의|경제|지리/i.test(src)) return { subject: '사회·SSI', icon: '🌿' };
+        if (/역사|한국사|세계사|사료/i.test(src)) return { subject: '역사', icon: '🏛️' };
+        if (/정보|코딩|알고리즘|파이썬|프로그래밍/i.test(src)) return { subject: '정보', icon: '💻' };
+        if (/과학|물리|화학|생명과학|지구과학/i.test(src)) return { subject: '과학', icon: '🔬' };
+        return null;
+      };
+      const picked = detectSubject(headerProbe) || detectSubject(bodyVisible) || { subject: '범교과 확장', icon: '🧩' };
+      const subject = picked.subject;
+      const icon = picked.icon;
 
       return { modId, title, std, subject, icon, hasLabLogSignal };
     }
@@ -4757,7 +4779,7 @@ ${evidenceBlocks}
       const std = document.getElementById('upStdInput').value.trim() || '[범교과-AI웹앱]';
       const modId = sanitizeModuleId(document.getElementById('upModIdInput').value || title);
       const subjShort = subj.split(/[·\s/]/)[0].slice(0, 3) || '확장';
-      const cleanShort = makeCleanShortTitle(title, 12);
+      const cleanShort = makeCleanShortTitle(title, 12, subj);
 
       let persisted = false;
       try {
@@ -4820,7 +4842,7 @@ ${evidenceBlocks}
       }
       const modId = sanitizeModuleId(`url_${Date.now().toString(36)}`);
       const subjShort = subj.split(/[·\s/]/)[0].slice(0, 3) || '외부';
-      const cleanShort = makeCleanShortTitle(title, 12);
+      const cleanShort = makeCleanShortTitle(title, 12, subj);
       const meta = {
         id: modId,
         icon: '🔗',
