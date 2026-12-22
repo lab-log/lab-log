@@ -796,7 +796,7 @@
         🗂️ 과목별 탐구 허브
       </button>
       <button class="nav-tab" data-view="student" onclick="switchView('student')">
-        🧪 학생 탐구실 (7종)
+        🧪 학생 탐구실 (<span id="navStudentModCount">7</span>종)
       </button>
       <button class="nav-tab" data-view="teacher" onclick="switchView('teacher')">
         📊 교사 대시보드 · 세특
@@ -1022,6 +1022,11 @@
             <button class="filter-btn" data-filter="pasteur" onclick="setModuleFilter('pasteur')">1-2-2</button>
             <button class="filter-btn" data-filter="prism" onclick="setModuleFilter('prism')">1-2-3</button>
             <button class="filter-btn" data-filter="climate" onclick="setModuleFilter('climate')">1-2-4</button>
+          </div>
+          <div id="customFilterBar" style="display:none; padding:6px 10px 0; background:#fff;">
+            <button type="button" class="filter-btn" data-filter="custom" id="btnCustomFilter" onclick="setModuleFilter('custom')" style="width:100%; border-color:#c4b5fd; background:#f5f3ff; color:#5b21b6;">
+              🧩 범교과 확장 웹앱 수행 학생 (<span id="customFilterCount">0</span>명)
+            </button>
           </div>
           <div class="scaffold-filter-bar">
             <button type="button" class="scaffold-filter-btn" id="btnScaffoldFilter" onclick="toggleScaffoldFilter()">
@@ -1452,7 +1457,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v8';
+    const STORAGE_KEY_STUDENTS = 'lablog_teacher_students_v9';
     const STORAGE_KEY_UNLOCKED = 'lablog_unlocked_modules_v1';
     const STORAGE_KEY_CUSTOM_MODS = 'lablog_custom_modules_v1';
     const STORAGE_KEY_CUSTOM_HTML_PREFIX = 'lablog_custom_html_';
@@ -1874,6 +1879,13 @@ window.parent.postMessage({
         [/나타난다$/, '나타남을 분석함.'],
         [/나뉜다$/, '나뉨을 비교 분석함.'],
         [/보인다$/, '보임.'],
+        [/보여준다$/, '보여줌.'],
+        [/이끌어낸다$/, '이끌어냄.'],
+        [/줄어든다$/, '줄어듦을 분석함.'],
+        [/높아진다$/, '높아짐을 확인함.'],
+        [/낮아진다$/, '낮아짐을 확인함.'],
+        [/늘어난다$/, '늘어남을 확인함.'],
+        [/커진다$/, '커짐을 분석함.'],
         [/가능하게 한다$/, '가능하게 함을 서술함.'],
         [/전환된다$/, '전환됨을 정리함.'],
         [/이동한다$/, '이동함을 정리함.'],
@@ -2550,12 +2562,14 @@ window.parent.postMessage({
         const acts = [];
         if ((s.epicycleMaxReached || 0) >= 1) acts.push(`주전원 ${s.epicycleMaxReached}개 중첩 시의 이론 복잡도 증가 한계`);
         if (s.venusQuizPassed) acts.push('갈릴레이의 금성 보름달 위상 반례');
-        if ((s.missionsDoneCount || 0) >= 1) acts.push(`행성 공전 속도 변인 미션(${s.missionsDoneCount}/3)을 통한 역행 조건`);
+        if ((s.missionsDoneCount || 0) >= 1) {
+          acts.push(s.missionsDoneCount >= 3 ? '행성 공전 속도 변인 조작(3종 미션)을 통한 역행 조건' : `행성 공전 속도 변인 조작(${s.missionsDoneCount}개 미션)을 통한 역행 조건`);
+        }
         if (acts.length > 0) {
           parts.push(`천동설·지동설 비교 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 검증함.`);
         }
         if ((s.rubricScore || 0) > 0 && !compactForIntegrated) {
-          parts.push(`이론 비교 평가표(${s.rubricScore}/3 타당)를 작성해 두 우주 모형의 설명력을 대조함.`);
+          parts.push('이론 비교 평가표를 작성해 두 우주 모형의 단순성과 설명력을 근거 중심으로 대조함.');
         }
         if (s.essayEvidence) parts.push(nominalizeStudentSentence(s.essayEvidence, '라고 근거를 제시함.'));
         if (!compactForIntegrated && s.essayNOS && lengthMode !== 'short') {
@@ -2570,7 +2584,7 @@ window.parent.postMessage({
           parts.push(`도량형 표준화 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 수행함.`);
         }
         if ((s.siScore || 0) > 0 && !compactForIntegrated) {
-          parts.push(`국제단위계(SI) 기본단위 확인(${s.siScore}/4)을 완료함.`);
+          parts.push('국제단위계(SI) 기본단위 체계를 확인하고 측정 표준화의 의미를 정리함.');
         }
         if (s.essayEvidence) parts.push(nominalizeStudentSentence(s.essayEvidence, '라고 표준화 필요성을 논증함.'));
         if (!compactForIntegrated && s.essayModern && lengthMode !== 'short') {
@@ -2578,9 +2592,13 @@ window.parent.postMessage({
         }
       } else if (modId === 'periodic') {
         const acts = [];
-        if (s.phase && s.phase !== 'STEP1') acts.push(`20개 미지 원소 주기율표 배열(오배치 수정 ${s.step1ErrorChecks || 0}회)`);
+        if (s.phase && s.phase !== 'STEP1') {
+          acts.push((s.step1ErrorChecks || 0) > 0
+            ? `20개 미지 원소 주기율표 배열과 오배치 스스로 교정(${s.step1ErrorChecks}회)`
+            : '20개 미지 원소 주기율표 배열');
+        }
         if (s.inversionQuizPassed) acts.push("원자량 역전 구간('머' 39.9 vs '버' 39.1)의 화학적 주기성 기준 판별");
-        if ((s.solvedCount || 0) > 0) acts.push(`미지 원소 ${s.solvedCount}/3종의 성질·근거 추론`);
+        if ((s.solvedCount || 0) > 0) acts.push(`미지 원소 ${s.solvedCount}종의 성질·근거 추론`);
         if (acts.length > 0) {
           parts.push(`멘델레예프 주기율표 탐구에서 ${acts.join(', ')}${eulReul(acts[acts.length - 1])} 완료함.`);
         }
@@ -2603,9 +2621,15 @@ window.parent.postMessage({
         }
       } else if (modId === 'pasteur') {
         const acts = [];
-        if ((s.designScore || 0) > 0) acts.push(`중립 4구역 변인 설계(${s.designScore}/30점)`);
+        if ((s.designScore || 0) > 0) {
+          acts.push(s.hasControl && s.hasPerfectSwan
+            ? '대조군과 완벽 통제 S자형 실험군을 포함한 4구역 변인 설계'
+            : '4구역 실험 조건 변인 설계');
+        }
         if ((s.accuracyScore || 0) > 0 || ['breaktest', 'report'].includes(s.step) || s.completed) {
-          acts.push(`현미경 정량 측정(오차 ${s.totalDiff || 0}마리)`);
+          acts.push((s.totalDiff || 0) <= 2
+            ? '현미경 시야의 미생물 개체 수 정밀 정량 관찰'
+            : '현미경 시야의 미생물 개체 수 정량 관찰');
         }
         if (s.neckBreakTested) acts.push('무균 S자 플라스크 목 부러뜨리기 추가 반증 실험');
         if (acts.length > 0) {
@@ -2615,10 +2639,10 @@ window.parent.postMessage({
       } else if (modId === 'prism') {
         const cleared = s.clearedCount || 0;
         if (cleared >= 4) {
-          parts.push('뉴턴의 프리즘 광학 탐구(4/4단계)에서 백색광 연속 스펙트럼 분산, 단색광 재굴절 반증, 볼록 렌즈 초점 정렬을 통한 백색광 재합성 및 스마트폰 RGB 분산을 모두 검증함.');
+          parts.push('뉴턴의 프리즘 광학 탐구에서 백색광 연속 스펙트럼 분산, 단색광 재굴절 반증, 볼록 렌즈 초점 정렬을 통한 백색광 재합성 및 스마트폰 RGB 분산을 모두 검증함.');
         } else if (cleared >= 1) {
           const predNote = s.s2Prediction ? `, 단색광 재굴절 사전 예측(${s.s2PredictionCorrect ? '적중' : '교정'})` : '';
-          parts.push(`뉴턴의 프리즘 광학 탐구에서 ${cleared}/4단계 광학 실험${predNote}을 수행함.`);
+          parts.push(`뉴턴의 프리즘 광학 탐구에서 ${cleared}단계 광학 실험${predNote}을 수행함.`);
         } else if (s.s2Prediction) {
           parts.push(`뉴턴의 프리즘 탐구에서 단색광 재굴절 사전 예측(${s.s2PredictionCorrect ? '적중' : '교정'})을 진행함.`);
         }
@@ -2640,7 +2664,7 @@ window.parent.postMessage({
         if (s.calcPassed) {
           climateActs.push('1931~2020년 관측 자료로 한반도 기온 상승(+2.8℃)이 전 세계(+1.16℃)의 약 2.4배임을 정량 산출함.');
         } else if ((s.mathPassedCount || 0) > 0) {
-          climateActs.push(`1931~2020년 한반도 기온 자료 중 ${s.mathPassedCount}/3개 구간의 평균 기온을 복원함.`);
+          climateActs.push(`1931~2020년 한반도 기온 자료 중 ${s.mathPassedCount}개 구간의 평균 기온을 복원함.`);
         }
         const bUsed = s.budgetUsed || 0;
         const bLimit = s.budgetLimit || 160;
@@ -2700,7 +2724,7 @@ window.parent.postMessage({
         combined = realIds.map(id => {
           const rec = stu.modules[id];
           const s = rec.summary || {};
-          const essayRaw = s.policyEssayText || s.essaySelection || s.conclusionText || s.essayEvidence || s.essayInversion || s.essayCrucis || s.essayText || '';
+          const essayRaw = s.policyEssayText || s.essaySelection || s.conclusionText || s.essayEvidence || s.essayInversion || s.essayCrucis || s.essayText || s.essay1 || s.essay2 || '';
           return essayRaw
             ? nominalizeStudentSentence(essayRaw, '라고 서술함.')
             : buildSingleModuleDraft(rec, 'short', true);
@@ -2730,7 +2754,7 @@ window.parent.postMessage({
     function buildSingleModuleEvidenceText(modRec) {
       const mod = MODULE_MAP[modRec.moduleId];
       const s = modRec.summary || {};
-      const lines = [`■ [${mod.code} ${mod.title}] (${mod.std}) · 수행점수 ${s.score || 0}점`];
+      const lines = [`■ [${mod.code} ${mod.title}] (${mod.std}) · 교사 참고용 수행점수 ${s.score || 0}점(세특 문장에 점수 직접 기재 금지)`];
       const missing = getIncompleteStages(modRec);
       if (missing.length > 0) lines.push(`  - ⚠️ 미완료·건너뛴 단계 (절대 세특에 완료한 것처럼 기재 금지): ${missing.join(', ')}`);
 
@@ -2800,19 +2824,30 @@ window.parent.postMessage({
         .map(buildSingleModuleEvidenceText)
         .join('\n\n');
 
+      const subjList = [...new Set(targetIds.map(id => {
+        const m = MODULE_MAP[id];
+        return (m && m.isCustom) ? (m.subject || '범교과') : '과학탐구실험 1';
+      }))];
+      const teacherRole = subjList.length === 1
+        ? (subjList[0] === '과학탐구실험 1' ? '고등학교 과학교사' : `고등학교 ${subjList[0]} 담당 교사`)
+        : '고등학교 다교과 탐구 포트폴리오 담당 교사';
+      const subjectLabel = subjList.length === 1
+        ? (subjList[0] === '과학탐구실험 1' ? '고등학교 과학탐구실험 1 (2022 개정 교육과정)' : `고등학교 ${subjList[0]} (2022 개정 교육과정 연계)`)
+        : `다교과 통합 포트폴리오 (${subjList.join(', ')})`;
+
       return `[역할]
-당신은 대한민국 고등학교 과학교사이며, 학생의 디지털 탐구 포트폴리오 기록과 직접 작성한 서술 원문을 근거로 학교생활기록부 '교과 세부능력 및 특기사항(세특)'을 작성합니다.
+당신은 대한민국 ${teacherRole}이며, 학생의 디지털 탐구 포트폴리오 기록과 직접 작성한 서술 원문을 근거로 학교생활기록부 '교과 세부능력 및 특기사항(세특)'을 작성합니다.
 
 [작성 규칙 — NEIS 기재 요령 엄수]
 1. 문체 및 시점: 반드시 교사 관찰자 시점의 객관적 문장으로 작성하고, '학생은', '그는' 같은 3인칭 주어를 생략할 것.
 2. 종결어미: 모든 문장은 '~함.', '~임.', '~음.', '~보임.' 형태의 명사형 종결로 마무리할 것.
 3. 형식: 줄바꿈 없는 단일 문단으로 작성하며, 마크다운 기호(**, *, # 등)나 불필요한 특수문자를 사용하지 말 것. 숫자는 아라비아 숫자로 표기할 것.
-4. 금지 사항: 학생 실명, 학교명, 특정 대학·기관명, 교외 대회·수상, 사교육·논문·특허, 주관적 내면 추측 표현('깊이 깨달음', '느낌', '다짐함', '매우 뛰어남' 등)을 절대 포함하지 말 것.
+4. 금지 사항: 학생 실명, 학교명, 특정 대학·기관명, 교외 대회·수상, 사교육·논문·특허, 수행평가 원점수·만점·등급·석차(예: '95점', '30/30점'), 주관적 내면 추측 표현('깊이 깨달음', '느낌', '다짐함', '매우 뛰어남' 등)을 절대 포함하지 말 것.
 5. 사실 검증 원칙: '미완료·건너뛴 단계'로 표시된 활동은 절대 수행한 것처럼 작성하지 말고, 실제 로그와 서술 원문으로 확인된 사실만 반영할 것.
 6. 작성 범위 및 분량: ${isIntegrated ? `전체 수행 단원(${targetIds.length}개)을 유기적으로 연결한 학기 종합 세특` : '선택된 단일 단원 집중 세특'} · ${lengthGuide} (최대 1,500 Byte 이내, 한글 3B·영문/공백 1B)
 
 [학생 포트폴리오 기본 정보]
-- 과목: 고등학교 과학탐구실험 1 (2022 개정 교육과정)
+- 과목: ${subjectLabel}
 - 교사 종합 평가 수준: ${stu.level}
 - 포함 단원 수: ${targetIds.length}개 (${targetIds.map(id => MODULE_MAP[id].shortLabel).join(', ')})
 
@@ -2908,6 +2943,14 @@ ${evidenceBlocks}
           });
         }
       });
+      const scoreMatches = text.match(/(?:\d+(?:\.\d+)?\s*\/\s*\d+\s*점|\d+(?:\.\d+)?\s*점(?:\s*만점)?|만점|석차|\d+\s*등급|\d+\s*등(?=\s|[.,)])|백분위)/g);
+      if (scoreMatches && scoreMatches.length > 0) {
+        const uniqScores = [...new Set(scoreMatches.map(s => s.trim()))];
+        issues.push({
+          severity: 'err',
+          text: `[기재 금지(점수·등급·석차)] '${uniqScores.join("', '")}' 발견 → 세특에는 원점수·만점·등급·석차 대신 구체적 수행 과정과 역량 변화를 서술하세요.`
+        });
+      }
       const sentences = text.split(/(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
       const badEndings = sentences.filter(s => /(다|요|습니다|했다|한다|됐다|였다|왔다)\.?$/.test(s));
       if (badEndings.length > 0) {
@@ -3132,18 +3175,24 @@ ${evidenceBlocks}
       if (smEl) smEl.innerText = liveModIds.length;
       if (slEl) slEl.innerText = liveLogCount;
 
-      const totalModsCount = Math.max(1, ALL_MODULE_IDS.length);
-      const unlockedCount = ALL_MODULE_IDS.filter(id => isModuleUnlocked(id)).length;
-      const completedCount = liveStu
+      const navModCntEl = document.getElementById('navStudentModCount');
+      if (navModCntEl) navModCntEl.innerText = ALL_MODULE_IDS.length;
+
+      const unlockedIds = ALL_MODULE_IDS.filter(id => isModuleUnlocked(id));
+      const denom = Math.max(1, unlockedIds.length);
+      const completedUnlocked = liveStu
+        ? unlockedIds.filter(id => liveStu.modules[id] && !liveStu.modules[id].isPlaceholder && liveStu.modules[id].summary && liveStu.modules[id].summary.completed).length
+        : 0;
+      const completedTotal = liveStu
         ? liveModIds.filter(id => liveStu.modules[id] && liveStu.modules[id].summary && liveStu.modules[id].summary.completed).length
         : 0;
-      const inProgressCount = Math.max(0, liveModIds.length - completedCount);
-      const pctProg = Math.min(100, Math.round((completedCount / totalModsCount) * 100));
+      const inProgressCount = Math.max(0, liveModIds.length - completedTotal);
+      const pctProg = Math.min(100, Math.round((completedUnlocked / denom) * 100));
       const progFill = document.getElementById('studentProgressFill');
       const progText = document.getElementById('studentProgressText');
       if (progFill) progFill.style.width = `${pctProg}%`;
       if (progText) {
-        progText.innerText = `${completedCount} / ${totalModsCount} 단원 완료 (${pctProg}%) · 공개 ${unlockedCount}단원${inProgressCount > 0 ? ` · 진행 중 ${inProgressCount}` : ''}`;
+        progText.innerText = `공개 차시 ${completedUnlocked} / ${unlockedIds.length} 완료 (${pctProg}%) · 전체 ${ALL_MODULE_IDS.length}종${inProgressCount > 0 ? ` · 진행 중 ${inProgressCount}` : ''}`;
       }
 
       let needReviewCount = 0;
@@ -3167,8 +3216,22 @@ ${evidenceBlocks}
       if (scCntEl) scCntEl.innerText = supportCnt;
       if (scBtnEl) scBtnEl.classList.toggle('active', appState.scaffoldOnlyFilter);
 
+      const customStuCnt = appState.students.filter(stu =>
+        getRealModuleIds(stu).some(id => MODULE_MAP[id] && MODULE_MAP[id].isCustom)
+      ).length;
+      const cfBar = document.getElementById('customFilterBar');
+      const cfCnt = document.getElementById('customFilterCount');
+      const cfBtn = document.getElementById('btnCustomFilter');
+      if (cfBar) cfBar.style.display = appState.customModules.length > 0 ? 'block' : 'none';
+      if (cfCnt) cfCnt.innerText = customStuCnt;
+      if (cfBtn) cfBtn.classList.toggle('active', appState.moduleFilter === 'custom');
+
       const filtered = appState.students.filter(stu => {
-        const modOk = appState.moduleFilter === 'all' ? true : Boolean(stu.modules && stu.modules[appState.moduleFilter]);
+        const modOk = appState.moduleFilter === 'all'
+          ? true
+          : appState.moduleFilter === 'custom'
+          ? getRealModuleIds(stu).some(id => MODULE_MAP[id] && MODULE_MAP[id].isCustom)
+          : Boolean(stu.modules && stu.modules[appState.moduleFilter]);
         const scafOk = !appState.scaffoldOnlyFilter || getStudentScaffoldTotals(stu).needsSupport;
         return modOk && scafOk;
       });
@@ -3683,7 +3746,20 @@ ${evidenceBlocks}
     window.setModuleFilter = function(filter) {
       appState.moduleFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
-      if (filter !== 'all') {
+      if (filter === 'custom') {
+        const findCustomId = (s) => getRealModuleIds(s).find(id => MODULE_MAP[id] && MODULE_MAP[id].isCustom);
+        const cur = appState.students.find(s => s.id === appState.selectedStudentId);
+        const curCid = cur ? findCustomId(cur) : null;
+        if (cur && curCid) {
+          cur.activeModuleId = curCid;
+        } else {
+          const match = appState.students.find(s => Boolean(findCustomId(s)));
+          if (match) {
+            appState.selectedStudentId = match.id;
+            match.activeModuleId = findCustomId(match);
+          }
+        }
+      } else if (filter !== 'all') {
         const cur = appState.students.find(s => s.id === appState.selectedStudentId);
         if (cur && cur.modules[filter]) {
           cur.activeModuleId = filter;
@@ -4042,7 +4118,8 @@ ${evidenceBlocks}
       const rawId = (modIdMatch && modIdMatch[1].trim()) || fileName.replace(/\.html?$/i, '');
       const modId = sanitizeModuleId(rawId);
 
-      const probe = (htmlText.slice(0, 12000) + ' ' + title);
+      const bodyMatch = htmlText.match(/<body[^>]*>([\s\S]{0,6000})/i);
+      const probe = (title + ' ' + (bodyMatch ? bodyMatch[1] : htmlText.slice(0, 6000)));
       let subject = '범교과 확장';
       let icon = '🧩';
       if (/사회|SSI|탄소중립|에너지 전환|민주|경제|지리/i.test(probe)) { subject = '사회·SSI'; icon = '🌿'; }
@@ -4128,7 +4205,7 @@ ${evidenceBlocks}
       const title = document.getElementById('upTitleInput').value.trim() || pu.fileName.replace(/\.html?$/i, '');
       const std = document.getElementById('upStdInput').value.trim() || '[범교과-AI웹앱]';
       const modId = sanitizeModuleId(document.getElementById('upModIdInput').value || title);
-      const shortCode = subj.length > 4 ? subj.slice(0, 4) : subj;
+      const shortCode = subj.split(/[·\s/]/)[0].slice(0, 4) || '확장';
 
       let persisted = false;
       try {
@@ -4190,7 +4267,7 @@ ${evidenceBlocks}
         return;
       }
       const modId = sanitizeModuleId(`url_${Date.now().toString(36)}`);
-      const shortCode = subj.length > 4 ? subj.slice(0, 4) : subj;
+      const shortCode = subj.split(/[·\s/]/)[0].slice(0, 4) || '외부';
       const meta = {
         id: modId,
         icon: '🔗',
@@ -4387,6 +4464,10 @@ ${evidenceBlocks}
         }
       });
       if (appState.activeStudentModule === modId) appState.activeStudentModule = 'climate';
+      if (appState.moduleFilter === 'custom' && appState.customModules.length === 0) {
+        appState.moduleFilter = 'all';
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+      }
       saveCustomModules();
       saveUnlockedModules();
       saveStudentsToBrowser();
@@ -4449,7 +4530,7 @@ ${evidenceBlocks}
       const editor = document.getElementById('seotukEditor');
       const stu = appState.students.find(s => s.id === appState.selectedStudentId);
       if (!stu) return;
-      const sampleBad = ' 탐구 활동의 중요성을 깊이 깨달았으며 교외 대회에서 수상할 만큼 매우 뛰어남. 서울대 진학을 다짐했다.';
+      const sampleBad = ' 수행평가 95점 만점을 받을 만큼 탐구 활동의 중요성을 깊이 깨달았으며 교외 대회에서 수상할 만큼 매우 뛰어남. 서울대 진학을 다짐했다.';
       if (!editor.value.includes('교외 대회')) {
         editor.value = editor.value.trim() + sampleBad;
         writeEditorValueToStudent(stu, editor.value);
@@ -4464,6 +4545,11 @@ ${evidenceBlocks}
       const stu = appState.students.find(s => s.id === appState.selectedStudentId);
       if (!stu) return;
       let text = editor.value
+        .replace(/수행평가\s*\d+점\s*만점을\s*받을\s*만큼\s*/g, '')
+        .replace(/\(\s*\d+\s*\/\s*\d+\s*점\s*\)/g, '')
+        .replace(/\(\s*\d+\s*점\s*\)/g, '')
+        .replace(/\b\d+점(?:\s*만점)?/g, '우수한 성취')
+        .replace(/만점/g, '충실한 수행')
         .replace(/깊이 깨달았으며/g, '구체적 근거를 통해 파악하였으며')
         .replace(/깨달음/g, '이해함')
         .replace(/느낌/g, '관찰 결과를 정리함')
@@ -4733,7 +4819,10 @@ ${evidenceBlocks}
         const kwList = Array.isArray(nextSummary.matchedKeywords) ? nextSummary.matchedKeywords : [];
         derivedScaf = extractScaffoldFromLogs(rawLogs, nextSummary.scaffoldStats || null);
         if (!nextSummary.activitySummary) {
-          nextSummary.activitySummary = `${mod.subject} '${mod.title}' 활동${nextSummary.completed ? '을 완료' : '을 진행'}함 (${nextSummary.score || 0}점${derivedScaf.starterInsertCount + derivedScaf.errHintCount + derivedScaf.essayHintCount > 0 ? ', 개별 비계 활용' : ''}).`;
+          const usedScaf = (derivedScaf.starterInsertCount + derivedScaf.errHintCount + derivedScaf.essayHintCount) > 0;
+          nextSummary.activitySummary = usedScaf
+            ? `${mod.subject} '${mod.title}' 탐구에서 단계별 안내를 바탕으로 오개념을 스스로 수정하며 활동을 ${nextSummary.completed ? '완수함' : '진행함'}.`
+            : `${mod.subject} '${mod.title}' 디지털 탐구 활동을 자기주도적으로 ${nextSummary.completed ? '완수함' : '진행함'}.`;
         }
         if (!Array.isArray(nextSummary.customMetrics) || nextSummary.customMetrics.length === 0) {
           const totalScaf = derivedScaf.errHintCount + derivedScaf.essayHintCount + derivedScaf.starterInsertCount;
