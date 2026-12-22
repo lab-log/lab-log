@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>탄소중립과 에너지 정의: 우리 시(市) 에너지 전환 딜레마</title>
+  <style>
+    /* =========================================================
+       1. 기본 디자인 토큰 & 리셋 (한국 고등학교 에듀테크 대시보드 스타일)
+       ========================================================= */
+    :root {
+      --bg-slate: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --border-color: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-main: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-700: #047857;
+
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-600: #d97706;
+      --amber-700: #b45309;
+
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-500: #f43f5e;
+      --rose-600: #e11d48;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      background-color: var(--bg-slate);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================
+       2. 레이아웃 & 헤더
+       ========================================================= */
+    .app-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #1e293b 0%, #312e81 60%, #065f46 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      letter-spacing: 0.02em;
+    }
+
+    .app-header h1 {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.35;
+      margin-bottom: 6px;
+    }
+
+    .app-header p {
+      font-size: 15px;
+      color: #e2e8f0;
+    }
+
+    /* =========================================================
+       3. 3단계 POE 스텝 네비게이션
+       ========================================================= */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .step-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-btn:hover {
+      border-color: var(--indigo-500);
+      transform: translateY(-1px);
+    }
+
+    .step-btn.active {
+      border-color: var(--indigo-600);
+      background: var(--indigo-50);
+    }
+
+    .step-btn.completed {
+      border-color: var(--emerald-500);
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-weight: 800;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    .step-btn.completed .step-num {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .step-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .step-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .step-btn.active .step-tag {
+      color: var(--indigo-700);
+    }
+
+    .step-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* =========================================================
+       4. 공통 카드 & 섹션 스타일
+       ========================================================= */
+    .step-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .step-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .card-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pill-indigo { background: var(--indigo-100); color: var(--indigo-700); }
+    .pill-emerald { background: var(--emerald-100); color: var(--emerald-700); }
+    .pill-amber { background: var(--amber-100); color: var(--amber-700); }
+    .pill-rose { background: var(--rose-100); color: var(--rose-600); }
+
+    .guide-text {
+      font-size: 15px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    /* =========================================================
+       5. 1단계: 이해관계자 카드 & 퀴즈 & 가설 선택
+       ========================================================= */
+    .stakeholder-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .stakeholder-card {
+      border-radius: var(--radius-md);
+      padding: 18px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-subtle);
+    }
+
+    .stakeholder-card.env {
+      background: var(--emerald-50);
+      border-color: #a7f3d0;
+    }
+
+    .stakeholder-card.citizen {
+      background: var(--amber-50);
+      border-color: #fde68a;
+    }
+
+    .stakeholder-card.local {
+      background: var(--indigo-50);
+      border-color: #c7d2fe;
+    }
+
+    .stakeholder-role {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .stakeholder-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--text-main);
+    }
+
+    .stakeholder-card p {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+    }
+
+    /* 퀴즈 & 선택지 */
+    .quiz-box {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid var(--border-color);
+    }
+
+    .quiz-question {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .option-btn:hover {
+      border-color: var(--indigo-500);
+      background: var(--indigo-50);
+    }
+
+    .option-btn.selected {
+      border-color: var(--indigo-600);
+      background: var(--indigo-50);
+      font-weight: 700;
+    }
+
+    .option-btn.correct {
+      border-color: var(--emerald-600);
+      background: var(--emerald-50);
+      color: var(--emerald-700);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--rose-500);
+      background: var(--rose-50);
+      color: var(--rose-600);
+    }
+
+    /* 피드백 & 1·2단계 스캐폴딩 힌트 박스 */
+    .feedback-box {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      display: none;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.success {
+      background: var(--emerald-50);
+      border: 1px solid var(--emerald-500);
+      color: var(--emerald-700);
+    }
+
+    .feedback-box.hint1 {
+      background: var(--amber-50);
+      border: 1px solid var(--amber-500);
+      color: var(--amber-700);
+    }
+
+    .feedback-box.hint2 {
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-500);
+      color: var(--indigo-700);
+    }
+
+    /* =========================================================
+       6. 2단계: 인터랙티브 정책 시뮬레이터 & Canvas
+       ========================================================= */
+    .sim-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .control-panel {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--border-color);
+    }
+
+    .control-group {
+      margin-bottom: 18px;
+    }
+
+    .control-group:last-child {
+      margin-bottom: 0;
+    }
+
+    .control-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .control-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--indigo-700);
+      background: #ffffff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--indigo-100);
+    }
+
+    .control-desc {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      outline: none;
+      accent-color: var(--indigo-600);
+      cursor: pointer;
+    }
+
+    .toggle-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 2px solid var(--border-color);
+      background: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: var(--indigo-600);
+      border-color: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    /* 지표 카드 4개 */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric-card {
+      background: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      transition: border-color 0.2s ease;
+    }
+
+    .metric-card.pass {
+      border-color: var(--emerald-500);
+      background: var(--emerald-50);
+    }
+
+    .metric-card.fail {
+      border-color: var(--rose-500);
+      background: var(--rose-50);
+    }
+
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .metric-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .metric-status {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .metric-card.pass .metric-status {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .metric-card.fail .metric-status {
+      background: var(--rose-600);
+      color: #ffffff;
+    }
+
+    .metric-val {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .metric-target {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Canvas 컨테이너 */
+    .canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .canvas-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    #simCanvas {
+      width: 100%;
+      height: 220px;
+      display: block;
+    }
+
+    /* 합의안 배너 */
+    .consensus-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 2px solid var(--emerald-500);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+    }
+
+    .consensus-banner.show {
+      display: flex;
+    }
+
+    /* 스냅샷 테이블 */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    th {
+      background: var(--bg-subtle);
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    /* =========================================================
+       7. 3단계: POE 비교 & 서술형 결론 & 키워드 매칭
+       ========================================================= */
+    .poe-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .poe-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .poe-box h4 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--indigo-700);
+      margin-bottom: 8px;
+    }
+
+    .scaffold-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .scaffold-btn {
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--indigo-500);
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .scaffold-btn:hover {
+      background: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    textarea#essay1 {
+      width: 100%;
+      min-height: 180px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      font-family: inherit;
+      font-size: 15.5px;
+      line-height: 1.7;
+      color: var(--text-main);
+      resize: vertical;
+      outline: none;
+    }
+
+    textarea#essay1:focus {
+      border-color: var(--indigo-600);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .essay-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+    }
+
+    .keyword-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .kw-badge {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+
+    .kw-badge.matched {
+      background: var(--emerald-100);
+      color: var(--emerald-700);
+      border-color: var(--emerald-500);
+    }
+
+    /* =========================================================
+       8. 버튼 & 액션 바 & 결과 패널
+       ========================================================= */
+    .btn-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--indigo-700);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-600);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: var(--emerald-700);
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--text-secondary);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-amber {
+      background: var(--amber-100);
+      color: var(--amber-700);
+      border: 1.5px solid var(--amber-500);
+    }
+
+    .btn-amber:hover {
+      background: var(--amber-500);
+      color: #ffffff;
+    }
+
+    /* 제출 완료 결과 카드 & JSON 패널 */
+    .result-card {
+      display: none;
+      background: #ffffff;
+      border: 2px solid var(--emerald-500);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-top: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .result-card.show {
+      display: block;
+    }
+
+    .json-panel {
+      display: none;
+      margin-top: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: var(--radius-md);
+      padding: 16px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .json-panel.show {
+      display: block;
+    }
+
+    /* 토스트 메시지 */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 999;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =========================================================
+       9. 반응형 레이아웃
+       ========================================================= */
+    @media (max-width: 860px) {
+      .stakeholder-grid,
+      .sim-layout,
+      .poe-compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stepper {
+        grid-template-columns: 1fr;
+      }
+
+      .app-header h1 {
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- 상단 헤더 -->
+    <header class="app-header">
+      <div class="header-badge">🌿 고등학교 사회문제탐구 · 과학과 사회적 쟁점(SSI)</div>
+      <h1>탄소중립과 에너지 정의: 우리 시(市) 에너지 전환 딜레마</h1>
+      <p>기후 위기 대응을 위한 재생에너지 확대 과정에서 발생하는 전기요금 부담과 지역 갈등을 데이터로 탐색하고, 정의로운 사회적 합의안을 설계해 봅시다.</p>
+    </header>
+
+    <!-- 3단계 POE 진행 표시기 -->
+    <nav class="stepper" aria-label="POE 탐구 단계">
+      <button type="button" class="step-btn active" id="nav-step-1" onclick="goToStep(1)">
+        <span class="step-num">1</span>
+        <span class="step-info">
+          <span class="step-tag">Predict · 사전 예측</span>
+          <span class="step-title">딜레마 이해 및 가설 설정</span>
+        </span>
+      </button>
+      <button type="button" class="step-btn" id="nav-step-2" onclick="goToStep(2)">
+        <span class="step-num">2</span>
+        <span class="step-info">
+          <span class="step-tag">Observe · 자료·변인 탐색</span>
+          <span class="step-title">에너지 정책 시뮬레이션</span>
+        </span>
+      </button>
+      <button type="button" class="step-btn" id="nav-step-3" onclick="goToStep(3)">
+        <span class="step-num">3</span>
+        <span class="step-info">
+          <span class="step-tag">Explain · 서술형 결론</span>
+          <span class="step-title">POE 비교 및 최종 제출</span>
+        </span>
+      </button>
+    </nav>
+
+    <!-- =========================================================
+         [1단계] 사전 예측 (Predict)
+         ========================================================= -->
+    <section id="step-1" class="step-section active">
+      <!-- 딜레마 브리핑 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📢 우리 시(市) 에너지 전환 딜레마 브리핑</h2>
+          <span class="pill pill-indigo">이해관계자 입장 파악</span>
+        </div>
+        <p class="guide-text">
+          우리 시는 2035년까지 <strong>탄소 배출량을 50% 이상 감축</strong>하기 위해 노후 석탄화력발전소를 줄이고 대규모 태양광·풍력 발전 단지를 조성하려 합니다. 하지만 세 이해관계자의 입장이 팽팽히 맞서고 있습니다.
+        </p>
+        <div class="stakeholder-grid">
+          <div class="stakeholder-card env">
+            <span class="stakeholder-role" style="color: var(--emerald-700);">🌱 환경단체 · 미래세대</span>
+            <h3>"탄소 감축을 더 미룰 수 없다"</h3>
+            <p>기후 재난을 막기 위해 석탄화력을 빠르게 줄이고 재생에너지 비중을 대폭 높여야 합니다. 탄소세 도입으로 화석연료 사용을 억제해야 합니다.</p>
+          </div>
+          <div class="stakeholder-card citizen">
+            <span class="stakeholder-role" style="color: var(--amber-700);">⚡ 저소득층 · 소상공인</span>
+            <h3>"전기요금 급등은 생존의 문제다"</h3>
+            <p>재생에너지 전환 비용과 탄소세가 전기요금에 그대로 반영되면 취약계층과 소상공인의 냉난방비·운영비 부담이 감당할 수 없이 커집니다.</p>
+          </div>
+          <div class="stakeholder-card local">
+            <span class="stakeholder-role" style="color: var(--indigo-700);">🏘️ 발전소 예정 지역 주민</span>
+            <h3>"피해는 우리가, 이익은 외부로?"</h3>
+            <p>대규모 풍력·태양광 시설이 들어서면 경관 훼손과 소음이 발생합니다. 지역 주민에게 돌아오는 실질적 혜택 없이는 건설에 동의할 수 없습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 사전 예측 퀴즈 (객관식 1문항 + 1·2단계 힌트) -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🧩 사전 예측 확인 퀴즈</h2>
+          <span class="pill pill-amber">오답 시 단계별 힌트 제공</span>
+        </div>
+        <div class="quiz-box" id="quiz-q1">
+          <div class="quiz-question">
+            Q1. 보완 정책(에너지 바우처, 이익공유제 등) 없이 석탄화력을 급격히 줄이고 재생에너지 비중만 70% 이상으로 높였을 때, 가장 크게 악화될 사회적 지표는 무엇일까요?
+          </div>
+          <div class="option-list">
+            <button type="button" class="option-btn" onclick="checkQuiz('q1', 0, this)">
+              <span>①</span> <span>탄소 감축률이 오히려 감소한다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q1', 1, this)">
+              <span>②</span> <span>가계 전기요금 부담이 커지고 발전소 입지 지역 갈등 지수가 악화된다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q1', 2, this)">
+              <span>③</span> <span>재생에너지 발전 설비 자체가 전혀 작동하지 않는다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q1', 3, this)">
+              <span>④</span> <span>모든 이해관계자가 즉시 만족하여 사회적 갈등이 사라진다.</span>
+            </button>
+          </div>
+          <div class="feedback-box" id="feedback-q1"></div>
+        </div>
+      </div>
+
+      <!-- 사전 가설 선택 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">💡 나의 사전 예측 가설 선택 (Predict)</h2>
+          <span class="pill pill-emerald">3단계 결과와 자동 비교</span>
+        </div>
+        <p class="guide-text">
+          탄소 감축(50% 이상), 취약계층 전기요금 안정(110 이하), 지역 수용성(70점 이상), 재정 건전성(60점 이상)을 <strong>모두 달성</strong>하려면 어떤 정책 조합이 가장 효과적일지 미리 예측해 보세요.
+        </p>
+        <div class="option-list" id="hypothesis-list">
+          <button type="button" class="option-btn" onclick="selectHypothesis('A', this)">
+            <span><strong>가설 A.</strong></span>
+            <span>재생에너지 비중만 75% 이상으로 최대로 높이고, 세금 부담을 줄이기 위해 탄소세와 보완 정책은 최소화하는 것이 최선이다.</span>
+          </button>
+          <button type="button" class="option-btn" onclick="selectHypothesis('B', this)">
+            <span><strong>가설 B.</strong></span>
+            <span>재생에너지 확대와 적정 탄소세로 탄소를 감축하되, 탄소세 세수를 취약계층 에너지 바우처로 환원하고 지역 주민 이익공유제를 적극 도입해야 한다.</span>
+          </button>
+          <button type="button" class="option-btn" onclick="selectHypothesis('C', this)">
+            <span><strong>가설 C.</strong></span>
+            <span>전기요금과 지역 갈등을 막기 위해 재생에너지 비중을 20% 이하로 유지하고, 기존 석탄화력발전을 계속 사용하는 것이 유일한 해법이다.</span>
+          </button>
+        </div>
+
+        <div class="btn-row">
+          <span class="guide-text" style="margin:0;" id="step1-status">퀴즈와 가설을 선택한 뒤 2단계로 이동해 보세요.</span>
+          <button type="button" class="btn btn-primary" onclick="goToStep(2)">2단계: 정책 시뮬레이터로 이동 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         [2단계] 자료·변인 탐색 (Observe)
+         ========================================================= -->
+    <section id="step-2" class="step-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎛️ 우리 시(市) 에너지 정책 시뮬레이터</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber" style="padding:8px 14px; font-size:13.5px;" onclick="toggleSimHint()">💡 목표 달성 힌트 보기</button>
+            <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13.5px;" onclick="resetSimulator()">↺ 초기화</button>
+          </div>
+        </div>
+
+        <!-- 시뮬레이터 1·2단계 힌트 박스 -->
+        <div class="feedback-box" id="sim-hint-box" style="margin-top:0; margin-bottom:16px;"></div>
+
+        <!-- 4대 목표 달성 배너 -->
+        <div class="consensus-banner" id="consensus-banner">
+          <div>
+            <strong style="font-size:16px; color: var(--emerald-700);">🎉 4대 목표 모두 달성! 사회적 합의안 도출 성공</strong>
+            <div style="font-size:14px; color: var(--emerald-700);">탄소 감축, 전기요금 안정, 지역 수용성, 재정 건전성 기준을 모두 충족했습니다.</div>
+          </div>
+          <button type="button" class="btn btn-emerald" id="confirm-policy-btn" onclick="confirmConsensusPolicy()">✓ 이 정책안을 최종 합의안으로 확정</button>
+        </div>
+
+        <div class="sim-layout">
+          <!-- 왼쪽: 조작 변인 4개 -->
+          <div class="control-panel">
+            <h3 style="font-size:16px; font-weight:800; margin-bottom:14px;">조작 변인 설정</h3>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>1. 재생에너지 비중</span>
+                <span class="control-value" id="val-renewable">25%</span>
+              </div>
+              <div class="control-desc">높일수록 탄소 감축률 ↑, 전기요금·입지 갈등 ↑</div>
+              <input type="range" id="slider-renewable" min="10" max="80" step="5" value="25" oninput="updateSimulation()" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>2. 탄소세율 (원/kWh)</span>
+                <span class="control-value" id="val-carbonTax">5원</span>
+              </div>
+              <div class="control-desc">높일수록 탄소 감축·재정 세수 ↑, 전기요금 부담 ↑</div>
+              <input type="range" id="slider-carbonTax" min="0" max="40" step="5" value="5" oninput="updateSimulation()" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>3. 취약계층 에너지 바우처 환원율</span>
+                <span class="control-value" id="val-voucherRate">20%</span>
+              </div>
+              <div class="control-desc">탄소세 세수를 취약계층 요금 지원에 환원 (과도 시 재정 ↓)</div>
+              <input type="range" id="slider-voucherRate" min="0" max="100" step="10" value="20" oninput="updateSimulation()" />
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <span>4. 지역 주민 이익공유제</span>
+                <span class="control-value" id="val-profitShare">미도입</span>
+              </div>
+              <div class="control-desc">발전 수익을 지역 주민과 공유하여 지역 수용성 ↑</div>
+              <div class="toggle-group">
+                <button type="button" class="toggle-btn active" id="ps-0" onclick="setProfitShare(0)">미도입</button>
+                <button type="button" class="toggle-btn" id="ps-1" onclick="setProfitShare(1)">부분 도입</button>
+                <button type="button" class="toggle-btn" id="ps-2" onclick="setProfitShare(2)">적극 도입</button>
+              </div>
+            </div>
+
+            <div style="margin-top:18px; padding-top:14px; border-top:1px solid var(--border-color);">
+              <button type="button" class="btn btn-primary" style="width:100%;" onclick="saveSnapshot()">📌 현재 실험 기록 저장 (표에 비교)</button>
+            </div>
+          </div>
+
+          <!-- 오른쪽: 4대 지표 카드 + HTML5 Canvas 차트 -->
+          <div>
+            <div class="metrics-grid">
+              <div class="metric-card" id="card-carbon">
+                <div class="metric-top">
+                  <span class="metric-name">탄소 감축률</span>
+                  <span class="metric-status" id="status-carbon">미달</span>
+                </div>
+                <div class="metric-val" id="metric-carbon">21%</div>
+                <div class="metric-target">목표: 50% 이상</div>
+              </div>
+
+              <div class="metric-card" id="card-bill">
+                <div class="metric-top">
+                  <span class="metric-name">취약계층 전기요금 지수</span>
+                  <span class="metric-status" id="status-bill">달성</span>
+                </div>
+                <div class="metric-val" id="metric-bill">103</div>
+                <div class="metric-target">목표: 110 이하 (기준 100)</div>
+              </div>
+
+              <div class="metric-card" id="card-acceptance">
+                <div class="metric-top">
+                  <span class="metric-name">지역 수용성 점수</span>
+                  <span class="metric-status" id="status-acceptance">미달</span>
+                </div>
+                <div class="metric-val" id="metric-acceptance">65점</div>
+                <div class="metric-target">목표: 70점 이상</div>
+              </div>
+
+              <div class="metric-card" id="card-fiscal">
+                <div class="metric-top">
+                  <span class="metric-name">재정 건전성 점수</span>
+                  <span class="metric-status" id="status-fiscal">달성</span>
+                </div>
+                <div class="metric-val" id="metric-fiscal">80점</div>
+                <div class="metric-target">목표: 60점 이상</div>
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <div class="canvas-header">
+                <span>📊 4대 핵심 지표 실시간 비교 그래프 (점선: 목표 기준선)</span>
+                <span style="font-size:12px; color:var(--text-muted);">HTML5 Canvas</span>
+              </div>
+              <canvas id="simCanvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 실험 기록 비교 테이블 -->
+        <div style="margin-top:20px;">
+          <h3 style="font-size:16px; font-weight:800; margin-bottom:6px;">📋 나의 실험 기록 비교표</h3>
+          <p class="guide-text" style="margin-bottom:8px; font-size:14px;">여러 정책 조합을 저장해 변인 변화에 따른 지표 차이를 비교해 보세요.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>회차</th>
+                  <th>재생에너지</th>
+                  <th>탄소세</th>
+                  <th>바우처 환원</th>
+                  <th>이익공유제</th>
+                  <th>탄소감축(≥50)</th>
+                  <th>요금지수(≤110)</th>
+                  <th>수용성(≥70)</th>
+                  <th>재정(≥60)</th>
+                  <th>목표 달성</th>
+                </tr>
+              </thead>
+              <tbody id="snapshot-tbody">
+                <tr>
+                  <td colspan="10" style="color:var(--text-muted); padding:18px;">아직 저장된 실험 기록이 없습니다. 위에서 변인을 조절하고 '현재 실험 기록 저장'을 눌러보세요.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 자료 해석 확인 퀴즈 2문항 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔎 자료 해석 확인 퀴즈 (2문항)</h2>
+          <span class="pill pill-amber">오답 시 1·2단계 힌트 제공</span>
+        </div>
+
+        <!-- 문항 1 -->
+        <div class="quiz-box" id="quiz-q2">
+          <div class="quiz-question">
+            Q2. 시뮬레이션 결과, 탄소세를 도입하여 탄소 감축률을 높였을 때 <strong>취약계층의 체감 전기요금 부담을 직접 완화</strong>하는 보완 변인은 무엇인가요?
+          </div>
+          <div class="option-list">
+            <button type="button" class="option-btn" onclick="checkQuiz('q2', 0, this)">
+              <span>①</span> <span>재생에너지 비중을 80%까지 더 높인다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q2', 1, this)">
+              <span>②</span> <span>탄소세 세수의 취약계층 에너지 바우처 환원율을 높인다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q2', 2, this)">
+              <span>③</span> <span>지역 주민 이익공유제를 미도입으로 유지한다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q2', 3, this)">
+              <span>④</span> <span>탄소세율을 40원으로 최대로 인상하고 환원율은 0%로 둔다.</span>
+            </button>
+          </div>
+          <div class="feedback-box" id="feedback-q2"></div>
+        </div>
+
+        <!-- 문항 2 -->
+        <div class="quiz-box" id="quiz-q3">
+          <div class="quiz-question">
+            Q3. 재생에너지 비중을 55% 이상으로 확대할 때 하락하는 <strong>지역 수용성 점수(70점 이상 목표)를 직접적으로 끌어올리는 정책 변인</strong>은 무엇인가요?
+          </div>
+          <div class="option-list">
+            <button type="button" class="option-btn" onclick="checkQuiz('q3', 0, this)">
+              <span>①</span> <span>탄소세율을 0원으로 낮춘다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q3', 1, this)">
+              <span>②</span> <span>취약계층 에너지 바우처 환원율을 0%로 낮춘다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q3', 2, this)">
+              <span>③</span> <span>지역 주민 이익공유제를 '적극 도입'으로 설정한다.</span>
+            </button>
+            <button type="button" class="option-btn" onclick="checkQuiz('q3', 3, this)">
+              <span>④</span> <span>재생에너지 비중을 80%로 더욱 급격히 늘린다.</span>
+            </button>
+          </div>
+          <div class="feedback-box" id="feedback-q3"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(1)">← 1단계로 돌아가기</button>
+          <button type="button" class="btn btn-primary" onclick="goToStep(3)">3단계: 서술형 결론 작성 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         [3단계] 서술형 결론 (Explain)
+         ========================================================= -->
+    <section id="step-3" class="step-section">
+      <!-- POE 비교 요약 카드 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔄 POE 탐구 비교 요약 (나의 예측 vs 실험 결과)</h2>
+          <span class="pill pill-indigo">자동 반영</span>
+        </div>
+        <div class="poe-compare-grid">
+          <div class="poe-box">
+            <h4>📌 1단계 나의 사전 예측 (Predict)</h4>
+            <p id="poe-predict-summary" style="font-size:14.5px; color:var(--text-secondary);">
+              아직 1단계에서 사전 가설을 선택하지 않았습니다.
+            </p>
+          </div>
+          <div class="poe-box">
+            <h4>📊 2단계 도출한 정책안 및 결과 (Observe)</h4>
+            <p id="poe-observe-summary" style="font-size:14.5px; color:var(--text-secondary);">
+              현재 시뮬레이터 설정값이 자동으로 반영됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 서술형 결론 작성 영역 -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">✍️ 서술형 결론 작성 (Explain)</h2>
+          <span class="pill pill-emerald">최소 성취수준 서술 틀 지원</span>
+        </div>
+        <p class="guide-text">
+          1단계의 사전 예측과 2단계 시뮬레이션 결과를 비교하여, <strong>탄소중립과 에너지 정의(전기요금 형평성·지역 수용성)를 함께 실현할 수 있는 정책적 결론</strong>을 서술해 보세요. 글쓰기가 막막하다면 아래 <strong>서술 문장 시작 틀</strong>을 눌러 활용해 보세요.
+        </p>
+
+        <!-- 서술 문장 시작 틀 3종 -->
+        <div class="scaffold-bar">
+          <button type="button" class="scaffold-btn" onclick="applyScaffold('basic')">📝 [기초] 빈칸 채우기 틀 (자동 수치 반영)</button>
+          <button type="button" class="scaffold-btn" onclick="applyScaffold('standard')">📘 [표준] 근거 제시 틀</button>
+          <button type="button" class="scaffold-btn" onclick="applyScaffold('advanced')">🎓 [심화] 이해관계자 조정 틀</button>
+        </div>
+
+        <textarea id="essay1" placeholder="여기에 탐구 결론을 작성하거나, 위의 '서술 문장 시작 틀' 버튼을 눌러 시작해 보세요." oninput="onEssayInput()"></textarea>
+
+        <div class="essay-meta">
+          <span>작성 글자 수: <strong id="essay-char-count">0</strong>자 (권장: 40자 이상)</span>
+          <span>매칭된 핵심 키워드: <strong id="essay-kw-count">0</strong> / 12개 (권장: 2개 이상)</span>
+        </div>
+
+        <div class="keyword-list" id="keyword-list"></div>
+
+        <!-- 서술 보완 가이드 (짧거나 키워드 부족 시 표시) -->
+        <div class="feedback-box hint1" id="essay-guide-box" style="margin-top:16px;">
+          <div id="essay-guide-text"></div>
+          <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-amber" style="padding:8px 14px; font-size:13.5px;" onclick="applyScaffold('basic')">기초 빈칸 틀로 보완하기</button>
+            <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:13.5px;" onclick="submitFinal(true)">보완 없이 그대로 최종 제출하기</button>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-secondary" onclick="goToStep(2)">← 2단계 시뮬레이터로 돌아가기</button>
+          <button type="button" class="btn btn-emerald" onclick="submitFinal(false)">🚀 탐구 활동 최종 제출 (LabLog 전송)</button>
+        </div>
+      </div>
+
+      <!-- 최종 제출 완료 결과 카드 & JSON 검증 패널 -->
+      <div class="result-card" id="result-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <h3 style="font-size:20px; font-weight:800; color:var(--emerald-700);">✅ 탐구 활동 제출 및 LabLog 전송 완료!</h3>
+          <span class="pill pill-emerald" id="result-score-badge" style="font-size:15px; padding:6px 14px;">종합 점수: 0점</span>
+        </div>
+        <p style="font-size:15px; color:var(--text-secondary); margin-bottom:14px;">
+          탐구 결과와 상세 활동 로그가 <code>window.parent.postMessage</code>를 통해 LabLog 플랫폼 규격(<code>LABLOG_UPDATE</code>)으로 정상 전송되었습니다.
+        </p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="toggleJsonPanel()">🔍 전송 데이터(JSON) 확인 펼치기/접기</button>
+          <button type="button" class="btn btn-primary" onclick="copyJsonPayload()">📋 JSON 복사</button>
+        </div>
+        <pre class="json-panel" id="json-panel"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================
+       1. 전역 상태 및 탐구 데이터 정의
+       ========================================================= */
+    const KEYWORDS = [
+      '탄소 감축', '재생에너지', '전기요금', '취약계층',
+      '에너지 바우처', '지역 수용성', '이익공유', '탄소세',
+      '사회적 합의', '형평성', '이해관계', '지속가능'
+    ];
+
+    const HYPOTHESIS_TEXT = {
+      A: '가설 A: 재생에너지 비중만 75% 이상으로 높이고 탄소세·보완 정책은 최소화한다.',
+      B: '가설 B: 재생에너지 확대·적정 탄소세와 함께 취약계층 에너지 바우처 환원 및 지역 주민 이익공유제를 적극 도입한다.',
+      C: '가설 C: 전기요금과 지역 갈등을 막기 위해 재생에너지 비중을 20% 이하로 유지하고 석탄화력을 계속 사용한다.'
+    };
+
+    const QUIZ_DATA = {
+      q1: {
+        answer: 1,
+        hint1: '💡 [1단계 힌트 - 단서] 위 딜레마 브리핑에서 "저소득층·소상공인"과 "발전소 예정 지역 주민" 카드를 다시 살펴보세요. 보완 정책 없이 급격히 전환하면 어떤 부담과 갈등이 커질까요?',
+        hint2: '🎯 [2단계 힌트 - 핵심 유도] 재생에너지를 늘리면 탄소는 줄어들지만, 전환 비용으로 인해 "전기요금 부담"이 커지고 발전소 입지 지역의 "갈등 지수"가 악화됩니다. 이에 해당하는 ②번을 선택해 보세요!'
+      },
+      q2: {
+        answer: 1,
+        hint1: '💡 [1단계 힌트 - 단서] 시뮬레이터 왼쪽 조작 변인 3번의 설명을 확인해 보세요. 탄소세로 거둔 돈을 취약계층에게 돌려주는 정책은 무엇인가요?',
+        hint2: '🎯 [2단계 힌트 - 핵심 유도] 탄소세 세수를 저소득층 요금 지원에 쓰는 "취약계층 에너지 바우처 환원율"을 높이면 체감 전기요금 지수가 내려갑니다. ②번이 정답입니다!'
+      },
+      q3: {
+        answer: 2,
+        hint1: '💡 [1단계 힌트 - 단서] 발전소 예정 지역 주민들이 반대하는 이유는 "피해는 지역이 입고 이익은 외부로 가기 때문"입니다. 시뮬레이터 4번 조작 변인을 살펴보세요.',
+        hint2: '🎯 [2단계 힌트 - 핵심 유도] 발전 수익을 지역 주민과 나누는 "지역 주민 이익공유제"를 [적극 도입]으로 설정하면 지역 수용성 점수가 크게 오릅니다. ③번을 선택해 보세요!'
+      }
+    };
+
+    const state = {
+      currentStep: 1,
+      hypothesis: null,
+      quiz: {
+        q1: { solved: false, attempts: 0, hintLevel: 0 },
+        q2: { solved: false, attempts: 0, hintLevel: 0 },
+        q3: { solved: false, attempts: 0, hintLevel: 0 }
+      },
+      sim: {
+        renewable: 25,
+        carbonTax: 5,
+        voucherRate: 20,
+        profitShare: 0
+      },
+      metrics: {
+        carbon: 0,
+        bill: 100,
+        acceptance: 65,
+        fiscal: 80,
+        allPass: false
+      },
+      simHintLevel: 0,
+      consensusAchieved: false,
+      confirmedPolicy: null,
+      snapshots: [],
+      essay1: '',
+      matchedKeywords: [],
+      essayGuideCount: 0,
+      lastPayload: null,
+      logs: []
+    };
+
+    /* =========================================================
+       2. 로깅 및 유틸리티 함수
+       ========================================================= */
+    function addLog(step, action, detail) {
+      state.logs.push({
+        timestamp: new Date().toISOString(),
+        step: step,
+        action: action,
+        detail: detail
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 2600);
+    }
+
+    function profitShareLabel(val) {
+      if (val === 0) return '미도입';
+      if (val === 1) return '부분 도입';
+      return '적극 도입';
+    }
+
+    /* =========================================================
+       3. 3단계 네비게이션
+       ========================================================= */
+    function goToStep(stepNum) {
+      state.currentStep = stepNum;
+      document.querySelectorAll('.step-section').forEach((sec, idx) => {
+        sec.classList.toggle('active', idx + 1 === stepNum);
+      });
+      document.querySelectorAll('.step-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', idx + 1 === stepNum);
+      });
+
+      if (stepNum === 2) {
+        // 2단계 진입 시 Canvas 크기 재계산 및 렌더링
+        setTimeout(() => {
+          resizeCanvas();
+          drawChart();
+        }, 40);
+      }
+      if (stepNum === 3) {
+        updatePoeSummary();
+      }
+
+      addLog(stepNum, 'STEP_CHANGE', `${stepNum}단계로 이동`);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =========================================================
+       4. 1단계 & 2단계 객관식 퀴즈 (1·2단계 스캐폴딩 힌트)
+       ========================================================= */
+    function checkQuiz(qId, selectedIdx, btnEl) {
+      const qState = state.quiz[qId];
+      const qData = QUIZ_DATA[qId];
+      const container = document.getElementById(`quiz-${qId}`);
+      const feedback = document.getElementById(`feedback-${qId}`);
+
+      qState.attempts += 1;
+      container.querySelectorAll('.option-btn').forEach(b => b.classList.remove('wrong', 'correct'));
+
+      if (selectedIdx === qData.answer) {
+        qState.solved = true;
+        btnEl.classList.add('correct');
+        feedback.className = 'feedback-box show success';
+        feedback.innerHTML = '✅ <strong>정답입니다!</strong> 핵심 원리를 정확히 파악했습니다.';
+        addLog(qId === 'q1' ? 1 : 2, 'QUIZ_CORRECT', {
+          questionId: qId,
+          attempts: qState.attempts,
+          hintLevelUsed: qState.hintLevel
+        });
+        updateStepCompletionBadges();
+      } else {
+        btnEl.classList.add('wrong');
+        if (qState.attempts === 1) {
+          qState.hintLevel = 1;
+          feedback.className = 'feedback-box show hint1';
+          feedback.innerHTML = qData.hint1;
+        } else {
+          qState.hintLevel = 2;
+          feedback.className = 'feedback-box show hint2';
+          feedback.innerHTML = qData.hint2;
+        }
+        addLog(qId === 'q1' ? 1 : 2, 'QUIZ_WRONG_HINT', {
+          questionId: qId,
+          selectedIdx: selectedIdx,
+          attempts: qState.attempts,
+          hintLevelProvided: qState.hintLevel
+        });
+      }
+    }
+
+    function selectHypothesis(code, btnEl) {
+      state.hypothesis = code;
+      document.querySelectorAll('#hypothesis-list .option-btn').forEach(b => b.classList.remove('selected'));
+      btnEl.classList.add('selected');
+      document.getElementById('step1-status').textContent = `선택 완료: ${HYPOTHESIS_TEXT[code]}`;
+      addLog(1, 'HYPOTHESIS_SELECTED', { hypothesis: code });
+      updateStepCompletionBadges();
+      showToast(`가설 ${code}가 저장되었습니다.`);
+    }
+
+    function updateStepCompletionBadges() {
+      if (state.quiz.q1.solved && state.hypothesis) {
+        document.getElementById('nav-step-1').classList.add('completed');
+      }
+      if (state.consensusAchieved && state.quiz.q2.solved && state.quiz.q3.solved) {
+        document.getElementById('nav-step-2').classList.add('completed');
+      }
+    }
+
+    /* =========================================================
+       5. 2단계: 에너지 정책 시뮬레이터 수학 모델 & Canvas 시각화
+       ========================================================= */
+    function setProfitShare(val) {
+      state.sim.profitShare = val;
+      [0, 1, 2].forEach(i => {
+        document.getElementById(`ps-${i}`).classList.toggle('active', i === val);
+      });
+      document.getElementById('val-profitShare').textContent = profitShareLabel(val);
+      updateSimulation();
+    }
+
+    function calculateMetrics(sim) {
+      const { renewable, carbonTax, voucherRate, profitShare } = sim;
+
+      // 1) 탄소 감축률 (%) [목표: 50% 이상]
+      const carbon = Math.max(0, Math.min(100, Math.round(renewable * 0.72 + carbonTax * 0.6)));
+
+      // 2) 취약계층 체감 전기요금 지수 (기준 100) [목표: 110 이하]
+      const billRaw = 100
+        + Math.max(0, renewable - 20) * 0.28
+        + carbonTax * 0.55
+        - (carbonTax * (voucherRate / 100)) * 1.05;
+      const bill = Math.max(80, Math.round(billRaw));
+
+      // 3) 지역 수용성 점수 (0~100점) [목표: 70점 이상]
+      const psBonus = profitShare === 2 ? 34 : (profitShare === 1 ? 18 : 0);
+      const trustBonus = voucherRate >= 50 ? 4 : 0;
+      const acceptance = Math.max(0, Math.min(100, Math.round(
+        68 - Math.max(0, renewable - 20) * 0.55 + psBonus + trustBonus
+      )));
+
+      // 4) 재정 건전성 점수 (0~100점) [목표: 60점 이상]
+      const psCost = profitShare === 2 ? 10 : (profitShare === 1 ? 4 : 0);
+      const overVoucherPenalty = voucherRate > 85 ? (voucherRate - 85) * 0.8 : 0;
+      const fiscal = Math.max(0, Math.min(100, Math.round(
+        78 + carbonTax * 0.9 - Math.max(0, renewable - 20) * 0.3
+        - (carbonTax * (voucherRate / 100)) * 0.7 - psCost - overVoucherPenalty
+      )));
+
+      const allPass = (carbon >= 50) && (bill <= 110) && (acceptance >= 70) && (fiscal >= 60);
+      return { carbon, bill, acceptance, fiscal, allPass };
+    }
+
+    function updateSimulation() {
+      state.sim.renewable = Number(document.getElementById('slider-renewable').value);
+      state.sim.carbonTax = Number(document.getElementById('slider-carbonTax').value);
+      state.sim.voucherRate = Number(document.getElementById('slider-voucherRate').value);
+
+      document.getElementById('val-renewable').textContent = `${state.sim.renewable}%`;
+      document.getElementById('val-carbonTax').textContent = `${state.sim.carbonTax}원`;
+      document.getElementById('val-voucherRate').textContent = `${state.sim.voucherRate}%`;
+
+      state.metrics = calculateMetrics(state.sim);
+      renderMetricCards();
+      drawChart();
+
+      const banner = document.getElementById('consensus-banner');
+      if (state.metrics.allPass) {
+        banner.classList.add('show');
+        if (!state.consensusAchieved) {
+          state.consensusAchieved = true;
+          addLog(2, 'CONSENSUS_REACHED', { sim: { ...state.sim }, metrics: { ...state.metrics } });
+          updateStepCompletionBadges();
+        }
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function renderMetricCards() {
+      const m = state.metrics;
+
+      updateCard('carbon', `${m.carbon}%`, m.carbon >= 50);
+      updateCard('bill', `${m.bill}`, m.bill <= 110);
+      updateCard('acceptance', `${m.acceptance}점`, m.acceptance >= 70);
+      updateCard('fiscal', `${m.fiscal}점`, m.fiscal >= 60);
+    }
+
+    function updateCard(key, text, isPass) {
+      const card = document.getElementById(`card-${key}`);
+      const status = document.getElementById(`status-${key}`);
+      const val = document.getElementById(`metric-${key}`);
+      val.textContent = text;
+      card.classList.toggle('pass', isPass);
+      card.classList.toggle('fail', !isPass);
+      status.textContent = isPass ? '목표 달성' : '기준 미달';
+    }
+
+    function resetSimulator() {
+      document.getElementById('slider-renewable').value = 25;
+      document.getElementById('slider-carbonTax').value = 5;
+      document.getElementById('slider-voucherRate').value = 20;
+      setProfitShare(0);
+      addLog(2, 'SIM_RESET', '시뮬레이터 초기화');
+      showToast('시뮬레이터 변인이 초기값으로 돌아갔습니다.');
+    }
+
+    function toggleSimHint() {
+      const box = document.getElementById('sim-hint-box');
+      if (state.simHintLevel === 0) {
+        state.simHintLevel = 1;
+        box.className = 'feedback-box show hint1';
+        box.innerHTML = '💡 <strong>[목표 달성 1단계 힌트]</strong> 먼저 <strong>재생에너지 비중</strong>과 <strong>탄소세율</strong>을 높여 탄소 감축률(50% 이상)을 맞추세요. 그다음 올라간 전기요금은 <strong>바우처 환원율</strong>로 낮추고, 떨어진 지역 수용성은 <strong>이익공유제</strong>로 끌어올려 보세요. (한 번 더 누르면 추천 범위를 볼 수 있습니다.)';
+      } else if (state.simHintLevel === 1) {
+        state.simHintLevel = 2;
+        box.className = 'feedback-box show hint2';
+        box.innerHTML = '🎯 <strong>[목표 달성 2단계 추천 범위 힌트]</strong> 다음 범위 안에서 조절해 보세요: <strong>재생에너지 55~65%</strong>, <strong>탄소세 20~30원</strong>, <strong>바우처 환원율 60~80%</strong>, <strong>이익공유제 [적극 도입]</strong>!';
+      } else {
+        state.simHintLevel = 0;
+        box.className = 'feedback-box';
+      }
+      addLog(2, 'SIM_HINT_TOGGLE', { hintLevel: state.simHintLevel });
+    }
+
+    function confirmConsensusPolicy() {
+      state.confirmedPolicy = {
+        sim: { ...state.sim },
+        metrics: { ...state.metrics }
+      };
+      addLog(2, 'POLICY_CONFIRMED', state.confirmedPolicy);
+      showToast('최종 합의안이 확정되었습니다! 3단계 비교 카드에 반영됩니다.');
+    }
+
+    function saveSnapshot() {
+      const entry = {
+        idx: state.snapshots.length + 1,
+        sim: { ...state.sim },
+        metrics: { ...state.metrics }
+      };
+      state.snapshots.push(entry);
+      renderSnapshots();
+      addLog(2, 'SNAPSHOT_SAVED', entry);
+      showToast(`${entry.idx}회차 실험 기록이 표에 저장되었습니다.`);
+    }
+
+    function renderSnapshots() {
+      const tbody = document.getElementById('snapshot-tbody');
+      tbody.innerHTML = state.snapshots.map(s => `
+        <tr>
+          <td><strong>#${s.idx}</strong></td>
+          <td>${s.sim.renewable}%</td>
+          <td>${s.sim.carbonTax}원</td>
+          <td>${s.sim.voucherRate}%</td>
+          <td>${profitShareLabel(s.sim.profitShare)}</td>
+          <td style="color:${s.metrics.carbon >= 50 ? 'var(--emerald-700)' : 'var(--rose-600)'}; font-weight:700;">${s.metrics.carbon}%</td>
+          <td style="color:${s.metrics.bill <= 110 ? 'var(--emerald-700)' : 'var(--rose-600)'}; font-weight:700;">${s.metrics.bill}</td>
+          <td style="color:${s.metrics.acceptance >= 70 ? 'var(--emerald-700)' : 'var(--rose-600)'}; font-weight:700;">${s.metrics.acceptance}점</td>
+          <td style="color:${s.metrics.fiscal >= 60 ? 'var(--emerald-700)' : 'var(--rose-600)'}; font-weight:700;">${s.metrics.fiscal}점</td>
+          <td>${s.metrics.allPass ? '<span class="pill pill-emerald">달성</span>' : '<span class="pill pill-rose">미달</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* =========================================================
+       6. HTML5 Canvas 그래프 렌더링 (반응형 + HiDPI)
+       ========================================================= */
+    function resizeCanvas() {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function drawChart() {
+      const canvas = document.getElementById('simCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      const ctx = canvas.getContext('2d');
+      const w = rect.width;
+      const h = rect.height;
+
+      ctx.clearRect(0, 0, w, h);
+
+      const m = state.metrics;
+      // 4개 막대 데이터 (전기요금은 최대 150 스케일로 정규화하여 시각화)
+      const items = [
+        { label: '탄소 감축률', val: m.carbon, max: 100, target: 50, pass: m.carbon >= 50, unit: '%', targetLabel: '목표 ≥50%' },
+        { label: '전기요금 지수', val: m.bill, max: 150, target: 110, pass: m.bill <= 110, unit: '', targetLabel: '목표 ≤110' },
+        { label: '지역 수용성', val: m.acceptance, max: 100, target: 70, pass: m.acceptance >= 70, unit: '점', targetLabel: '목표 ≥70' },
+        { label: '재정 건전성', val: m.fiscal, max: 100, target: 60, pass: m.fiscal >= 60, unit: '점', targetLabel: '목표 ≥60' }
+      ];
+
+      const padTop = 26;
+      const padBottom = 42;
+      const padLeft = 18;
+      const padRight = 18;
+      const chartH = h - padTop - padBottom;
+      const slotW = (w - padLeft - padRight) / items.length;
+      const barW = Math.min(58, slotW * 0.52);
+
+      // 바닥 기준선
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padLeft, padTop + chartH);
+      ctx.lineTo(w - padRight, padTop + chartH);
+      ctx.stroke();
+
+      items.forEach((item, i) => {
+        const cx = padLeft + slotW * i + slotW / 2;
+        const barH = Math.min(1, item.val / item.max) * chartH;
+        const y = padTop + chartH - barH;
+
+        // 배경 트랙
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath();
+        ctx.roundRect(cx - barW / 2, padTop, barW, chartH, 6);
+        ctx.fill();
+
+        // 실제 값 막대
+        ctx.fillStyle = item.pass ? '#10b981' : '#f43f5e';
+        ctx.beginPath();
+        ctx.roundRect(cx - barW / 2, y, barW, barH, 6);
+        ctx.fill();
+
+        // 목표 기준선 (점선)
+        const targetY = padTop + chartH - (item.target / item.max) * chartH;
+        ctx.save();
+        ctx.strokeStyle = '#1e293b';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(cx - barW / 2 - 8, targetY);
+        ctx.lineTo(cx + barW / 2 + 8, targetY);
+        ctx.stroke();
+        ctx.restore();
+
+        // 수치 텍스트
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 13px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${item.val}${item.unit}`, cx, Math.max(15, y - 6));
+
+        // 하단 라벨
+        ctx.fillStyle = '#334155';
+        ctx.font = 'bold 12px sans-serif';
+        ctx.fillText(item.label, cx, padTop + chartH + 18);
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(item.targetLabel, cx, padTop + chartH + 34);
+      });
+    }
+
+    /* =========================================================
+       7. 3단계: POE 요약, 서술 문장 시작 틀, 키워드 매칭
+       ========================================================= */
+    function updatePoeSummary() {
+      const predEl = document.getElementById('poe-predict-summary');
+      if (state.hypothesis) {
+        predEl.innerHTML = `<strong>${HYPOTHESIS_TEXT[state.hypothesis]}</strong>`;
+      } else {
+        predEl.textContent = '1단계에서 사전 가설을 선택하지 않았습니다. (1단계로 돌아가 선택할 수 있습니다.)';
+      }
+
+      const target = state.confirmedPolicy || { sim: state.sim, metrics: state.metrics };
+      const obsEl = document.getElementById('poe-observe-summary');
+      obsEl.innerHTML = `
+        <strong>정책 조합:</strong> 재생에너지 ${target.sim.renewable}%, 탄소세 ${target.sim.carbonTax}원, 바우처 환원 ${target.sim.voucherRate}%, 이익공유제 [${profitShareLabel(target.sim.profitShare)}]<br/>
+        <strong>지표 결과:</strong> 탄소 감축 ${target.metrics.carbon}%, 전기요금 지수 ${target.metrics.bill}, 지역 수용성 ${target.metrics.acceptance}점, 재정 건전성 ${target.metrics.fiscal}점
+        ${target.metrics.allPass ? ' <span class="pill pill-emerald" style="margin-left:4px;">4대 목표 달성</span>' : ' <span class="pill pill-amber" style="margin-left:4px;">일부 미달</span>'}
+      `;
+    }
+
+    function renderKeywordBadges() {
+      const list = document.getElementById('keyword-list');
+      list.innerHTML = KEYWORDS.map(kw => {
+        const matched = state.matchedKeywords.includes(kw);
+        return `<span class="kw-badge ${matched ? 'matched' : ''}">${matched ? '✓ ' : ''}${kw}</span>`;
+      }).join('');
+    }
+
+    function onEssayInput() {
+      const text = document.getElementById('essay1').value;
+      state.essay1 = text;
+      state.matchedKeywords = KEYWORDS.filter(kw => text.includes(kw));
+
+      document.getElementById('essay-char-count').textContent = text.trim().length;
+      document.getElementById('essay-kw-count').textContent = state.matchedKeywords.length;
+      renderKeywordBadges();
+
+      if (text.trim().length >= 40 && state.matchedKeywords.length >= 2) {
+        document.getElementById('essay-guide-box').classList.remove('show');
+      }
+    }
+
+    function applyScaffold(type) {
+      const target = state.confirmedPolicy || { sim: state.sim, metrics: state.metrics };
+      const hypLabel = state.hypothesis ? `가설 ${state.hypothesis}` : '사전 가설';
+      let template = '';
+
+      if (type === 'basic') {
+        template = `처음에 나는 ${hypLabel}을(를) 예측하였다. 시뮬레이션 결과 재생에너지 비중을 ${target.sim.renewable}%, 탄소세를 ${target.sim.carbonTax}원으로 높이면 탄소 감축률은 ${target.metrics.carbon}%가 되지만, [ 전기요금 / 지역 갈등 ] 문제가 생겼다. 이를 해결하기 위해 취약계층 에너지 바우처 환원율을 ${target.sim.voucherRate}%로 높이고 지역 주민 이익공유제를 ${profitShareLabel(target.sim.profitShare)}하여 [          ]을(를) 달성할 수 있었다.`;
+      } else if (type === 'standard') {
+        template = `나의 사전 예측(${hypLabel})과 2단계 실험 결과를 비교해 보면, 단순한 재생에너지 확대만으로는 전기요금 상승과 지역 수용성 하락을 피하기 어렵다. 따라서 탄소 감축과 사회적 형평성을 함께 이루기 위해서는 탄소세 세수를 취약계층 에너지 바우처로 환원하고, 지역 주민 이익공유제를 도입하는 보완 정책이 필수적이다. 왜냐하면 `;
+      } else {
+        template = `탄소중립을 향한 에너지 전환은 환경단체, 저소득층, 지역 주민 간 이해관계가 충돌하는 대표적인 사회적 쟁점이다. 본 탐구에서 도출한 정책안(재생에너지 ${target.sim.renewable}%, 탄소세 ${target.sim.carbonTax}원, 바우처 환원 ${target.sim.voucherRate}%, 이익공유제 ${profitShareLabel(target.sim.profitShare)})은 탄소 감축과 재정 건전성을 유지하면서도 취약계층의 전기요금 부담을 완화하고 지역 수용성을 높여 지속가능한 사회적 합의에 도달할 수 있음을 보여준다. `;
+      }
+
+      const textarea = document.getElementById('essay1');
+      textarea.value = template;
+      textarea.focus();
+      onEssayInput();
+      addLog(3, 'SCAFFOLD_APPLIED', { type });
+      showToast('서술 문장 시작 틀이 적용되었습니다. 내용을 자유롭게 완성해 보세요!');
+    }
+
+    /* =========================================================
+       8. 점수 계산 및 LabLog postMessage 최종 제출
+       ========================================================= */
+    function calculateScore() {
+      // 1) 퀴즈 정답률 (최대 30점, 문항당 10점)
+      let quizScore = 0;
+      if (state.quiz.q1.solved) quizScore += 10;
+      if (state.quiz.q2.solved) quizScore += 10;
+      if (state.quiz.q3.solved) quizScore += 10;
+
+      // 2) 시뮬레이션 목표 달성 (최대 30점)
+      const simScore = state.consensusAchieved ? 30 : (state.snapshots.length > 0 ? 15 : 5);
+
+      // 3) 서술 분량 및 핵심 키워드 반영 (최대 40점)
+      const len = state.essay1.trim().length;
+      const lenScore = len >= 80 ? 20 : (len >= 40 ? 14 : (len >= 20 ? 8 : 2));
+      const kwScore = Math.min(20, state.matchedKeywords.length * 4);
+
+      return Math.min(100, quizScore + simScore + lenScore + kwScore);
+    }
+
+    function submitFinal(forceSubmit) {
+      const text = state.essay1.trim();
+      const kwCount = state.matchedKeywords.length;
+      const guideBox = document.getElementById('essay-guide-box');
+      const guideText = document.getElementById('essay-guide-text');
+
+      // 최소 성취수준 보장: 서술이 짧거나 키워드 부족 시 1·2단계 보완 가이드 안내
+      if (!forceSubmit && (text.length < 40 || kwCount < 2)) {
+        state.essayGuideCount += 1;
+        guideBox.classList.add('show');
+        if (state.essayGuideCount === 1) {
+          guideText.innerHTML = `💡 <strong>[1단계 서술 보완 가이드]</strong> 현재 작성 분량이 조금 짧거나(<strong>${text.length}자</strong>) 핵심 키워드(<strong>${kwCount}개</strong>)가 부족합니다. 위 키워드 중 <strong>탄소 감축, 전기요금, 에너지 바우처, 지역 수용성, 이익공유</strong> 등을 2개 이상 포함해 40자 이상으로 보완해 볼까요?`;
+        } else {
+          guideText.innerHTML = `🎯 <strong>[2단계 서술 보완 가이드]</strong> 글쓰기가 어렵다면 아래 <strong>[기초 빈칸 틀로 보완하기]</strong> 버튼을 눌러 빈칸만 채워도 훌륭한 결론이 완성됩니다! 원한다면 그대로 제출할 수도 있습니다.`;
+        }
+        addLog(3, 'ESSAY_GUIDE_SHOWN', { charLength: text.length, kwCount, guideStage: state.essayGuideCount });
+        return;
+      }
+
+      guideBox.classList.remove('show');
+      const finalScore = calculateScore();
+      addLog(3, 'FINAL_SUBMIT', {
+        score: finalScore,
+        charLength: text.length,
+        matchedKeywords: state.matchedKeywords
+      });
+
+      // LabLog 플랫폼 규격 페이로드 생성
+      const payload = {
+        type: 'LABLOG_UPDATE',
+        moduleId: 'ssi-energy-transition',
+        moduleTitle: '탄소중립 에너지 전환과 사회적 갈등 (SSI 탐구)',
+        standardCode: 'SSI-ENERGY-01',
+        isFinalSubmit: true,
+        summary: {
+          score: finalScore,
+          completed: true,
+          essay1: text,
+          matchedKeywords: [...state.matchedKeywords]
+        },
+        logs: [...state.logs]
+      };
+
+      state.lastPayload = payload;
+
+      // 부모 창(LabLog 플랫폼)으로 전송
+      try {
+        window.parent.postMessage(payload, '*');
+      } catch (err) {
+        console.warn('postMessage 전송 중 예외 발생:', err);
+      }
+
+      // 완료 UI 표시
+      document.getElementById('nav-step-3').classList.add('completed');
+      document.getElementById('result-score-badge').textContent = `종합 점수: ${finalScore}점`;
+      document.getElementById('json-panel').textContent = JSON.stringify(payload, null, 2);
+      document.getElementById('result-card').classList.add('show');
+      document.getElementById('result-card').scrollIntoView({ behavior: 'smooth' });
+      showToast('LabLog 플랫폼으로 탐구 로그가 전송되었습니다!');
+    }
+
+    function toggleJsonPanel() {
+      document.getElementById('json-panel').classList.toggle('show');
+    }
+
+    function copyJsonPayload() {
+      if (!state.lastPayload) return;
+      const text = JSON.stringify(state.lastPayload, null, 2);
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast('전송된 JSON 데이터가 클립보드에 복사되었습니다.');
+      } catch (e) {
+        showToast('복사에 실패했습니다. JSON 패널에서 직접 선택해 복사해 주세요.');
+      }
+      document.body.removeChild(temp);
+    }
+
+    /* =========================================================
+       9. 초기화
+       ========================================================= */
+    window.addEventListener('resize', () => {
+      if (state.currentStep === 2) {
+        resizeCanvas();
+        drawChart();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      addLog(1, 'APP_LOADED', '탄소중립과 에너지 정의 SSI 탐구 앱 시작');
+      renderKeywordBadges();
+      updateSimulation();
+    });
+  </script>
+</body>
+</html>

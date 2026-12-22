@@ -346,6 +346,127 @@
       .upload-meta-grid, .url-row { grid-template-columns: 1fr; }
     }
 
+    /* 학교급 확장 뱃지 스트립 & 허브 교과 탭 */
+    .school-level-strip {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      margin-bottom: 16px;
+    }
+    .school-level-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; display: flex; align-items: flex-start; gap: 10px;
+      box-shadow: 0 2px 8px rgba(15, 31, 61, 0.04);
+    }
+    .sl-badge {
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+      white-space: nowrap; flex-shrink: 0; margin-top: 1px;
+    }
+    .sl-elem { background: #fef3c7; color: #92400e; }
+    .sl-mid { background: #e0f2fe; color: #0369a1; }
+    .sl-high { background: #ede9fe; color: #5b21b6; }
+    .school-level-card div { font-size: 0.77rem; color: #475569; line-height: 1.45; }
+    .school-level-card strong { color: var(--navy); display: block; font-size: 0.82rem; margin-bottom: 2px; }
+
+    .hub-cat-bar {
+      display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
+      margin: 12px 0 16px; padding: 6px; background: #fff;
+      border: 1px solid var(--border); border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 31, 61, 0.04);
+    }
+    .hub-cat-btn {
+      border: 1px solid transparent; background: transparent; color: #475569;
+      padding: 8px 14px; border-radius: 9px; font-size: 0.83rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.16s;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .hub-cat-btn:hover { background: var(--surface-soft); color: var(--navy); }
+    .hub-cat-btn.active {
+      background: var(--navy); color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 31, 61, 0.18);
+    }
+    .hub-cat-count {
+      font-size: 0.71rem; font-weight: 800; padding: 1px 7px; border-radius: 999px;
+      background: rgba(15, 31, 61, 0.08); color: #334155;
+    }
+    .hub-cat-btn.active .hub-cat-count { background: rgba(255,255,255,0.2); color: #fff; }
+    .hub-cat-note {
+      margin-left: auto; font-size: 0.77rem; color: var(--text-muted); padding: 0 8px;
+    }
+
+    /* 범교과 실구동(ssi.html) 카드 강조 */
+    .module-card.is-cross-ref {
+      background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 38%);
+      border: 1.5px solid #34d399;
+    }
+    .status-chip.cross-ref { background: #d1fae5; color: #065f46; }
+    .mod-pill.cross-pill { border-color: #6ee7b7; background: #ecfdf5; color: #065f46; }
+    .mod-pill.cross-pill.active { background: #059669; color: #fff; border-color: #059669; }
+    .stu-mod-chip.cross { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+
+    /* 업로드 모달 상단 ssi.html 1클릭 체험 바 */
+    .quick-ssi-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: linear-gradient(90deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1px solid #a7f3d0; border-radius: 12px;
+      padding: 11px 14px; margin-bottom: 12px; font-size: 0.79rem; color: #065f46;
+    }
+    .quick-ssi-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* 최성보 지도 기록지 미리보기 */
+    .min-ach-paper {
+      border: 1.5px solid #cbd5e1; border-radius: 12px; background: #fff;
+      padding: 20px 22px; margin: 12px 0; color: #0f172a;
+    }
+    .min-ach-doc-head {
+      text-align: center; border-bottom: 2px solid #0f1f3d; padding-bottom: 12px; margin-bottom: 14px;
+    }
+    .min-ach-doc-head h4 { margin: 0 0 4px; font-size: 1.12rem; color: #0f1f3d; letter-spacing: -0.02em; }
+    .min-ach-doc-head span { font-size: 0.76rem; color: #64748b; }
+    .min-ach-info-grid {
+      width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-bottom: 14px;
+    }
+    .min-ach-info-grid th, .min-ach-info-grid td {
+      border: 1px solid #cbd5e1; padding: 7px 10px; text-align: left;
+    }
+    .min-ach-info-grid th { background: #f1f5f9; color: #0f1f3d; width: 16%; font-weight: 800; white-space: nowrap; }
+    .min-ach-subhead {
+      font-size: 0.84rem; font-weight: 800; color: #0f1f3d; margin: 14px 0 7px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .min-ach-opinion {
+      width: 100%; min-height: 92px; padding: 10px 12px; border-radius: 8px;
+      border: 1.5px solid #cbd5e1; font-family: inherit; font-size: 0.83rem; line-height: 1.6;
+      color: #1e293b; resize: vertical; outline: none;
+    }
+    .min-ach-opinion:focus { border-color: var(--primary); }
+
+    /* 실서비스 연계 아키텍처 모달 */
+    .arch-svg-wrap {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; margin: 12px 0 14px; overflow-x: auto;
+    }
+    .arch-compare-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px;
+    }
+    .arch-compare-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; background: #fff;
+      font-size: 0.8rem; line-height: 1.55; color: #334155;
+    }
+    .arch-compare-box.prod { background: #f5f3ff; border-color: #c7d2fe; }
+    .arch-compare-box h4 { margin: 0 0 6px; font-size: 0.88rem; color: var(--navy); }
+    .arch-compare-box ul { margin: 0; padding-left: 16px; }
+    .arch-compare-box li { margin-bottom: 3px; }
+    .scaf-bar-right { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .scaf-report-btn {
+      border: 1px solid #d97706; background: #fff; color: #92400e;
+      padding: 3px 9px; border-radius: 999px; font-size: 0.71rem; font-weight: 800;
+      cursor: pointer; font-family: inherit; transition: all 0.15s;
+    }
+    .scaf-report-btn:hover { background: #fef3c7; }
+    @media (max-width: 820px) {
+      .school-level-strip, .arch-compare-grid { grid-template-columns: 1fr; }
+      .hub-cat-note { margin-left: 0; width: 100%; padding: 4px 4px 0; }
+    }
+
     .review-mod-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 3px; }
     .review-mod-sub { font-size: 0.72rem; color: #64748b; font-weight: 700; }
     @media (max-width: 820px) {
@@ -787,7 +908,7 @@
       <div class="brand-logo">🔬</div>
       <div>
         LabLog
-        <span class="brand-sub">과학탐구실험 1 전 단원 가상탐구 · 학생별 세특 통합 플랫폼</span>
+        <span class="brand-sub">교사 제작 AI 웹앱 누적 포트폴리오 · 개별화 평가 플랫폼</span>
       </div>
     </div>
 
@@ -796,7 +917,7 @@
         🗂️ 과목별 탐구 허브
       </button>
       <button class="nav-tab" data-view="student" onclick="switchView('student')">
-        🧪 학생 탐구실 (<span id="navStudentModCount">7</span>종)
+        🧪 학생 탐구실 (<span id="navStudentModCount">8</span>종)
       </button>
       <button class="nav-tab" data-view="teacher" onclick="switchView('teacher')">
         📊 교사 대시보드 · 세특
@@ -819,21 +940,24 @@
     <div class="hub-wrap">
       <div class="hero-card">
         <div>
-          <span class="hero-tag">2022 개정 교육과정 연계 · 고교 과학탐구실험 1 전 단원(7종) 포트폴리오 연동</span>
-          <h1>탐구 과정이 곧 생기부가 되는<br />인터랙티브 가상 탐구 & 학생별 세특 통합 플랫폼</h1>
+          <span class="hero-tag">초·중·고 전 교과 확장 · 교사 공유형 AI 웹앱 누적 &amp; 최소 성취수준 보장(최성보) 플랫폼</span>
+          <h1>교사가 AI로 만든 웹앱의 탐구 과정을<br />개별 비계(최성보)와 생기부로 잇는 공유형 플랫폼</h1>
           <p>
-            학생은 별도 설치나 회원가입 없이 7개 성취기준 가상 탐구를 수행하며, 사전 예측(POE)·변인 조작·반례 검증·정책 비교·과학적 논증서(CER) 기록이 <strong>학생별 포트폴리오</strong>에 자동 누적됩니다.
-            교사는 한 학생의 여러 단원 기록과 서술 원문을 한 화면에서 확인하고, 단원별 또는 학기 종합 세특 초안·AI 프롬프트 생성, 나이스(NEIS) 3중 검수 및 학급 엑셀 일괄 출력까지 한 번에 완료합니다.
+            일회성으로 끝나던 교사 제작 AI 웹앱을 <strong>표준 로그 규격(10줄)</strong>으로 연결해 학기 단위 <strong>학생별 포트폴리오</strong>로 누적합니다.
+            2022 개정 「과학탐구실험 1」 전 단원(7종) 레퍼런스와 <strong>사회·SSI 실제 웹앱</strong>, 그리고 교사가 직접 만든 <strong>단일 HTML 업로드 연동</strong>까지 지금 바로 체험하고, 비계(최성보) 지도 기록지와 NEIS 3중 검수·엑셀 일괄 출력을 확인해 보세요.
           </p>
           <div class="hero-actions">
             <button class="btn btn-white" onclick="launchStudentModule('climate')">
-              🌐 1-2-4 기후변화 체험
+              🌐 과학(기후변화) 체험
             </button>
-            <button class="btn btn-white" onclick="launchStudentModule('pasteur')">
-              🔬 1-2-2 파스퇴르 체험
+            <button class="btn btn-white" onclick="launchStudentModule('ssi-energy-transition')">
+              🌿 사회·SSI 실제 웹앱 체험
             </button>
-            <button class="btn btn-outline-white" onclick="switchView('teacher')">
-              📊 교사 대시보드 · 학생별 포트폴리오 열기
+            <button class="btn btn-outline-white" onclick="openCustomAppModal('upload')">
+              📤 내 HTML 웹앱 업로드
+            </button>
+            <button class="btn btn-outline-white" onclick="openArchModal()">
+              🗺️ 실서비스 연계 구조
             </button>
           </div>
         </div>
@@ -841,43 +965,79 @@
         <div class="flow-box">
           <div class="flow-step">
             <div class="flow-num">1</div>
-            <div><strong>7종 전 단원 심층 탐구:</strong> POE 예측 · 변인 통제 · 반례 검증 · CER 논증서 일관 설계</div>
+            <div><strong>전 교과 AI 웹앱 연동:</strong> 과학 7종 레퍼런스 · 사회·SSI 실구동 · 단일 <code>.html</code> 즉시 업로드</div>
           </div>
           <div class="flow-step">
             <div class="flow-num">2</div>
-            <div><strong>학생별 포트폴리오 자동 누적:</strong> 한 학생이 여러 단원을 수행해도 단원별 탭으로 통합 관리</div>
+            <div><strong>최성보 개별 비계 트래킹:</strong> 1·2단계 오답 힌트·문장 틀 활용 자동 집계 및 지도 기록지 출력</div>
           </div>
           <div class="flow-step">
             <div class="flow-num">3</div>
-            <div><strong>서술 원문 반영 · AI 프롬프트:</strong> 실제 수행한 활동과 서술 문장만 세특·프롬프트에 정확히 반영</div>
+            <div><strong>서술 원문 기반 생기부 초안:</strong> 미수행 단계 허위 기재 차단 · 교과별 AI 프롬프트 자동 조합</div>
           </div>
           <div class="flow-step">
             <div class="flow-num">4</div>
-            <div><strong>나이스 3중 검수 · 엑셀 출력:</strong> 바이트·금지어·유사도 실시간 점검 후 학급 CSV 일괄 다운로드</div>
+            <div><strong>NEIS 3중 검수 · 행정 자동화:</strong> 바이트·점수/금지어·유사도 검수, 일괄 검수표 및 CSV 출력</div>
           </div>
+        </div>
+      </div>
+
+      <!-- 초·중·고 전 학교급 확장성 요약 스트립 -->
+      <div class="school-level-strip">
+        <div class="school-level-card">
+          <span class="sl-badge sl-elem">초등 확장</span>
+          <div><strong>아이스크림S 연계 · 교과학습발달상황</strong>디지털 탐구·놀이 웹앱 활동 로그와 기초학력 비계 기록을 학기말 종합 의견으로 연결</div>
+        </div>
+        <div class="school-level-card">
+          <span class="sl-badge sl-mid">중등 확장</span>
+          <div><strong>과정중심 수행평가 · 교과 세특</strong>국어·사회·수학·과학 등 교사 제작 AI 웹앱을 차시별로 공개해 과정중심 기록 자동화</div>
+        </div>
+        <div class="school-level-card">
+          <span class="sl-badge sl-high">고등 레퍼런스</span>
+          <div><strong>고교학점제 · 최성보 &amp; NEIS 3중 검수</strong>전 단원(7종) 누적 포트폴리오, 최소 성취수준 보장 지도 기록지, 점수·금지어·유사도 검수</div>
         </div>
       </div>
 
       <div class="demo-guide-strip">
         <span style="font-size:1.15rem;">💡</span>
         <div>
-          <strong>시연·심사 및 실서비스 안내:</strong> 현재 프로토타입은 심사위원이 로그인 없이 즉시 체험할 수 있는 <strong>무로그인·시연 모드</strong>로 열려 있으며, 상단 <strong>[🏫 수업 모드]</strong> 전환 시 자동 입력 버튼이 즉시 숨겨집니다. 실제 학교 현장 보급 시에는 <strong>학생 개별 계정 인증(SSO·교사 발급 코드)</strong>으로 타인 기록 덮어쓰기·대리 입력을 방지하고, 교사가 진도에 맞춰 <strong>차시별 단원을 하나씩 공개</strong>하며 운영합니다.
+          <strong>시연·심사 및 실서비스 안내:</strong> 현재 프로토타입은 로그인 없이 즉시 체험할 수 있는 <strong>무로그인·시연 모드</strong>이며, <strong>[🏫 수업 모드]</strong> 전환 시 자동 입력 버튼이 즉시 숨겨집니다. 실서비스 보급 시에는 <strong>학생 개별 계정 인증(학교 SSO·하이클래스·개인 코드)</strong>으로 대리 입력·기록 훼손을 차단하고, 교사가 <strong>차시별 단원을 순차 공개</strong>하며 운영합니다.
         </div>
       </div>
 
       <div class="sec-head">
         <div>
-          <h2>📘 2022 개정 「과학탐구실험 1」 가상 탐구 모듈 (7종) · 교사 AI 웹앱 확장</h2>
-          <span>교사가 차시별로 단원을 공개하거나, AI로 제작한 타 교과 웹앱을 표준 규격으로 추가해 학기 포트폴리오로 누적할 수 있습니다.</span>
+          <h2>🧩 범교과 실구동 탐구 허브 · 교사 제작 AI 웹앱 연동</h2>
+          <span>첫 화면에서는 대표 실구동 4종을 한눈에 보고, 탭을 눌러 「과학탐구실험 1」 전 단원(7종)과 업로드 웹앱을 탐색할 수 있습니다.</span>
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-soft" style="padding:7px 12px; font-size:0.8rem;" onclick="openModuleUnlockModal()">
-            🔓 차시별 공개 관리 (<span id="hubOpenCount">7</span>/<span id="hubTotalCount">7</span>)
+        <div style="display:flex; gap:7px; flex-wrap:wrap;">
+          <button class="btn btn-soft" style="padding:7px 11px; font-size:0.79rem;" onclick="openArchModal()">
+            🗺️ 실서비스 연계 구조
           </button>
-          <button class="btn btn-indigo" style="padding:7px 12px; font-size:0.8rem;" onclick="openCustomAppModal()">
-            ➕ 내 AI 웹앱 연동 (범교과)
+          <button class="btn btn-soft" style="padding:7px 11px; font-size:0.79rem;" onclick="openModuleUnlockModal()">
+            🔓 차시별 공개 (<span id="hubOpenCount">8</span>/<span id="hubTotalCount">8</span>)
+          </button>
+          <button class="btn btn-indigo" style="padding:7px 12px; font-size:0.79rem;" onclick="openCustomAppModal('upload')">
+            ➕ 내 AI 웹앱 연동
           </button>
         </div>
+      </div>
+
+      <!-- 허브 교과별 필터 탭 (기본: 대표 실구동 4종) -->
+      <div class="hub-cat-bar" role="tablist" aria-label="허브 모듈 카테고리">
+        <button type="button" class="hub-cat-btn active" id="hubTabFeatured" onclick="setHubCategory('featured')">
+          🌟 대표 실구동 체험 <span class="hub-cat-count">4</span>
+        </button>
+        <button type="button" class="hub-cat-btn" id="hubTabScience" onclick="setHubCategory('science')">
+          📘 과학탐구실험 1 전 단원 <span class="hub-cat-count">7</span>
+        </button>
+        <button type="button" class="hub-cat-btn" id="hubTabCross" onclick="setHubCategory('cross')">
+          🌿 범교과 · 업로드 웹앱 <span class="hub-cat-count" id="hubCrossCount">1</span>
+        </button>
+        <button type="button" class="hub-cat-btn" id="hubTabAll" onclick="setHubCategory('all')">
+          🗂️ 전체 보기 <span class="hub-cat-count" id="hubAllCount">8</span>
+        </button>
+        <span class="hub-cat-note" id="hubCatNote">과학 대표 2종 + 사회·SSI 실제 웹앱 + 내 HTML 업로드 카드를 한눈에 체험합니다.</span>
       </div>
 
       <div class="module-grid" id="moduleGrid"></div>
@@ -934,6 +1094,7 @@
       <iframe id="frame-pasteur" class="sim-frame" data-src="./pasteur.html" title="1-2-2 파스퇴르 실험 재현"></iframe>
       <iframe id="frame-prism" class="sim-frame" data-src="./prism.html" title="1-2-3 뉴턴의 프리즘 빛 분산과 합성"></iframe>
       <iframe id="frame-climate" class="sim-frame" data-src="./climate.html" title="1-2-4 기후변화 데이터 분석 및 예측"></iframe>
+      <iframe id="frame-ssi-energy-transition" class="sim-frame" data-src="./ssi.html" title="사회·SSI 탄소중립 에너지 전환과 사회적 갈등"></iframe>
     </div>
   </section>
 
@@ -945,7 +1106,7 @@
         <div class="dash-toolbar-info">
           <strong>📚 학급 학생별 탐구 포트폴리오 · 세특 통합 워크스페이스</strong>
           <span class="save-status-pill" id="browserSaveBadge">브라우저 자동 저장 활성화</span>
-          <span class="auth-note-pill" title="심사 체험을 위해 로그인 없이 열려 있으며, 실서비스 시 학교 계정(SSO) 또는 개인 코드 인증으로 학생별 기록 무결성을 보호합니다.">🔐 체험용 무로그인 · 실서비스 학생 개별 인증(SSO)</span>
+          <button type="button" class="auth-note-pill" style="cursor:pointer; font-family:inherit;" onclick="openArchModal()" title="클릭해 아이스크림 실서비스 연계 아키텍처(SSO·클라우드 DB·issamGPT) 구조도를 확인합니다.">🔐 체험용 무로그인 · 실서비스 연계 구조 보기 →</button>
         </div>
         <div class="dash-toolbar-actions">
           <button class="btn btn-soft" style="padding:8px 12px; font-size:0.8rem;" onclick="openModuleUnlockModal()">
@@ -953,6 +1114,9 @@
           </button>
           <button class="btn btn-indigo" style="padding:8px 13px; font-size:0.8rem;" onclick="openBatchReviewModal()">
             📋 학급 일괄 검수표
+          </button>
+          <button class="btn btn-soft" style="padding:8px 12px; font-size:0.8rem; border-color:#fcd34d; background:#fffbeb; color:#92400e;" onclick="openMinAchieveModal('current')">
+            📄 최성보 기록지
           </button>
           <button class="btn btn-soft" style="padding:8px 12px; font-size:0.8rem;" onclick="openArchiveModal()">
             ➕ 새 학생 등록
@@ -1267,6 +1431,7 @@
         <span style="font-size:0.76rem; color:var(--text-muted);">💡 [편집 →]을 누르면 해당 학생의 세특 편집 화면으로 즉시 이동합니다.</span>
         <div style="display:flex; gap:8px;">
           <button class="btn btn-soft" onclick="closeBatchReviewModal()">닫기</button>
+          <button class="btn btn-soft" style="border-color:#fcd34d; background:#fffbeb; color:#92400e;" onclick="closeBatchReviewModal(); openMinAchieveModal('supportAll');">📄 최성보 대상자 일괄 기록지</button>
           <button class="btn btn-emerald" onclick="closeBatchReviewModal(); exportClassCSV();">📥 학급 전체 엑셀(CSV) 다운로드</button>
         </div>
       </div>
@@ -1316,6 +1481,20 @@
 
       <!-- 탭 1: 실제 단일 HTML 업로드 / 외부 HTTPS URL 연동 -->
       <div class="ext-pane active" id="extPaneUpload">
+        <div class="quick-ssi-bar">
+          <div>
+            <strong>🌿 테스트할 HTML 파일이 없으신가요?</strong><br />
+            <span>LabLog 프롬프트로 실제 제작한 <strong>사회·SSI 웹앱(<code>ssi.html</code>)</strong>을 바로 실행하거나 내려받아 직접 업로드해 볼 수 있습니다.</span>
+          </div>
+          <div class="quick-ssi-actions">
+            <button type="button" class="btn btn-emerald" style="padding:6px 11px; font-size:0.76rem;" onclick="closeCustomAppModal(); launchStudentModule('ssi-energy-transition');">
+              ⚡ ssi.html 바로 실행
+            </button>
+            <button type="button" class="btn btn-soft" style="padding:6px 11px; font-size:0.76rem; background:#fff;" onclick="downloadSampleSsiHtml()">
+              📥 ssi.html 내려받아 업로드 테스트
+            </button>
+          </div>
+        </div>
         <input type="file" id="customHtmlFileInput" accept=".html,.htm,text/html" style="display:none;" />
         <div class="upload-dropzone" id="customHtmlDropzone" onclick="document.getElementById('customHtmlFileInput').click()">
           <div class="dz-icon">📄</div>
@@ -1430,6 +1609,149 @@
     </div>
   </div>
 
+  <!-- 최소 성취수준 보장 지도(최성보) 개별 활동 기록지 모달 -->
+  <div class="modal-backdrop" id="minAchieveModal" onclick="if(event.target===this) closeMinAchieveModal()">
+    <div class="modal-box modal-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="code-chip" style="background:#fef3c7; color:#92400e;">📄 최소 성취수준 보장 지도(최성보) 행정 증빙 자동화</span>
+        <button class="btn btn-soft" style="padding:4px 10px; font-size:0.78rem;" onclick="closeMinAchieveModal()">닫기 ✕</button>
+      </div>
+      <h3>📄 최소 성취수준 보장 지도(예방·보충) 활동 기록지</h3>
+      <p style="margin:0 0 10px; font-size:0.83rem; color:var(--text-muted);">
+        학생의 오답 1·2단계 힌트, 작성 힌트, 문장 시작 틀(비계) 활용 이력과 오개념 수정 로그를 학교 행정 증빙용 A4 기록지로 자동 생성합니다.
+      </p>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+        <div class="review-filter-group">
+          <button type="button" class="review-filter-pill active" id="maScopeCurrent" onclick="setMinAchieveScope('current')">현재 선택 학생 기록지</button>
+          <button type="button" class="review-filter-pill" id="maScopeSupport" onclick="setMinAchieveScope('supportAll')">학급 최성보 비계 대상자 전체 (<span id="maSupportCnt">0</span>명)</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" style="padding:6px 12px; font-size:0.79rem;" onclick="copyMinAchieveText()">📋 텍스트 복사</button>
+          <button type="button" class="btn btn-primary" style="padding:6px 14px; font-size:0.8rem;" onclick="printMinAchieveReport()">🖨️ A4 인쇄 / PDF 저장</button>
+        </div>
+      </div>
+
+      <div id="minAchievePreviewWrap"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+        <button class="btn btn-soft" onclick="closeMinAchieveModal()">닫기</button>
+        <button class="btn btn-primary" onclick="printMinAchieveReport()">🖨️ 인쇄 / PDF 저장</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 아이스크림 플랫폼 실서비스 연계 아키텍처 모달 -->
+  <div class="modal-backdrop" id="archModal" onclick="if(event.target===this) closeArchModal()">
+    <div class="modal-box modal-wide">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span class="code-chip" style="background:#e0e7ff; color:#3730a3;">🗺️ 아이스크림 플랫폼 실서비스 연계 설계</span>
+        <button class="btn btn-soft" style="padding:4px 10px; font-size:0.78rem;" onclick="closeArchModal()">닫기 ✕</button>
+      </div>
+      <h3>🗺️ 교사 공유형 AI 웹앱 · 누적 포트폴리오 실서비스 연계 구조</h3>
+      <p style="margin:0; font-size:0.83rem; color:var(--text-muted);">
+        무서버 프로토타입으로 검증한 표준 <code>postMessage / JSON</code> 규격을 아이스크림 생태계(아이스크림S · 하이클래스 · 아이쌤지피티)에 연결하면 초·중·고 전 교과로 즉시 확장됩니다.
+      </p>
+
+      <div class="arch-svg-wrap">
+        <svg viewBox="0 0 920 278" width="100%" role="img" aria-label="LabLog 실서비스 연계 아키텍처 4단계 구조도" style="display:block; min-width:680px;">
+          <defs>
+            <marker id="arrowBlue" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+              <polygon points="0 0, 8 3.5, 0 7" fill="#4f46e5" />
+            </marker>
+            <linearGradient id="gStage1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eef2ff" /><stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+            <linearGradient id="gStage2" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ecfdf5" /><stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+            <linearGradient id="gStage3" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#eff6ff" /><stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+            <linearGradient id="gStage4" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fffbeb" /><stop offset="100%" stop-color="#ffffff" />
+            </linearGradient>
+          </defs>
+
+          <!-- Stage 1 -->
+          <rect x="14" y="18" width="200" height="176" rx="14" fill="url(#gStage1)" stroke="#818cf8" stroke-width="2" />
+          <rect x="28" y="30" width="90" height="22" rx="11" fill="#4f46e5" />
+          <text x="73" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">STEP 1 · 제작/공유</text>
+          <text x="114" y="75" text-anchor="middle" fill="#0f1f3d" font-size="14" font-weight="900">아이스크림S 공유 허브</text>
+          <text x="114" y="99" text-anchor="middle" fill="#334155" font-size="11.5">• 교사 AI 제작 단일 HTML</text>
+          <text x="114" y="119" text-anchor="middle" fill="#334155" font-size="11.5">• 표준 10줄 연동 규격 탑재</text>
+          <text x="114" y="139" text-anchor="middle" fill="#334155" font-size="11.5">• 초·중·고 전 교과 공유</text>
+          <text x="114" y="168" text-anchor="middle" fill="#4338ca" font-size="11" font-weight="700">일회성 활동 → 생태계 자산</text>
+
+          <line x1="214" y1="106" x2="242" y2="106" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+          <!-- Stage 2 -->
+          <rect x="246" y="18" width="200" height="176" rx="14" fill="url(#gStage2)" stroke="#10b981" stroke-width="2" />
+          <rect x="260" y="30" width="98" height="22" rx="11" fill="#059669" />
+          <text x="309" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">STEP 2 · 수업/인증</text>
+          <text x="346" y="75" text-anchor="middle" fill="#0f1f3d" font-size="14" font-weight="900">하이클래스 · 학교 SSO</text>
+          <text x="346" y="99" text-anchor="middle" fill="#334155" font-size="11.5">• 학생 개별 계정 인증(SSO)</text>
+          <text x="346" y="119" text-anchor="middle" fill="#334155" font-size="11.5">• 대리 입력·기록 훼손 방지</text>
+          <text x="346" y="139" text-anchor="middle" fill="#334155" font-size="11.5">• 차시별 공개 &amp; 수업 모드</text>
+          <text x="346" y="168" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">1·2단계 힌트·문장 틀 자동 지원</text>
+
+          <line x1="446" y1="106" x2="474" y2="106" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+          <!-- Stage 3 -->
+          <rect x="478" y="18" width="200" height="176" rx="14" fill="url(#gStage3)" stroke="#3b82f6" stroke-width="2" />
+          <rect x="492" y="30" width="98" height="22" rx="11" fill="#2563eb" />
+          <text x="541" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">STEP 3 · 취합/누적</text>
+          <text x="578" y="75" text-anchor="middle" fill="#0f1f3d" font-size="14" font-weight="900">클라우드 학급 DB</text>
+          <text x="578" y="99" text-anchor="middle" fill="#334155" font-size="11.5">• 학급 30명 로그 실시간 수집</text>
+          <text x="578" y="119" text-anchor="middle" fill="#334155" font-size="11.5">• 학생별 학기 포트폴리오 누적</text>
+          <text x="578" y="139" text-anchor="middle" fill="#334155" font-size="11.5">• 미수행·건너뛴 단계 감지</text>
+          <text x="578" y="168" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700">비계 활용·오개념 수정 이력 저장</text>
+
+          <line x1="678" y1="106" x2="706" y2="106" stroke="#4f46e5" stroke-width="2.5" marker-end="url(#arrowBlue)" />
+
+          <!-- Stage 4 -->
+          <rect x="710" y="18" width="196" height="176" rx="14" fill="url(#gStage4)" stroke="#f59e0b" stroke-width="2" />
+          <rect x="724" y="30" width="98" height="22" rx="11" fill="#d97706" />
+          <text x="773" y="45" text-anchor="middle" fill="#fff" font-size="11" font-weight="800">STEP 4 · 평가/행정</text>
+          <text x="808" y="75" text-anchor="middle" fill="#0f1f3d" font-size="14" font-weight="900">issamGPT · NEIS 검수</text>
+          <text x="808" y="99" text-anchor="middle" fill="#334155" font-size="11.5">• 서술 원문 기반 세특 초안</text>
+          <text x="808" y="119" text-anchor="middle" fill="#334155" font-size="11.5">• 바이트·점수/금지어·유사도</text>
+          <text x="808" y="139" text-anchor="middle" fill="#334155" font-size="11.5">• 최성보 지도 기록지 PDF</text>
+          <text x="808" y="168" text-anchor="middle" fill="#b45309" font-size="11" font-weight="700">학급 일괄 검수표 · CSV 출력</text>
+
+          <!-- Bottom Protocol Bar -->
+          <rect x="14" y="212" width="892" height="50" rx="12" fill="#0f1f3d" />
+          <text x="460" y="233" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="800">표준 개방형 로그 프로토콜 (postMessage / JSON · LABLOG_UPDATE · LABLOG_SCAFFOLD)</text>
+          <text x="460" y="251" text-anchor="middle" fill="#cbd5e1" font-size="11">초등(교과학습발달상황) · 중등(과정중심 수행·세특) · 고등(고교학점제·최성보·NEIS) 동일 규격 확장</text>
+        </svg>
+      </div>
+
+      <div class="arch-compare-grid">
+        <div class="arch-compare-box">
+          <h4>🧪 현재 공모전 프로토타입 (즉시 체험 최적화)</h4>
+          <ul>
+            <li>심사위원 편의를 위해 <strong>무로그인·무서버(브라우저 localStorage)</strong>로 즉시 체험</li>
+            <li>과학 7종 전 단원 + 사회·SSI(<code>ssi.html</code>) 실구동 + 단일 HTML 실제 업로드 검증</li>
+            <li>수업 모드 전환, 차시별 공개, 최성보 지도 기록지 인쇄, 3중 검수·CSV 모두 실동작</li>
+          </ul>
+        </div>
+        <div class="arch-compare-box prod">
+          <h4>🚀 아이스크림 플랫폼 실서비스 보급 구조</h4>
+          <ul>
+            <li><strong>학생 개별 인증(SSO·하이클래스·접속 코드)</strong>으로 본인 포트폴리오에만 기록 저장</li>
+            <li><strong>클라우드 DB</strong>로 학급 30명 로그 자동 취합 및 타 교과 교사 웹앱 마켓플레이스 연동</li>
+            <li><strong>아이쌤지피티(issamGPT)</strong> API 직접 호출로 학생 서술 원문 기반 생기부 문장 고도화</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+        <button class="btn btn-soft" onclick="closeArchModal()">닫기</button>
+        <button class="btn btn-indigo" onclick="closeArchModal(); openCustomAppModal('upload');">📤 내 HTML 웹앱 연동해 보기 →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 실시간 체험 포트폴리오 -> 학급 명단에 새 학생으로 등록 모달 -->
   <div class="modal-backdrop" id="archiveModal" onclick="if(event.target===this) closeArchiveModal()">
     <div class="modal-box">
@@ -1461,7 +1783,8 @@
     const STORAGE_KEY_UNLOCKED = 'lablog_unlocked_modules_v1';
     const STORAGE_KEY_CUSTOM_MODS = 'lablog_custom_modules_v1';
     const STORAGE_KEY_CUSTOM_HTML_PREFIX = 'lablog_custom_html_';
-    const BUILTIN_MODULE_IDS = ['paradigm', 'unit', 'periodic', 'darwin', 'pasteur', 'prism', 'climate'];
+    const BUILTIN_SCIENCE_IDS = ['paradigm', 'unit', 'periodic', 'darwin', 'pasteur', 'prism', 'climate'];
+    const BUILTIN_MODULE_IDS = [...BUILTIN_SCIENCE_IDS, 'ssi-energy-transition'];
     const ALL_MODULE_IDS = [...BUILTIN_MODULE_IDS];
 
     // =========================================================
@@ -1523,6 +1846,17 @@
         title: '기후변화 데이터 분석 및 예측',
         desc: '1931~2020년 관측 데이터 복원·원인 분석 후 예산(160pt) 제약 속 MIT C-ROADS A/B안 스냅샷 비교와 최종 정책 결정서를 작성합니다.',
         logSpec: '평균·상승폭 산출 · 원인 분석 · 예산(160pt) A/B안 비교 · 정책 결정서·실천 원문'
+      },
+      {
+        id: 'ssi-energy-transition', icon: '🌿', shortLabel: '사회·SSI 에너지 전환', file: './ssi.html',
+        subject: '사회문제탐구 · SSI',
+        isCrossCurricular: true,
+        usesStandardSchema: true,
+        code: '사회-SSI', std: 'SSI-ENERGY-01',
+        stdDesc: '탄소중립과 에너지 전환 과정의 이해관계 갈등을 데이터 시뮬레이션으로 탐색하고, 형평성과 지속가능성을 고려한 사회적 합의안을 논증할 수 있다.',
+        title: '탄소중립과 에너지 정의: 우리 시 에너지 전환 딜레마',
+        desc: 'LabLog AI 제작 프롬프트로 구현한 범교과 실제 웹앱입니다. 3단계 POE 예측, 4대 지표 정책 시뮬레이터, 1·2단계 힌트·문장 틀 및 서술형 결론까지 실시간 연동됩니다.',
+        logSpec: 'POE 사전 예측 · 4대 정책 지표 합의 · 1·2단계 힌트/문장틀 비계 · SSI 서술 원문'
       }
     ];
 
@@ -1713,6 +2047,12 @@ window.parent.postMessage({
         { id: 'geo', label: '#지리적요인_연결', phrase: '도시화에 따른 열섬 현상과 북반구 중위도 대륙의 특성을 기온 상승 가속 요인과 타당하게 연결함.' },
         { id: 'abcomp', label: '#AB전략_스냅샷비교', phrase: '제한된 정책 예산(160pt) 안에서 서로 다른 두 시나리오(A안·B안)의 기온·폭염 트레이드오프를 비교해 최적 대안을 채택함.' },
         { id: 'sustain', label: '#기후적응_실천제언', phrase: '폭염·열대야 증가 지표를 토대로 학교 및 지역사회 차원의 기후 적응과 에너지 절감 실천 방안을 구체적으로 제시함.' }
+      ],
+      'ssi-energy-transition': [
+        { id: 'ssi_stake', label: '#이해관계_균형조율', phrase: '환경단체·취약계층·지역 주민의 상충된 입장을 파악하고 다차원 지표를 고려해 균형 잡힌 정책 대안을 설계함.' },
+        { id: 'ssi_tradeoff', label: '#정책트레이드오프_분석', phrase: '재생에너지 확대에 따른 전기요금 상승과 지역 수용성 저하를 시뮬레이션 자료로 분석하고 보완 변인을 도출함.' },
+        { id: 'ssi_justice', label: '#에너지정의_형평성', phrase: '탄소세 세수의 취약계층 바우처 환원과 지역 이익공유제를 연결해 정의로운 에너지 전환의 필요성을 논증함.' },
+        { id: 'ssi_poe', label: '#POE근거_서술', phrase: '사전 예측 가설과 정책 시뮬레이션 결과를 객관적으로 비교하며 사회적 합의 도출 과정을 논리적으로 서술함.' }
       ]
     };
 
@@ -1809,7 +2149,7 @@ window.parent.postMessage({
         if (!s.essayText || s.essayText.length < 15) missing.push('2단계(원인 분석)');
         if (!s.abCompared) missing.push('3단계(A/B안 비교)');
         if (!s.completed) missing.push('3단계(정책 결정서 제출)');
-      } else if (MODULE_MAP[modRec.moduleId] && MODULE_MAP[modRec.moduleId].isCustom) {
+      } else if (isStandardSchemaMod(MODULE_MAP[modRec.moduleId])) {
         if (!s.completed) missing.push('최종 서술 제출');
       }
       return missing;
@@ -2263,6 +2603,8 @@ window.parent.postMessage({
       centerSubTab: 'writing',
       batchReviewFilter: 'all',
       extModalTab: 'upload',
+      hubCategory: 'featured',
+      minAchieveScope: 'current',
       demoMode: true,
       unlockedModules: {},
       customModules: [],
@@ -2336,6 +2678,10 @@ window.parent.postMessage({
 
     function getAllModulesList() {
       return [...CURRICULUM_MODULES, ...appState.customModules];
+    }
+
+    function isStandardSchemaMod(mod) {
+      return Boolean(mod && (mod.isCustom || mod.usesStandardSchema));
     }
 
     function isModuleUnlocked(modId) {
@@ -2650,7 +2996,7 @@ window.parent.postMessage({
         if (!compactForIntegrated && s.essayRGB && lengthMode !== 'short') {
           parts.push(nominalizeStudentSentence(s.essayRGB, '라고 시각 원리와 연결해 설명함.'));
         }
-      } else if (MODULE_MAP[modId] && MODULE_MAP[modId].isCustom) {
+      } else if (isStandardSchemaMod(MODULE_MAP[modId])) {
         const modMeta = MODULE_MAP[modId];
         if (s.activitySummary) parts.push(s.activitySummary);
         else parts.push(`${modMeta.subject} '${modMeta.title}' 디지털 탐구 활동을 수행함.`);
@@ -2781,7 +3127,7 @@ window.parent.postMessage({
         lines.push(`  - 광학 퍼즐 완료: ${s.clearedCount || 0}/4단계 / Stage 2 단색광 POE 예측: ${s.s2Prediction ? (s.s2PredictionCorrect ? '적중' : '교정') : '미실시'}`);
         if (s.essayCrucis) lines.push(`  - 학생 서술(결정적 실험·반증): "${s.essayCrucis}"`);
         if (s.essayRGB) lines.push(`  - 학생 서술(연속 스펙트럼 vs RGB): "${s.essayRGB}"`);
-      } else if (mod && mod.isCustom) {
+      } else if (isStandardSchemaMod(mod)) {
         lines.push(`  - 교과/연동 유형: ${mod.subject} (교사 제작 AI 웹앱 표준 규격 연동)`);
         if (s.activitySummary) lines.push(`  - 수행 요약: ${s.activitySummary}`);
         if (s.essay1) lines.push(`  - 학생 서술 1: "${s.essay1}"`);
@@ -2826,7 +3172,7 @@ window.parent.postMessage({
 
       const subjList = [...new Set(targetIds.map(id => {
         const m = MODULE_MAP[id];
-        return (m && m.isCustom) ? (m.subject || '범교과') : '과학탐구실험 1';
+        return isStandardSchemaMod(m) ? (m.subject || '범교과') : '과학탐구실험 1';
       }))];
       const teacherRole = subjList.length === 1
         ? (subjList[0] === '과학탐구실험 1' ? '고등학교 과학교사' : `고등학교 ${subjList[0]} 담당 교사`)
@@ -3049,6 +3395,11 @@ ${evidenceBlocks}
     // =========================================================
     // 10. UI 렌더링 (허브 · 탐구실 · 학생별 통합 교사 대시보드)
     // =========================================================
+    window.setHubCategory = function(cat) {
+      appState.hubCategory = ['featured', 'science', 'cross', 'all'].includes(cat) ? cat : 'featured';
+      renderHubModules();
+    };
+
     function renderHubModules() {
       const allMods = getAllModulesList();
       const openCnt = allMods.filter(m => isModuleUnlocked(m.id)).length;
@@ -3057,15 +3408,61 @@ ${evidenceBlocks}
       if (openEl) openEl.innerText = openCnt;
       if (totEl) totEl.innerText = allMods.length;
 
-      const cardsHtml = allMods.map(m => {
+      const crossMods = allMods.filter(m => m.isCrossCurricular || m.isCustom);
+      const scienceMods = allMods.filter(m => !m.isCrossCurricular && !m.isCustom);
+      const crossCntEl = document.getElementById('hubCrossCount');
+      const allCntEl = document.getElementById('hubAllCount');
+      if (crossCntEl) crossCntEl.innerText = crossMods.length;
+      if (allCntEl) allCntEl.innerText = allMods.length;
+
+      const cat = appState.hubCategory || 'featured';
+      const tabMap = { featured: 'hubTabFeatured', science: 'hubTabScience', cross: 'hubTabCross', all: 'hubTabAll' };
+      Object.entries(tabMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', cat === k);
+      });
+      const noteMap = {
+        featured: '과학 대표 2종 + 사회·SSI 실제 웹앱 + 내 HTML 업로드 카드를 첫 화면에서 한눈에 체험합니다.',
+        science: '2022 개정 고교 「과학탐구실험 1」 전 단원(7종) 레퍼런스 패키지를 한 학기 포트폴리오로 누적합니다.',
+        cross: '사회·SSI 실제 웹앱과 교사가 업로드·연결한 타 교과 AI 웹앱을 모아 봅니다.',
+        all: `과학 7종과 범교과·업로드 웹앱 총 ${allMods.length}종을 모두 표시합니다.`
+      };
+      const noteEl = document.getElementById('hubCatNote');
+      if (noteEl) noteEl.innerText = noteMap[cat] || '';
+
+      let displayMods = allMods;
+      let includeAddCard = true;
+      if (cat === 'featured') {
+        const featuredIds = ['climate', 'pasteur', 'ssi-energy-transition'];
+        displayMods = featuredIds.map(id => MODULE_MAP[id]).filter(Boolean);
+        includeAddCard = true;
+      } else if (cat === 'science') {
+        displayMods = scienceMods;
+        includeAddCard = false;
+      } else if (cat === 'cross') {
+        displayMods = crossMods;
+        includeAddCard = true;
+      }
+
+      const cardsHtml = displayMods.map(m => {
         const unlocked = isModuleUnlocked(m.id);
-        const cardCls = `module-card${!unlocked ? ' is-locked' : ''}${m.isCustom ? ' is-custom' : ''}`;
         const isRealCustom = m.isCustom && (m.sourceType === 'html' || m.sourceType === 'url');
-        const finalCardCls = isRealCustom && unlocked ? 'module-card is-custom-live' : cardCls;
+        const finalCardCls = !unlocked
+          ? 'module-card is-locked'
+          : isRealCustom
+          ? 'module-card is-custom-live'
+          : m.isCrossCurricular
+          ? 'module-card is-cross-ref'
+          : m.isCustom
+          ? 'module-card is-custom'
+          : 'module-card';
+
         const statusHtml = !unlocked
           ? '<span class="status-chip locked">🔒 공개 대기 (차시 잠금)</span>'
           : isRealCustom
           ? `<span class="status-chip live-custom">🟢 ${m.sourceType === 'html' ? 'HTML 실제 실행' : 'URL 실제 연결'}</span>`
+          : m.isCrossCurricular
+          ? '<span class="status-chip cross-ref">🌿 범교과 실제 구동 (AI 제작)</span>'
           : m.isCustom
           ? `<span class="status-chip custom">✨ ${escapeHtml(m.subject)} 샘플 시뮬</span>`
           : '<span class="status-chip">⚡ 실시간 포트폴리오 연동</span>';
@@ -3080,6 +3477,15 @@ ${evidenceBlocks}
             </button>
             <button class="btn btn-soft" style="padding:10px 9px; font-size:0.78rem; color:#be123c;" onclick="removeCustomModule('${escapeHtml(m.id)}')" title="이 확장 웹앱을 제거합니다">
               ✕
+            </button>
+          `
+          : m.isCrossCurricular
+          ? `
+            <button class="btn ${unlocked ? 'btn-emerald' : 'btn-soft'} btn-main" onclick="launchStudentModule('${m.id}')">
+              ${unlocked ? '🌿 사회·SSI 실제 실행' : '🔒 공개 대기 중'}
+            </button>
+            <button class="btn btn-soft" style="padding:10px 11px; font-size:0.78rem;" onclick="openCustomModuleInDashboard('${m.id}')">
+              세특
             </button>
           `
           : m.isCustom
@@ -3114,8 +3520,8 @@ ${evidenceBlocks}
         `;
       }).join('');
 
-      const addCardHtml = `
-        <div class="module-card-add" onclick="openCustomAppModal()" role="button" tabindex="0" aria-label="내 AI 웹앱 연동하기">
+      const addCardHtml = includeAddCard ? `
+        <div class="module-card-add" onclick="openCustomAppModal('upload')" role="button" tabindex="0" aria-label="내 AI 웹앱 연동하기">
           <div>
             <div class="card-top" style="margin-bottom:10px;">
               <div class="add-icon-badge">➕</div>
@@ -3135,7 +3541,7 @@ ${evidenceBlocks}
             </button>
           </div>
         </div>
-      `;
+      ` : '';
 
       document.getElementById('moduleGrid').innerHTML = cardsHtml + addCardHtml;
     }
@@ -3147,7 +3553,7 @@ ${evidenceBlocks}
         const unlocked = isModuleUnlocked(m.id);
         const doneMark = liveRealIds.includes(m.id) ? ' ✔' : '';
         const lockPrefix = unlocked ? '' : '🔒 ';
-        const cls = `mod-pill${appState.activeStudentModule === m.id ? ' active' : ''}${!unlocked ? ' locked' : ''}${m.isCustom ? ' custom-pill' : ''}`;
+        const cls = `mod-pill${appState.activeStudentModule === m.id ? ' active' : ''}${!unlocked ? ' locked' : ''}${m.isCustom ? ' custom-pill' : m.isCrossCurricular ? ' cross-pill' : ''}`;
         return `
           <button class="${cls}" data-mod="${m.id}" onclick="launchStudentModule('${m.id}')" title="${unlocked ? m.title : '교사가 아직 공개하지 않은 차시입니다'}">
             ${lockPrefix}${m.icon} ${m.shortLabel}${doneMark}
@@ -3217,12 +3623,12 @@ ${evidenceBlocks}
       if (scBtnEl) scBtnEl.classList.toggle('active', appState.scaffoldOnlyFilter);
 
       const customStuCnt = appState.students.filter(stu =>
-        getRealModuleIds(stu).some(id => MODULE_MAP[id] && MODULE_MAP[id].isCustom)
+        getRealModuleIds(stu).some(id => isStandardSchemaMod(MODULE_MAP[id]))
       ).length;
       const cfBar = document.getElementById('customFilterBar');
       const cfCnt = document.getElementById('customFilterCount');
       const cfBtn = document.getElementById('btnCustomFilter');
-      if (cfBar) cfBar.style.display = appState.customModules.length > 0 ? 'block' : 'none';
+      if (cfBar) cfBar.style.display = (appState.customModules.length > 0 || customStuCnt > 0) ? 'block' : 'none';
       if (cfCnt) cfCnt.innerText = customStuCnt;
       if (cfBtn) cfBtn.classList.toggle('active', appState.moduleFilter === 'custom');
 
@@ -3230,7 +3636,7 @@ ${evidenceBlocks}
         const modOk = appState.moduleFilter === 'all'
           ? true
           : appState.moduleFilter === 'custom'
-          ? getRealModuleIds(stu).some(id => MODULE_MAP[id] && MODULE_MAP[id].isCustom)
+          ? getRealModuleIds(stu).some(id => isStandardSchemaMod(MODULE_MAP[id]))
           : Boolean(stu.modules && stu.modules[appState.moduleFilter]);
         const scafOk = !appState.scaffoldOnlyFilter || getStudentScaffoldTotals(stu).needsSupport;
         return modOk && scafOk;
@@ -3261,7 +3667,7 @@ ${evidenceBlocks}
           const m = MODULE_MAP[id];
           if (!m) return '';
           const done = stu.modules[id] && stu.modules[id].summary && stu.modules[id].summary.completed;
-          const cls = m.isCustom ? 'stu-mod-chip custom' : `stu-mod-chip ${done ? 'done' : ''}`;
+          const cls = m.isCustom ? 'stu-mod-chip custom' : m.isCrossCurricular ? 'stu-mod-chip cross' : `stu-mod-chip ${done ? 'done' : ''}`;
           return `<span class="${cls}">${m.icon} ${m.code}</span>`;
         }).join('') + (scaf.total > 0
           ? `<span class="stu-scaf-pill ${scaf.needsSupport ? 'support' : ''}" title="오답 힌트 ${scaf.errHintCount}회 · 작성 힌트 ${scaf.essayHintCount}회 · 문장 틀 ${scaf.starterInsertCount}회">🪜 ${scaf.needsSupport ? '최성보 비계' : '비계'} ${scaf.total}회</span>`
@@ -3326,17 +3732,18 @@ ${evidenceBlocks}
       const scTotal = getModScaffoldTotal(modRec);
       const isSupport = scTotal >= 3 || (sc.errHintMaxLevel || 0) >= 2 || stu.level === '하';
       scBar.className = `scaffold-summary-bar${isSupport ? ' has-support' : ''}`;
+      const maBtnHtml = `<button type="button" class="scaf-report-btn" onclick="openMinAchieveModal('current')">📄 최성보 기록지</button>`;
       if (modRec.isPlaceholder && scTotal === 0) {
-        scBar.innerHTML = `<span><strong>🪜 개별 비계(최성보) 트래킹 대기:</strong> 오답 힌트·작성 힌트·문장 시작 틀 사용 횟수가 자동 집계됩니다.</span><span class="scaffold-status-chip">대기중</span>`;
+        scBar.innerHTML = `<span><strong>🪜 개별 비계(최성보) 트래킹 대기:</strong> 오답 힌트·작성 힌트·문장 시작 틀 사용 횟수가 자동 집계됩니다.</span><span class="scaf-bar-right"><span class="scaffold-status-chip">대기중</span>${maBtnHtml}</span>`;
       } else if (scTotal > 0) {
         scBar.innerHTML = `
           <span><strong>🪜 개별 비계 활용 (${mod.code}):</strong> 오답 힌트 <strong>${sc.errHintCount || 0}회</strong>${sc.errHintMaxLevel ? `(최대 ${sc.errHintMaxLevel}단계)` : ''} · 작성 힌트 <strong>${sc.essayHintCount || 0}회</strong> · 문장 시작 틀 <strong>${sc.starterInsertCount || 0}회</strong></span>
-          <span class="scaffold-status-chip ${isSupport ? 'support' : 'used'}">${isSupport ? '🎯 최성보 비계 지원' : '비계 활용 완료'}</span>
+          <span class="scaf-bar-right"><span class="scaffold-status-chip ${isSupport ? 'support' : 'used'}">${isSupport ? '🎯 최성보 비계 지원' : '비계 활용 완료'}</span>${maBtnHtml}</span>
         `;
       } else {
         scBar.innerHTML = `
           <span><strong>🪜 개별 비계 활용 (${mod.code}):</strong> 0회 (힌트·문장 시작 틀 도움 없이 자율 탐구 수행)</span>
-          <span class="scaffold-status-chip auto">자율 수행</span>
+          <span class="scaf-bar-right"><span class="scaffold-status-chip auto">자율 수행</span>${maBtnHtml}</span>
         `;
       }
 
@@ -3450,7 +3857,7 @@ ${evidenceBlocks}
         w2Title.innerHTML = '<span>📱 5단계: 연속 스펙트럼 vs 스마트폰 RGB · 원뿔세포</span>';
         w2Text.innerText = s.essayRGB ? `“${s.essayRGB}”` : '아직 RGB 비교 논증이 제출되지 않았습니다.';
         renderKwPills(w2Kw, (s.clearedCount || 0) >= 4 ? ['단색광_불변성', '초점재합성', 'RGB_원뿔세포'] : [], true);
-      } else if (mod && mod.isCustom) {
+      } else if (isStandardSchemaMod(mod)) {
         const cm = Array.isArray(s.customMetrics) && s.customMetrics.length > 0 ? s.customMetrics : [
           { label: '교과 · 수행 점수', val: `${mod.subject} · ${s.score || 0}점` },
           { label: '연동 규격', val: 'LabLog 표준 postMessage · JSON' },
@@ -3747,7 +4154,7 @@ ${evidenceBlocks}
       appState.moduleFilter = filter;
       document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === filter));
       if (filter === 'custom') {
-        const findCustomId = (s) => getRealModuleIds(s).find(id => MODULE_MAP[id] && MODULE_MAP[id].isCustom);
+        const findCustomId = (s) => getRealModuleIds(s).find(id => isStandardSchemaMod(MODULE_MAP[id]));
         const cur = appState.students.find(s => s.id === appState.selectedStudentId);
         const curCid = cur ? findCustomId(cur) : null;
         if (cur && curCid) {
@@ -3937,7 +4344,7 @@ ${evidenceBlocks}
               const m = MODULE_MAP[id];
               if (!m) return '';
               const done = r.stu.modules[id] && r.stu.modules[id].summary && r.stu.modules[id].summary.completed;
-              const cls = m.isCustom ? 'stu-mod-chip custom' : `stu-mod-chip ${done ? 'done' : ''}`;
+              const cls = m.isCustom ? 'stu-mod-chip custom' : m.isCrossCurricular ? 'stu-mod-chip cross' : `stu-mod-chip ${done ? 'done' : ''}`;
               return `<span class="${cls}" title="${m.title}">${m.icon} ${m.code}</span>`;
             }).join('')}</div><div class="review-mod-sub">${r.realIds.length}단원 · 평균 ${r.avgSc}점</div>`
           : '<span style="color:#94a3b8; font-size:0.76rem;">대기중 (미수행)</span>';
@@ -4427,7 +4834,7 @@ ${evidenceBlocks}
         liveStu.activeModuleId = modId;
       } else {
         const m = MODULE_MAP[modId];
-        if (m && m.isCustom && (m.sourceType === 'html' || m.sourceType === 'url')) {
+        if (m && ((m.isCustom && (m.sourceType === 'html' || m.sourceType === 'url')) || m.isCrossCurricular)) {
           showToast('아직 이 웹앱에서 제출된 로그가 없습니다. 먼저 [웹앱 실제 실행] 후 제출해 보세요!', false);
         }
       }
@@ -4490,6 +4897,243 @@ ${evidenceBlocks}
       navigator.clipboard.writeText(el.value).then(() => {
         showToast('AI 웹앱 제작용 프롬프트가 복사되었습니다.', false);
       }).catch(() => { el.select(); document.execCommand('copy'); showToast('AI 제작 프롬프트가 복사되었습니다.', false); });
+    };
+
+    // =========================================================
+    // 11-4. 2회차 고도화 핸들러 (ssi.html 내려받기 · 최성보 지도 기록지 · 실서비스 연계 구조도)
+    // =========================================================
+    window.downloadSampleSsiHtml = function() {
+      fetch('./ssi.html')
+        .then(res => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then(html => {
+          const blob = new Blob([html], { type: 'text/html;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'ssi.html';
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('📥 테스트용 사회·SSI 웹앱(ssi.html)이 내려받아졌습니다. 위 점선 영역에 올려 업로드 연동을 바로 테스트해 보세요!', false);
+        })
+        .catch(() => {
+          const a = document.createElement('a');
+          a.href = './ssi.html';
+          a.download = 'ssi.html';
+          a.click();
+          showToast('📥 ssi.html 다운로드를 요청했습니다. 같은 폴더에 ssi.html이 있는지 확인해 주세요.', false);
+        });
+    };
+
+    window.openArchModal = function() {
+      document.getElementById('archModal').classList.add('open');
+    };
+    window.closeArchModal = function() {
+      document.getElementById('archModal').classList.remove('open');
+    };
+
+    function getMinAchieveTargetStudents() {
+      if (appState.minAchieveScope === 'supportAll') {
+        const list = appState.students.filter(stu => getStudentScaffoldTotals(stu).needsSupport);
+        return list.length > 0 ? list : [appState.students.find(s => s.id === appState.selectedStudentId) || appState.students[0]].filter(Boolean);
+      }
+      const cur = appState.students.find(s => s.id === appState.selectedStudentId) || appState.students[0];
+      return cur ? [cur] : [];
+    }
+
+    function buildDefaultMinAchieveOpinion(stu) {
+      const scaf = getStudentScaffoldTotals(stu);
+      const realIds = getRealModuleIds(stu);
+      const completedCnt = realIds.filter(id => stu.modules[id] && stu.modules[id].summary && stu.modules[id].summary.completed).length;
+      if (realIds.length === 0) {
+        return '가상 탐구 모듈 수행 전 단계로, 차시 진입 시 단계별 오답 힌트와 문장 시작 틀(비계)을 안내하여 기초 성취수준 도달을 예방적으로 지원할 예정임.';
+      }
+      if (scaf.total > 0) {
+        return `총 ${realIds.length}개 단원 탐구 과정에서 오답 힌트(${scaf.errHintCount}회, 최대 ${Math.max(1, scaf.errHintMaxLevel)}단계), 작성 힌트(${scaf.essayHintCount}회), 문장 시작 틀(${scaf.starterInsertCount}회) 등 개별 비계를 단계적으로 활용하여 오개념을 스스로 교정하고 ${completedCnt}개 단원의 최소 성취수준 과제를 완수함.`;
+      }
+      return `총 ${realIds.length}개 단원의 탐구 및 서술형 논증 과제를 별도의 힌트·비계 도움 없이 자기주도적으로 수행하여 성취기준에 안정적으로 도달함.`;
+    }
+
+    function buildMinAchievePaperHtml(stu) {
+      const realIds = getRealModuleIds(stu);
+      const scaf = getStudentScaffoldTotals(stu);
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const subjSet = [...new Set((realIds.length > 0 ? realIds : [stu.activeModuleId]).map(id => {
+        const m = MODULE_MAP[id];
+        return isStandardSchemaMod(m) ? (m.subject || '범교과') : '과학탐구실험 1';
+      }))];
+
+      const unitRows = realIds.length > 0 ? realIds.map(id => {
+        const m = MODULE_MAP[id];
+        const rec = stu.modules[id];
+        const sc = rec.scaffoldStats || {};
+        const done = rec.summary && rec.summary.completed;
+        const missing = getIncompleteStages(rec);
+        const statusLabel = done && missing.length === 0 ? '성취 도달 (완료)' : done ? '완료 (일부 보완 권장)' : '진행 중';
+        return `
+          <tr>
+            <td><strong>${escapeHtml(m.code)}</strong> ${escapeHtml(m.title)}</td>
+            <td style="font-family:Consolas,monospace; font-size:0.74rem;">${escapeHtml(m.std)}</td>
+            <td>오답 힌트 ${sc.errHintCount || 0}회${sc.errHintMaxLevel ? `(${sc.errHintMaxLevel}단계)` : ''} · 작성 힌트 ${sc.essayHintCount || 0}회 · 문장 틀 ${sc.starterInsertCount || 0}회</td>
+            <td style="font-weight:800; color:${done ? '#047857' : '#b45309'};">${statusLabel}</td>
+          </tr>
+        `;
+      }).join('') : '<tr><td colspan="4" style="text-align:center; color:#64748b; padding:14px;">아직 완료된 탐구 단원이 없습니다.</td></tr>';
+
+      const writingSnippets = realIds.map(id => {
+        const txt = getModuleWritingText(stu.modules[id]);
+        return txt ? `<li>${escapeHtml(txt.length > 180 ? txt.slice(0, 180) + '…' : txt)}</li>` : '';
+      }).filter(Boolean).join('');
+
+      const errLogs = realIds.flatMap(id => {
+        const m = MODULE_MAP[id];
+        return (stu.modules[id].logs || [])
+          .filter(l => ['오류수정', '힌트열람', '문장틀활용', '서술가이드', '가설기각', '탐구완료', '목표달성'].includes(l.category))
+          .slice(0, 3)
+          .map(l => `<li>[${escapeHtml(m.code)} · ${escapeHtml(l.category)}] ${escapeHtml(l.message)}</li>`);
+      }).slice(0, 6).join('');
+
+      const opinionVal = stu.minAchieveOpinion || buildDefaultMinAchieveOpinion(stu);
+
+      return `
+        <div class="min-ach-paper" data-ma-stuid="${escapeHtml(stu.id)}">
+          <div class="min-ach-doc-head">
+            <h4>최소 성취수준 보장 지도(예방·보충) 개별 활동 기록지</h4>
+            <span>LabLog 디지털 탐구·개별 비계 자동 취합 증빙 서식 · 출력일 ${todayStr}</span>
+          </div>
+
+          <table class="min-ach-info-grid">
+            <tr>
+              <th>학번 · 성명</th><td>${escapeHtml(stu.num)} / ${escapeHtml(stu.name)}</td>
+              <th>적용 교과</th><td>${escapeHtml(subjSet.join(', '))}</td>
+            </tr>
+            <tr>
+              <th>지도 유형</th><td>${scaf.needsSupport ? '<strong>예방·보충 개별 비계 지원 대상</strong>' : scaf.total > 0 ? '예방적 개별 비계 활용' : '자율 수행 (성취 도달)'}</td>
+              <th>비계 누적 합계</th><td>총 <strong>${scaf.total}회</strong> (오답 힌트 ${scaf.errHintCount} · 작성 힌트 ${scaf.essayHintCount} · 문장 틀 ${scaf.starterInsertCount})</td>
+            </tr>
+            <tr>
+              <th>학교 / 담당교사</th><td colspan="3">소속: ______________ 고등학교 &nbsp;&nbsp;|&nbsp;&nbsp; 담당교사: ______________ (서명)</td>
+            </tr>
+          </table>
+
+          <div class="min-ach-subhead">1. 단원별 탐구 수행 및 개별 비계(힌트·문장 시작 틀) 지원 현황</div>
+          <div class="review-table-wrap" style="margin-bottom:10px;">
+            <table class="review-table">
+              <thead>
+                <tr><th>수행 단원</th><th>성취기준</th><th>개별 비계 활용 이력</th><th>성취 도달 판정</th></tr>
+              </thead>
+              <tbody>${unitRows}</tbody>
+            </table>
+          </div>
+
+          <div class="min-ach-subhead">2. 오개념 수정 · 비계 활용 과정 및 학생 서술 원문 근거</div>
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:10px 14px; font-size:0.78rem; line-height:1.55; margin-bottom:10px;">
+            <div style="font-weight:800; color:#0f1f3d; margin-bottom:4px;">• 과정 로그 발췌</div>
+            <ul style="margin:0 0 8px; padding-left:18px;">${errLogs || '<li>수집된 과정 로그가 표시됩니다.</li>'}</ul>
+            <div style="font-weight:800; color:#0f1f3d; margin-bottom:4px;">• 학생 직접 서술 원문</div>
+            <ul style="margin:0; padding-left:18px;">${writingSnippets || '<li>제출된 서술 원문이 표시됩니다.</li>'}</ul>
+          </div>
+
+          <div class="min-ach-subhead">3. 교사 종합 지도 소견 (인쇄 전 직접 수정 가능)</div>
+          <textarea class="min-ach-opinion" data-opinion-stuid="${escapeHtml(stu.id)}" oninput="updateMinAchieveOpinion('${escapeHtml(stu.id)}', this.value)">${escapeHtml(opinionVal)}</textarea>
+        </div>
+      `;
+    }
+
+    window.updateMinAchieveOpinion = function(stuId, val) {
+      const stu = appState.students.find(s => s.id === stuId);
+      if (stu) {
+        stu.minAchieveOpinion = val;
+        saveStudentsToBrowser();
+      }
+    };
+
+    function renderMinAchieveModal() {
+      const supportCnt = appState.students.filter(stu => getStudentScaffoldTotals(stu).needsSupport).length;
+      const cntEl = document.getElementById('maSupportCnt');
+      if (cntEl) cntEl.innerText = supportCnt;
+      document.getElementById('maScopeCurrent').classList.toggle('active', appState.minAchieveScope === 'current');
+      document.getElementById('maScopeSupport').classList.toggle('active', appState.minAchieveScope === 'supportAll');
+
+      const targets = getMinAchieveTargetStudents();
+      document.getElementById('minAchievePreviewWrap').innerHTML = targets.map(stu => buildMinAchievePaperHtml(stu)).join('');
+    }
+
+    window.setMinAchieveScope = function(scope) {
+      appState.minAchieveScope = scope === 'supportAll' ? 'supportAll' : 'current';
+      renderMinAchieveModal();
+    };
+
+    window.openMinAchieveModal = function(scope = 'current') {
+      appState.minAchieveScope = scope === 'supportAll' ? 'supportAll' : 'current';
+      renderMinAchieveModal();
+      document.getElementById('minAchieveModal').classList.add('open');
+    };
+    window.closeMinAchieveModal = function() {
+      document.getElementById('minAchieveModal').classList.remove('open');
+    };
+
+    window.copyMinAchieveText = function() {
+      const targets = getMinAchieveTargetStudents();
+      const lines = targets.map(stu => {
+        const scaf = getStudentScaffoldTotals(stu);
+        const realIds = getRealModuleIds(stu);
+        const opinion = stu.minAchieveOpinion || buildDefaultMinAchieveOpinion(stu);
+        return [
+          '[최소 성취수준 보장 지도 개별 활동 기록지]',
+          `- 학번/성명: ${stu.num} / ${stu.name}`,
+          `- 수행 단원(${realIds.length}개): ${realIds.map(id => MODULE_MAP[id].shortLabel).join(', ') || '없음'}`,
+          `- 개별 비계 누적: 총 ${scaf.total}회 (오답 힌트 ${scaf.errHintCount}회/최대 ${scaf.errHintMaxLevel}단계, 작성 힌트 ${scaf.essayHintCount}회, 문장 틀 ${scaf.starterInsertCount}회)`,
+          `- 교사 지도 소견: ${opinion}`
+        ].join('\n');
+      }).join('\n\n----------------------------------------\n\n');
+      navigator.clipboard.writeText(lines).then(() => {
+        showToast('최소 성취수준 보장 지도 기록지 텍스트가 복사되었습니다.', false);
+      }).catch(() => {
+        showToast('클립보드 복사에 실패했습니다. [A4 인쇄 / PDF 저장]을 이용해 주세요.', false);
+      });
+    };
+
+    window.printMinAchieveReport = function() {
+      const targets = getMinAchieveTargetStudents();
+      const pagesHtml = targets.map(stu => {
+        const paper = buildMinAchievePaperHtml(stu);
+        const opinionText = escapeHtml(stu.minAchieveOpinion || buildDefaultMinAchieveOpinion(stu)).replace(/\n/g, '<br />');
+        return paper.replace(/<textarea class="min-ach-opinion"[\s\S]*?<\/textarea>/, `<div class="print-opinion">${opinionText}</div>`);
+      }).join('<div class="page-break"></div>');
+
+      const win = window.open('', '_blank', 'width=920,height=780');
+      if (!win) {
+        showToast('브라우저 팝업이 차단되어 인쇄 창을 열 수 없습니다. 팝업을 허용하거나 [텍스트 복사]를 이용해 주세요.', false);
+        return;
+      }
+      win.document.open();
+      win.document.write(`<!DOCTYPE html>
+<html lang="ko"><head><meta charset="UTF-8" /><title>최소 성취수준 보장 지도 개별 활동 기록지</title>
+<style>
+  @page { size: A4; margin: 14mm; }
+  body { font-family: 'Malgun Gothic', 'Noto Sans KR', sans-serif; color: #0f172a; margin: 0; padding: 16px; background: #fff; }
+  .min-ach-paper { border: 1.5px solid #334155; padding: 18px 20px; border-radius: 6px; margin-bottom: 18px; }
+  .min-ach-doc-head { text-align: center; border-bottom: 2px solid #0f1f3d; padding-bottom: 10px; margin-bottom: 14px; }
+  .min-ach-doc-head h4 { margin: 0 0 4px; font-size: 18px; color: #0f1f3d; }
+  .min-ach-doc-head span { font-size: 12px; color: #475569; }
+  .min-ach-info-grid, .review-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-bottom: 12px; }
+  .min-ach-info-grid th, .min-ach-info-grid td, .review-table th, .review-table td { border: 1px solid #94a3b8; padding: 6px 8px; text-align: left; }
+  .min-ach-info-grid th, .review-table th { background: #f1f5f9; font-weight: 700; }
+  .min-ach-subhead { font-size: 13.5px; font-weight: 800; margin: 12px 0 6px; color: #0f1f3d; }
+  .print-opinion { border: 1px solid #94a3b8; border-radius: 6px; padding: 10px 12px; font-size: 13px; line-height: 1.65; min-height: 64px; background: #fcfdff; }
+  .page-break { page-break-after: always; }
+  @media print { body { padding: 0; } .no-print { display: none; } }
+</style></head><body>
+<div class="no-print" style="margin-bottom:14px; text-align:right;">
+  <button onclick="window.print()" style="padding:8px 16px; background:#2563eb; color:#fff; border:none; border-radius:8px; font-weight:700; cursor:pointer;">🖨️ 인쇄 / PDF로 저장</button>
+</div>
+${pagesHtml}
+</body></html>`);
+      win.document.close();
+      setTimeout(() => { try { win.focus(); win.print(); } catch (e) {} }, 250);
     };
 
     window.openAiPromptModal = function() {
@@ -4813,7 +5457,7 @@ ${evidenceBlocks}
 
       let nextSummary = payload.summary ? { ...payload.summary } : {};
       let derivedScaf = null;
-      if (mod && mod.isCustom) {
+      if (isStandardSchemaMod(mod)) {
         const essay1Val = nextSummary.essay1 || nextSummary.essayText || nextSummary.essay || '';
         if (essay1Val && !nextSummary.essay1) nextSummary.essay1 = essay1Val;
         const kwList = Array.isArray(nextSummary.matchedKeywords) ? nextSummary.matchedKeywords : [];
@@ -4828,7 +5472,7 @@ ${evidenceBlocks}
           const totalScaf = derivedScaf.errHintCount + derivedScaf.essayHintCount + derivedScaf.starterInsertCount;
           nextSummary.customMetrics = [
             { label: '교과 · 수행 점수', val: `${mod.subject} · ${nextSummary.score || 0}점` },
-            { label: '연동 방식', val: mod.sourceType === 'html' ? '실제 업로드 HTML 연동' : mod.sourceType === 'url' ? '외부 URL 실시간 연동' : 'LabLog 표준 JSON' },
+            { label: '연동 방식', val: mod.sourceType === 'html' ? '실제 업로드 HTML 연동' : mod.sourceType === 'url' ? '외부 URL 실시간 연동' : mod.isCrossCurricular ? '범교과 실구동 웹앱 (ssi.html)' : 'LabLog 표준 JSON' },
             { label: '핵심 키워드 / 로그', val: `키워드 ${kwList.length}개 · 로그 ${incomingLogs.length}건` },
             { label: '비계 활용(자동 감지)', val: totalScaf > 0 ? `총 ${totalScaf}회 (최대 ${Math.max(1, derivedScaf.errHintMaxLevel)}단계)` : '자율 수행 (0회)' }
           ];
@@ -4858,7 +5502,7 @@ ${evidenceBlocks}
           lastAction: derivedScaf.lastAction || (prevScaf && prevScaf.lastAction) || ''
         } : (prevScaf || undefined);
         const isPh = isInitPingOnly && !payload.isFinalSubmit;
-        const autoTagIds = (mod && mod.isCustom)
+        const autoTagIds = isStandardSchemaMod(mod)
           ? (OBS_TAGS_BY_MODULE[targetModId] || []).slice(0, 2).map(t => t.id)
           : getAutoTagsForRecord(targetModId, nextSummary);
         liveStu.modules[targetModId] = makeModRec(targetModId, {
@@ -4882,7 +5526,7 @@ ${evidenceBlocks}
             lastAction: derivedScaf.lastAction || cur.lastAction || ''
           };
         }
-        if (!(mod && mod.isCustom)) {
+        if (!isStandardSchemaMod(mod)) {
           const earned = getAutoTagsForRecord(targetModId, existingMod.summary);
           earned.forEach(t => {
             if (!existingMod.selectedTags.includes(t)) existingMod.selectedTags.push(t);
