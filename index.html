@@ -2998,11 +2998,21 @@ window.parent.postMessage({
       return getStudentModuleIds(stu).filter(id => !stu.modules[id].isPlaceholder);
     }
 
+    function isSmallScaleModuleRecord(modId, rec) {
+      const s = (rec && rec.summary) || {};
+      if (s.isSmallScaleScore) return true;
+      const sc = Number(s.score || 0);
+      const m = MODULE_MAP[modId];
+      return Boolean(m && m.isCustom && sc > 0 && sc <= 10);
+    }
+
     function getStudentAvgScore(stu) {
       const ids = getRealModuleIds(stu);
-      if (ids.length === 0) return 0;
-      const sum = ids.reduce((acc, id) => acc + Number((stu.modules[id].summary && stu.modules[id].summary.score) || 0), 0);
-      return Math.round(sum / ids.length);
+      if (ids.length === 0) return null;
+      const validIds = ids.filter(id => !isSmallScaleModuleRecord(id, stu.modules[id]));
+      if (validIds.length === 0) return null;
+      const sum = validIds.reduce((acc, id) => acc + Number((stu.modules[id].summary && stu.modules[id].summary.score) || 0), 0);
+      return Math.round(sum / validIds.length);
     }
 
     function getActiveSeotukText(stu) {
@@ -3813,7 +3823,7 @@ ${evidenceBlocks}
           <div class="student-item ${stu.isLive ? 'live-card' : ''} ${isSelected ? 'active' : ''}" onclick="selectStudent('${stu.id}')">
             <div class="stu-row1">
               <span class="stu-name">${stu.name}</span>
-              <span class="stu-score">${realIds.length > 0 ? `평균 ${avgScore}점` : '대기중'}</span>
+              <span class="stu-score">${realIds.length === 0 ? '대기중' : avgScore != null ? `평균 ${avgScore}점` : '자체점검 완료'}</span>
             </div>
             <div class="stu-row2">
               <span>${stu.num} · ${realIds.length}개 단원 수행</span>
@@ -3890,10 +3900,13 @@ ${evidenceBlocks}
           const m = MODULE_MAP[id];
           const rec = stu.modules[id];
           const sc = (rec.summary && rec.summary.score) || 0;
+          const tabLabel = m.isCustom ? m.shortLabel : `${m.code} ${m.shortLabel.split(' ').slice(1).join(' ')}`;
+          const isSmall = isSmallScaleModuleRecord(id, rec);
+          const scoreLabel = rec.isPlaceholder ? '(대기)' : isSmall ? `점검 ${sc}점` : `${sc}점`;
           return `
             <button class="portfolio-tab ${id === stu.activeModuleId ? 'active' : ''}" onclick="selectStudentModuleTab('${id}')">
-              ${m.icon} ${m.code} ${m.shortLabel.split(' ').slice(1).join(' ')}
-              <span class="pt-score">${rec.isPlaceholder ? '(대기)' : `${sc}점`}</span>
+              ${escapeHtml(m.icon)} ${escapeHtml(tabLabel)}
+              <span class="pt-score">${scoreLabel}</span>
             </button>
           `;
         }).join('');
@@ -4482,7 +4495,7 @@ ${evidenceBlocks}
               const done = r.stu.modules[id] && r.stu.modules[id].summary && r.stu.modules[id].summary.completed;
               const cls = m.isCustom ? 'stu-mod-chip custom' : m.isCrossCurricular ? 'stu-mod-chip cross' : `stu-mod-chip ${done ? 'done' : ''}`;
               return `<span class="${cls}" title="${m.title}">${m.icon} ${m.code}</span>`;
-            }).join('')}</div><div class="review-mod-sub">${r.realIds.length}단원 · 평균 ${r.avgSc}점</div>`
+            }).join('')}</div><div class="review-mod-sub">${r.realIds.length}단원 · ${r.avgSc != null ? `평균 ${r.avgSc}점` : '자체점검 기준'}</div>`
           : '<span style="color:#94a3b8; font-size:0.76rem;">대기중 (미수행)</span>';
         const scafHtml = r.scaf.total > 0
           ? `<span class="stu-scaf-pill ${r.scaf.needsSupport ? 'support' : ''}">🪜 ${r.scaf.needsSupport ? '최성보' : '비계'} ${r.scaf.total}회</span>`
@@ -5438,6 +5451,7 @@ ${pagesHtml}
         const modList = realIds.map(id => MODULE_MAP[id].shortLabel).join(', ') || '대기중';
         const stdList = realIds.map(id => MODULE_MAP[id].std).join(', ');
         const avgSc = getStudentAvgScore(stu);
+        const avgScCell = avgSc != null ? avgSc : '"자체점검"';
         const summaryNote = realIds.map(id => getModuleSummaryLine(stu.modules[id])).join(' | ').replace(/"/g, '""');
         const writingNote = realIds.map(id => getModuleWritingText(stu.modules[id])).filter(Boolean).join(' | ').replace(/"/g, '""').replace(/\r?\n/g, ' ');
         const finalText = getActiveSeotukText(stu);
@@ -5449,7 +5463,7 @@ ${pagesHtml}
           : '자율 수행 (0회)';
         return [
           `"${stu.num}"`, `"${stu.name}"`, realIds.length, `"${modList}"`, `"${stdList}"`,
-          avgSc, `"${stu.level}"`, `"${scafNote}"`, `"${summaryNote}"`, `"${writingNote}"`, bytes, `"${cleanText}"`
+          avgScCell, `"${stu.level}"`, `"${scafNote}"`, `"${summaryNote}"`, `"${writingNote}"`, bytes, `"${cleanText}"`
         ].join(',');
       });
       const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
@@ -5533,10 +5547,23 @@ ${pagesHtml}
             ? `${mod.subject} '${mod.title}' 탐구에서 단계별 안내를 바탕으로 오개념을 스스로 수정하며 활동을 ${nextSummary.completed ? '완수함' : '진행함'}.`
             : `${mod.subject} '${mod.title}' 디지털 탐구 활동을 자기주도적으로 ${nextSummary.completed ? '완수함' : '진행함'}.`;
         }
+        const rawScVal = Number(nextSummary.score || 0);
+        const explicitMax = Number(nextSummary.maxScore || nextSummary.scoreMax || 0);
+        if (explicitMax > 0 && explicitMax !== 100 && rawScVal <= explicitMax) {
+          nextSummary.rawScore = rawScVal;
+          nextSummary.score = Math.round((rawScVal / explicitMax) * 100);
+          nextSummary.isSmallScaleScore = false;
+        } else if (rawScVal > 0 && rawScVal <= 10) {
+          nextSummary.rawScore = rawScVal;
+          nextSummary.isSmallScaleScore = true;
+        }
         if (!Array.isArray(nextSummary.customMetrics) || nextSummary.customMetrics.length === 0) {
           const totalScaf = derivedScaf.errHintCount + derivedScaf.essayHintCount + derivedScaf.starterInsertCount;
+          const scoreMetricVal = nextSummary.isSmallScaleScore
+            ? `${mod.subject} · 자체 점검 ${nextSummary.rawScore}점 (100점 평균 산입 제외)`
+            : `${mod.subject} · ${nextSummary.score || 0}점`;
           nextSummary.customMetrics = [
-            { label: '교과 · 수행 점수', val: `${mod.subject} · ${nextSummary.score || 0}점` },
+            { label: '교과 · 수행 확인', val: scoreMetricVal },
             { label: '연동 방식', val: mod.sourceType === 'html' ? '실제 업로드 HTML 연동' : mod.sourceType === 'url' ? '외부 URL 실시간 연동' : mod.isCrossCurricular ? '범교과 실구동 웹앱 (ssi.html)' : 'LabLog 표준 JSON' },
             { label: '핵심 키워드 / 로그', val: `키워드 ${kwList.length}개 · 로그 ${incomingLogs.length}건` },
             { label: '비계 활용(자동 감지)', val: totalScaf > 0 ? `총 ${totalScaf}회 (최대 ${Math.max(1, derivedScaf.errHintMaxLevel)}단계)` : '자율 수행 (0회)' }
@@ -5611,7 +5638,12 @@ ${pagesHtml}
       if (realIds.length >= 2) liveStu.draftScope = 'integrated';
 
       const avgSc = getStudentAvgScore(liveStu);
-      liveStu.level = avgSc >= 85 ? '상' : avgSc >= 60 ? '중' : '하';
+      if (avgSc != null) {
+        liveStu.level = avgSc >= 85 ? '상' : avgSc >= 60 ? '중' : '하';
+      } else {
+        const allDone = realIds.length > 0 && realIds.every(id => liveStu.modules[id].summary && liveStu.modules[id].summary.completed);
+        liveStu.level = allDone ? '상' : '중';
+      }
 
       regenerateAllDraftsForStudent(liveStu);
       saveStudentsToBrowser();
