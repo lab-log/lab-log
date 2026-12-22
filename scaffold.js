@@ -37,6 +37,42 @@
       line-height: 1.3 !important;
       margin-top: 2px !important;
     }
+    /* === LabLog 7종 공통 UI 마감 (스크롤바 · 포커스 링 · 캔버스 · 크롬북 최적화) === */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.45) transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.42);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.68); }
+    button, input, textarea, select {
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease, transform 0.12s ease;
+    }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid #38bdf8 !important;
+      outline-offset: 2px !important;
+      box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.22) !important;
+    }
+    body.ll-embedded canvas {
+      border-radius: 10px;
+      box-shadow: 0 4px 16px rgba(2, 6, 23, 0.22);
+    }
+    @media (max-height: 820px) {
+      body.ll-embedded {
+        padding-top: 4px !important;
+        padding-bottom: 10px !important;
+      }
+      body.ll-embedded header,
+      body.ll-embedded > nav:first-of-type {
+        padding: 6px 12px !important;
+        margin-bottom: 6px !important;
+      }
+    }
+
     .ll-scaf-wrap {
       margin-bottom: 8px;
       font-family: 'Noto Sans KR', -apple-system, sans-serif;
