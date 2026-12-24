@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>영어 과거분사 활용 탐구 활동</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAFBFC;
+      color: #222222;
+      margin: 0;
+      padding: 0;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 24px 0 8px;
+    }
+    .badge {
+      display: inline-block;
+      background-color: #7C3AED;
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E1E1E1;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .step-index {
+      font-size: 14px;
+      color: #767676;
+    }
+    .info-text {
+      font-size: 14px;
+      color: #767676;
+      margin-bottom: 8px;
+    }
+    .question {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .highlight {
+      background-color: #FFF4EC;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #FFECE4;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="text"],
+    textarea,
+    select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #E1E1E1;
+      background-color: #FFFFFF;
+      box-sizing: border-box;
+    }
+    input[type="text"],
+    select {
+      min-width: 180px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      resize: vertical;
+    }
+    .button-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background-color: #F54F00;
+      color: #FFFFFF;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    button:hover {
+      background-color: #E04600;
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background-color: #FFECE4;
+      color: #F54F00;
+      border: 1px solid #F54F00;
+    }
+    button.secondary:hover {
+      background-color: #FFF4EC;
+    }
+    button.disabled {
+      background-color: #E1E1E1;
+      color: #767676;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .hint-box {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #FFF4EC;
+      border: 1px dashed #F54F00;
+      font-size: 13px;
+      color: #222222;
+    }
+    .hint-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #E1E1E1;
+      font-size: 13px;
+      color: #767676;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .status-item {
+      margin-right: 16px;
+    }
+    .status-strong {
+      font-weight: 700;
+      color: #222222;
+    }
+    .keyword-chip {
+      display: inline-block;
+      background-color: #FFECE4;
+      color: #F54F00;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 2px 4px 2px 0;
+    }
+    .mini-note {
+      font-size: 12px;
+      color: #767676;
+      margin-top: 4px;
+    }
+    .starter-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .starter-buttons button {
+      font-size: 12px;
+      padding: 6px 10px;
+      background-color: #FFECE4;
+      color: #F54F00;
+      border: 1px solid #F54F00;
+    }
+    .starter-buttons button:hover {
+      background-color: #FFF4EC;
+    }
+    canvas {
+      border-radius: 12px;
+      border: 1px solid #E1E1E1;
+      background-color: #FFFFFF;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <span class="badge">영어 · 과거분사 활용 · 탐구 활동</span>
+    <h1>과거분사 활용 탐구 웹활동</h1>
+    <p class="info-text">
+      과거분사가 문장에서 어떻게 쓰이는지, 형용사처럼 쓰이는 경우와 수동의 뜻을 나타내는 경우를 비교하며 탐구해 봅시다.
+      모든 단계가 끝나면 활동 결과가 LabLog로 전송됩니다.
+    </p>
+
+    <!-- STEP 1: POE -->
+    <div class="card" id="step1-card">
+      <div class="card-header">
+        <div class="step-title">1단계. 사전 예측(POE)</div>
+        <div class="step-index">Prediction → Observation → Explanation</div>
+      </div>
+      <div class="highlight">
+        아래 두 문장을 보고, 과거분사 used가 어떤 역할을 하는지 예측해 봅시다.<br><br>
+        ① The book used in class was very helpful.<br>
+        ② The machine is used every day.<br>
+        과거분사 used가 두 문장에서 같은 의미로 쓰이는지, 역할이 어떻게 다른지 생각해 보세요.
+      </div>
+
+      <div class="question">
+        Q1-1. 당신의 예측을 자유롭게 적어 보세요.
+      </div>
+      <textarea id="poePrediction" placeholder="예: 두 문장에서 used는 모두 과거에 일어난 동작을 나타낸다고 생각한다. 또는 첫 번째는 형용사처럼, 두 번째는 수동태 동사처럼 쓰인다고 예측할 수 있다."></textarea>
+
+      <div class="question" style="margin-top:8px;">
+        Q1-2. 아래 보기 중 본인의 예측에 가장 가까운 것을 고르세요.
+      </div>
+      <select id="poeChoice">
+        <option value="">-- 선택하세요 --</option>
+        <option value="sameAllPast">둘 다 과거에 있었던 일을 말하는 같은 형태라고 생각한다.</option>
+        <option value="adjVsPassive">첫째는 형용사(수식어), 둘째는 수동태 동사라고 생각한다.</option>
+        <option value="onlyPassive">과거분사는 항상 수동태를 만들 때만 쓰인다고 생각한다.</option>
+        <option value="dontKnow">잘 모르겠다.</option>
+      </select>
+
+      <div class="button-row">
+        <button id="step1CheckBtn">1단계 예측 확인하기</button>
+      </div>
+
+      <div id="step1Feedback" class="hint-box" style="display:none;">
+        <div class="hint-title">1단계 피드백</div>
+        <div id="step1FeedbackText"></div>
+        <div class="mini-note">
+          · 이 피드백은 개념 이해를 돕기 위한 것이며, 점수에는 직접적인 영향을 주지 않습니다.<br>
+          · 다음 단계에서 시각적으로 분류하며 예측을 검증해 봅시다.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: 자료·변인 탐색 (Canvas 인터랙션 포함) -->
+    <div class="card" id="step2-card">
+      <div class="card-header">
+        <div class="step-title">2단계. 자료·변인 탐색</div>
+        <div class="step-index">문장 분류 · Canvas 인터랙션</div>
+      </div>
+      <div class="highlight">
+        아래 문장 속 과거분사를 <span class="status-strong">형용사적 용법 / 수동태 동사</span>로 끌어다 놓으며,
+        과거분사가 어떤 역할을 하는지 탐색해 봅시다.
+      </div>
+
+      <div class="mini-note">
+        · 상단 Canvas 영역에서 문장을 드래그하여 두 영역 중 알맞은 칸에 놓을 수 있습니다.<br>
+        · 학습이 어려운 경우, 힌트 버튼을 눌러 단계별 도움을 받을 수 있습니다.
+      </div>
+
+      <div style="margin-top:8px;">
+        <canvas id="sortCanvas" width="900" height="260"></canvas>
+      </div>
+
+      <div class="mini-note">
+        · 문장을 분류한 뒤, 아래 간단한 질문에 답해 보세요.
+      </div>
+
+      <div class="question" style="margin-top:12px;">
+        Q2-1. 형용사처럼 쓰인 과거분사의 예를 한 문장 적어 보세요.
+      </div>
+      <input type="text" id="adjExample" placeholder="예: The broken window looked dangerous." style="width: 100%;">
+
+      <div class="question" style="margin-top:12px;">
+        Q2-2. 수동태 동사처럼 쓰인 과거분사의 예를 한 문장 적어 보세요.
+      </div>
+      <input type="text" id="passiveExample" placeholder="예: The homework was finished on time." style="width: 100%;">
+
+      <div class="button-row" style="margin-top:12px;">
+        <button id="step2CheckBtn">2단계 탐색 결과 확인하기</button>
+        <button id="step2Hint1Btn" class="secondary">힌트 1 보기</button>
+        <button id="step2Hint2Btn" class="secondary">힌트 2 보기</button>
+      </div>
+
+      <div id="step2Hint1" class="hint-box" style="display:none;">
+        <div class="hint-title">힌트 1 (최소 성취 도움)</div>
+        <div>
+          · 과거분사 뒤에 바로 명사가 오면, 전체가 하나의 묶음으로 명사를 꾸미는 형용사 역할일 가능성이 큼.<br>
+          · 예: <span class="status-strong">broken window</span>, <span class="status-strong">used book</span>처럼, 앞에서 명사를 꾸며 주는 경우를 먼저 찾아보세요.<br>
+          · 반대로 be 동사(is, am, are, was, were 등) 뒤에 과거분사가 나오면, 수동태 동사 역할일 때가 많습니다.
+        </div>
+      </div>
+
+      <div id="step2Hint2" class="hint-box" style="display:none;">
+        <div class="hint-title">힌트 2 (최소 성취 추가 도움)</div>
+        <div>
+          · 형용사적 용법: 명사를 꾸미며 "어떤 상태의 명사인지"를 말해 줌. 예: a broken chair, the used car.<br>
+          · 수동태 동사: "누군가에 의해 어떤 동작을 받는" 느낌을 줌. 예: The chair was broken., The car is used by many people.<br>
+          · 분류가 어려우면, 그 문장에서 과거분사가 명사의 일부처럼 보이는지, be 동사와 함께 동사 자리에 있는지 비교해 보세요.
+        </div>
+      </div>
+
+      <div id="step2Feedback" class="hint-box" style="display:none;">
+        <div class="hint-title">2단계 탐색 피드백</div>
+        <div id="step2FeedbackText"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: 서술형 결론 -->
+    <div class="card" id="step3-card">
+      <div class="card-header">
+        <div class="step-title">3단계. 서술형 결론 정리</div>
+        <div class="step-index">과거분사 역할 정리</div>
+      </div>
+      <div class="highlight">
+        지금까지의 탐구를 바탕으로, 과거분사가 문장에서 어떻게 쓰이는지,
+        형용사적 용법과 수동태 동사의 차이를 서술형으로 정리해 봅시다.
+      </div>
+
+      <div class="mini-note">
+        · 학습이 어려운 학생을 위해 문장 시작 틀 버튼을 제공합니다. 버튼을 누르면 서술란에 문장 시작이 자동으로 입력됩니다.
+      </div>
+
+      <div class="starter-buttons">
+        <button type="button" class="starter-btn" data-text="과거분사는 문장에서 형용사처럼 쓰여 명사를 꾸미거나, ">과거분사 역할 시작</button>
+        <button type="button" class="starter-btn" data-text="형용사적 용법에서는 과거분사가 뒤에 오는 명사의 상태를 나타내며, ">형용사적 용법 설명</button>
+        <button type="button" class="starter-btn" data-text="수동태에서 과거분사는 be 동사 뒤에 와서, ">수동태 용법 설명</button>
+        <button type="button" class="starter-btn" data-text="이번 활동에서 문장들을 분류해 본 결과, ">이번 활동 연결</button>
+      </div>
+
+      <textarea id="essay1" placeholder="예: 과거분사는 문장에서 형용사처럼 쓰여 명사를 꾸미거나, 수동태에서 동사를 이루는 역할을 한다. 형용사적 용법에서는 과거분사가 뒤에 오는 명사의 상태를 나타내며, 수동태에서는 be 동사와 함께 쓰여 누군가에 의해 어떤 동작을 받은 것을 표현한다. 이번 활동에서 문장들을 분류해 본 결과, 명사를 바로 꾸미는 used, broken과 같은 형태는 형용사적 용법이고, is used, was broken처럼 be 동사 뒤에 오는 형태는 수동태 동사 역할이라는 점을 확인할 수 있었다."></textarea>
+
+      <div class="button-row">
+        <button id="finalSubmitBtn">탐구 활동 최종 제출하기</button>
+      </div>
+
+      <div id="finalFeedback" class="hint-box" style="display:none;">
+        <div class="hint-title">최종 제출 안내</div>
+        <div id="finalFeedbackText"></div>
+        <div class="mini-note">
+          · 이 활동이 완료되면 LabLog 플랫폼에 탐구 로그가 전송됩니다.<br>
+          · 다시 작성하고 싶다면, 선생님 안내에 따라 새로고침 등으로 재실행할 수 있습니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div>
+        <span class="status-item">진행 상태: <span id="completedStatus" class="status-strong">1단계 진행 중</span></span>
+        <span class="status-item">점수 추정: <span id="scoreStatus" class="status-strong">0 / 2</span></span>
+      </div>
+      <div>
+        <span class="status-item">핵심 키워드:</span>
+        <span class="keyword-chip">과거분사</span>
+        <span class="keyword-chip">형용사적 용법</span>
+        <span class="keyword-chip">수동태</span>
+        <span class="keyword-chip">be 동사</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // LabLog 설정값
+    const moduleId = 'eng_past_participle_usage_lab';
+    const moduleTitle = '영어 과거분사 활용 탐구 활동';
+    const standardCode = '고등_영어_과거분사_형용사수동탐구';
+
+    // 단원 맞춤 교사 관찰 태그 배열 (명사형 종결)
+    const obsTags = [
+      { id: 'tag_adj_passive_distinguish', label: '형용사·수동태 구별', phrase: '과거분사의 형용사적 용법과 수동태 동사 역할을 구별하려고 노력함.' },
+      { id: 'tag_canvas_interaction', label: '시각적 분류 참여', phrase: 'Canvas 분류 활동에 적극 참여하여 예시 문장 속 과거분사의 위치와 역할을 탐색함.' },
+      { id: 'tag_hint_use_responsible', label: '힌트 활용 자기조절', phrase: '이해가 어려운 문항에서 힌트를 적절히 활용하며 자기조절 학습을 시도함.' },
+      { id: 'tag_essay_explain_role', label: '서술형 설명 노력', phrase: '과거분사가 형용사처럼 쓰일 때와 수동태로 쓰일 때의 차이를 서술형으로 설명하려고 노력함.' }
+    ];
+
+    // 상태 변수
+    let score = 0;                 // 2단계 간단 점수 (0~2)
+    let logs = [];                 // 탐구 로그
+    let errHintCount = 0;          // 2단계 힌트 버튼 클릭 횟수
+    let errHintMaxLevel = 0;       // 사용한 힌트 최대 단계(0:없음, 1:힌트1, 2:힌트2까지)
+    let essayHintCount = 0;        // 3단계 문장 시작 틀 버튼 클릭 총 횟수
+    let starterInsertCount = 0;    // 실제로 서술란에 문장 시작이 삽입된 횟수
+
+    function nowTimeString() {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      const ss = String(d.getSeconds()).padStart(2, '0');
+      return `${hh}:${mm}:${ss}`;
+    }
+
+    function addLog(category, message) {
+      logs.push({
+        time: nowTimeString(),
+        category,
+        message
+      });
+    }
+
+    // STEP 1 피드백
+    document.getElementById('step1CheckBtn').addEventListener('click', function () {
+      const prediction = document.getElementById('poePrediction').value.trim();
+      const choice = document.getElementById('poeChoice').value;
+      const feedbackBox = document.getElementById('step1Feedback');
+      const feedbackText = document.getElementById('step1FeedbackText');
+
+      if (!prediction || !choice) {
+        feedbackText.innerHTML = '예측 문장과 선택지를 모두 작성/선택해 주세요.';
+        feedbackBox.style.display = 'block';
+        addLog('단계완료', '1단계에서 예측 또는 선택이 누락되어 안내 메시지를 확인함.');
+        return;
+      }
+
+      let msg = '';
+      if (choice === 'sameAllPast') {
+        msg = '두 문장 모두 과거와 관련된 느낌을 주지만, 역할은 조금 다릅니다. '
+          + '첫 번째 문장에서 used는 book을 꾸미며 형용사처럼 쓰이고, 두 번째 문장에서는 is used가 수동태 동사 역할을 합니다. '
+          + '다음 단계에서 문장들을 더 많이 분류하며 차이를 확인해 봅시다.';
+      } else if (choice === 'adjVsPassive') {
+        msg = '좋은 예측입니다. 첫 번째 문장에서 used는 book을 꾸미는 형용사적 용법이고, 두 번째 문장에서는 is used가 수동태 동사 역할을 합니다. '
+          + '다음 단계에서 다른 예시 문장도 같은 관점으로 분류해 봅시다.';
+      } else if (choice === 'onlyPassive') {
+        msg = '과거분사는 수동태 동사 역할로 자주 쓰이지만, 명사를 꾸미는 형용사적 용법도 자주 나타납니다. '
+          + '다음 단계에서 명사를 꾸미는 과거분사 표현과 수동태 표현을 비교해 보며 역할을 다시 생각해 봅시다.';
+      } else if (choice === 'dontKnow') {
+        msg = '괜찮습니다. 과거분사의 역할은 여러 가지라 처음에는 헷갈릴 수 있습니다. '
+          + '다음 단계에서 Canvas 분류 활동을 통해 눈으로 보며 천천히 이해해 봅시다.';
+      }
+
+      feedbackText.innerHTML = msg;
+      feedbackBox.style.display = 'block';
+      document.getElementById('completedStatus').innerText = '2단계 자료·변인 탐색 중';
+      addLog('단계완료', '1단계 사전 예측을 작성하고 피드백을 확인함.');
+    });
+
+    // STEP 2 Canvas 설정
+    const canvas = document.getElementById('sortCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const items = [
+      { id: 's1', text: 'The book used in class was very helpful.', type: 'adj', x: 20, y: 40, width: 380, height: 40 },
+      { id: 's2', text: 'The machine is used every day.', type: 'passive', x: 20, y: 100, width: 380, height: 40 },
+      { id: 's3', text: 'The broken chair looked dangerous.', type: 'adj', x: 20, y: 160, width: 380, height: 40 },
+      { id: 's4', text: 'The chair was broken yesterday.', type: 'passive', x: 20, y: 220, width: 380, height: 40 }
+    ];
+
+    const zones = {
+      adjZone: { x: 460, y: 40, width: 400, height: 100, title: '형용사적 용법 (명사를 꾸미는 과거분사)', color: '#FFF4EC' },
+      passiveZone: { x: 460, y: 160, width: 400, height: 100, title: '수동태 동사 (be 동사와 함께 쓰이는 과거분사)', color: '#FFECE4' }
+    };
+
+    let dragTarget = null;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    function drawCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 영역 그리기
+      Object.values(zones).forEach(zone => {
+        ctx.fillStyle = zone.color;
+        ctx.strokeStyle = '#E1E1E1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(zone.x, zone.y, zone.width, zone.height, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#222222';
+        ctx.font = '14px Pretendard';
+        ctx.fillText(zone.title, zone.x + 12, zone.y + 22);
+      });
+
+      // 문장 카드 그리기
+      items.forEach(item => {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#E1E1E1';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(item.x, item.y, item.width, item.height, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#222222';
+        ctx.font = '13px Pretendard';
+        ctx.fillText(item.text, item.x + 10, item.y + 25);
+      });
+    }
+
+    // roundRect polyfill for older browsers
+    if (!CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, width, height, radius) {
+        if (typeof radius === 'number') {
+          radius = { tl: radius, tr: radius, br: radius, bl: radius };
+        } else {
+          radius = Object.assign({ tl: 0, tr: 0, br: 0, bl: 0 }, radius);
+        }
+        this.beginPath();
+        this.moveTo(x + radius.tl, y);
+        this.lineTo(x + width - radius.tr, y);
+        this.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+        this.lineTo(x + width, y + height - radius.br);
+        this.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+        this.lineTo(x + radius.bl, y + height);
+        this.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+        this.lineTo(x, y + radius.tl);
+        this.quadraticCurveTo(x, y, x + radius.tl, y);
+        this.closePath();
+      };
+    }
+
+    drawCanvas();
+
+    function hitTestItem(mx, my) {
+      return items.find(item => mx >= item.x && mx <= item.x + item.width && my >= item.y && my <= item.y + item.height);
+    }
+
+    function isInsideZone(item, zone) {
+      const centerX = item.x + item.width / 2;
+      const centerY = item.y + item.height / 2;
+      return centerX >= zone.x && centerX <= zone.x + zone.width &&
+             centerY >= zone.y && centerY <= zone.y + zone.height;
+    }
+
+    canvas.addEventListener('mousedown', function (e) {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      const target = hitTestItem(mx, my);
+      if (target) {
+        dragTarget = target;
+        offsetX = mx - target.x;
+        offsetY = my - target.y;
+      }
+    });
+
+    canvas.addEventListener('mousemove', function (e) {
+      if (!dragTarget) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      dragTarget.x = mx - offsetX;
+      dragTarget.y = my - offsetY;
+      drawCanvas();
+    });
+
+    canvas.addEventListener('mouseup', function () {
+      if (dragTarget) {
+        drawCanvas();
+        dragTarget = null;
+      }
+    });
+
+    canvas.addEventListener('mouseleave', function () {
+      if (dragTarget) {
+        drawCanvas();
+        dragTarget = null;
+      }
+    });
+
+    // STEP 2 힌트
+    document.getElementById('step2Hint1Btn').addEventListener('click', function () {
+      document.getElementById('step2Hint1').style.display = 'block';
+      errHintCount += 1;
+      if (errHintMaxLevel < 1) errHintMaxLevel = 1;
+      addLog('힌트열람', '2단계 힌트 1을 열어 과거분사 위치에 대한 기본 도움을 받음.');
+    });
+
+    document.getElementById('step2Hint2Btn').addEventListener('click', function () {
+      document.getElementById('step2Hint2').style.display = 'block';
+      errHintCount += 1;
+      if (errHintMaxLevel < 2) errHintMaxLevel = 2;
+      addLog('힌트열람', '2단계 힌트 2를 열어 형용사적 용법과 수동태 역할 차이에 대한 추가 도움을 받음.');
+    });
+
+    // STEP 2 채점/피드백
+    document.getElementById('step2CheckBtn').addEventListener('click', function () {
+      const adjZone = zones.adjZone;
+      const passiveZone = zones.passiveZone;
+
+      let correctAdj = 0;
+      let correctPassive = 0;
+
+      items.forEach(item => {
+        const inAdj = isInsideZone(item, adjZone);
+        const inPassive = isInsideZone(item, passiveZone);
+
+        if (inAdj && item.type === 'adj') correctAdj += 1;
+        if (inPassive && item.type === 'passive') correctPassive += 1;
+      });
+
+      // Canvas 분류 결과 기반 점수 (0~2)
+      let canvasScore = 0;
+      if (correctAdj >= 1 && correctPassive >= 1) canvasScore = 2;
+      else if (correctAdj + correctPassive >= 1) canvasScore = 1;
+
+      // 예시 문장 응답 확인
+      const adjExample = document.getElementById('adjExample').value.trim();
+      const passiveExample = document.getElementById('passiveExample').value.trim();
+      let textScore = 0;
+      if (adjExample) textScore += 1;
+      if (passiveExample) textScore += 1;
+      if (textScore >= 1) canvasScore = Math.min(2, canvasScore + 1); // 이해도 보정
+
+      score = Math.min(2, canvasScore);
+
+      const feedbackBox = document.getElementById('step2Feedback');
+      const feedbackText = document.getElementById('step2FeedbackText');
+
+      let msg = '';
+      msg += `· Canvas에서 형용사적 용법 칸에 올바르게 분류한 문장 수: <b>${correctAdj}</b>개<br>`;
+      msg += `· 수동태 동사 칸에 올바르게 분류한 문장 수: <b>${correctPassive}</b>개<br>`;
+      msg += `· 예시 문장 작성 여부(형용사적/수동태): <b>${textScore}</b>항목 작성<br><br>`;
+      msg += `현재 2단계 이해 점수는 <b>${score} / 2</b>입니다. 이 점수는 활동 이해도 확인용이며, 실제 평가점수와는 다를 수 있습니다.`;
+
+      feedbackText.innerHTML = msg;
+      feedbackBox.style.display = 'block';
+
+      document.getElementById('scoreStatus').innerText = `${score} / 2`;
+      document.getElementById('completedStatus').innerText = '3단계 서술형 결론 작성 중';
+
+      addLog('단계완료', '2단계에서 Canvas 분류와 예시 문장 작성을 완료하고 피드백을 확인함.');
+    });
+
+    // STEP 3 문장 시작 틀 버튼
+    const essayBox = document.getElementById('essay1');
+    document.querySelectorAll('.starter-btn').forEach(btn => {
+      btn.addEventListener('click', function () {
+        const text = btn.getAttribute('data-text') || '';
+        essayHintCount += 1;
+        if (text) {
+          const current = essayBox.value;
+          const sep = current && !current.endsWith(' ') ? ' ' : '';
+          essayBox.value = current + sep + text;
+          starterInsertCount += 1;
+          addLog('문장틀활용', `3단계에서 문장 시작 틀 버튼을 눌러 "${text}" 문장 시작을 서술란에 삽입함.`);
+        } else {
+          addLog('문장틀활용', '3단계에서 문장 시작 틀 버튼을 눌렀으나 텍스트가 비어 있음.');
+        }
+      });
+    });
+
+    // 최종 제출 및 LabLog 전송
+    document.getElementById('finalSubmitBtn').addEventListener('click', function () {
+      const essay1 = essayBox.value.trim();
+      const feedbackBox = document.getElementById('finalFeedback');
+      const feedbackText = document.getElementById('finalFeedbackText');
+
+      if (!essay1) {
+        feedbackText.innerHTML = '서술형 결론을 최소 한 문장 이상 작성해 주세요. 문장 시작 틀 버튼을 활용하면 더 쉽게 작성할 수 있습니다.';
+        feedbackBox.style.display = 'block';
+        addLog('탐구완료', '3단계에서 서술형 결론이 비어 있어 추가 작성 안내를 받음.');
+        return;
+      }
+
+      document.getElementById('completedStatus').innerText = '탐구 활동 완료';
+      feedbackText.innerHTML = '탐구 활동을 잘 마쳤습니다. 정리한 내용을 다시 읽어 보고, 다른 과거분사 예시에도 적용해 보면 좋습니다.';
+      feedbackBox.style.display = 'block';
+
+      // 핵심 키워드 매칭
+      const keywords = ['과거분사', '형용사', '수동태', 'be 동사', 'used', 'broken'];
+      const matchedKeywords = keywords.filter(k => essay1.includes(k));
+
+      // 비계 통계
+      const scaffoldStats = {
+        errHintCount,
+        errHintMaxLevel,
+        essayHintCount,
+        starterInsertCount
+      };
+
+      addLog('탐구완료', '3단계 서술형 결론을 작성하고 탐구 활동을 마무리함.');
+
+      const summary = {
+        score,
+        completed: true,
+        essay1,
+        matchedKeywords,
+        scaffoldStats
+      };
+
+      const message = {
+        type: 'LABLOG_UPDATE',
+        moduleId,
+        moduleTitle,
+        standardCode,
+        isFinalSubmit: true,
+        summary,
+        obsTags,
+        logs
+      };
+
+      try {
+        window.parent.postMessage(message, '*');
+        addLog('탐구완료', 'LabLog로 탐구 로그를 전송함.');
+      } catch (e) {
+        addLog('탐구완료', 'LabLog 전송 중 오류가 발생함: ' + e.toString());
+      }
+
+      document.getElementById('finalSubmitBtn').classList.add('disabled');
+      document.getElementById('finalSubmitBtn').disabled = true;
+    });
+  </script>
+</body>
+</html>

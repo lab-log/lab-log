@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <title>미적분1 함수의 극한 탐구 활동</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FAFBFC;
+      color: #222222;
+      margin: 0;
+      padding: 0;
+      letter-spacing: -0.5px;
+      line-height: 1.2;
+    }
+    .app-container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+    }
+    h1 {
+      font-size: 24px;
+      margin-bottom: 16px;
+    }
+    h2 {
+      font-size: 20px;
+      margin: 24px 0 8px;
+    }
+    h3 {
+      font-size: 18px;
+      margin: 16px 0 8px;
+    }
+    .badge {
+      display: inline-block;
+      background-color: #7C3AED;
+      color: #FFFFFF;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+    .card {
+      background-color: #FFFFFF;
+      border-radius: 12px;
+      border: 1px solid #E1E1E1;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .step-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .step-index {
+      font-size: 14px;
+      color: #767676;
+    }
+    .info-text {
+      font-size: 14px;
+      color: #767676;
+      margin-bottom: 8px;
+    }
+    .question {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .highlight {
+      background-color: #FFF4EC;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #FFECE4;
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="number"],
+    input[type="text"],
+    textarea,
+    select {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid #E1E1E1;
+      background-color: #FFFFFF;
+      box-sizing: border-box;
+    }
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 120px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 80px;
+      resize: vertical;
+    }
+    .small-input {
+      width: 80px;
+    }
+    .button-row {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      background-color: #F54F00;
+      color: #FFFFFF;
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+    button:hover {
+      background-color: #E04600;
+      transform: translateY(-1px);
+    }
+    button.secondary {
+      background-color: #FFECE4;
+      color: #F54F00;
+      border: 1px solid #F54F00;
+    }
+    button.secondary:hover {
+      background-color: #FFF4EC;
+    }
+    button.disabled {
+      background-color: #E1E1E1;
+      color: #767676;
+      cursor: not-allowed;
+      transform: none;
+    }
+    .hint-box {
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      background-color: #FFF4EC;
+      border: 1px dashed #F54F00;
+      font-size: 13px;
+      color: #222222;
+    }
+    .hint-title {
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 12px;
+      border-top: 1px solid #E1E1E1;
+      font-size: 13px;
+      color: #767676;
+    }
+    .status-item {
+      margin-right: 16px;
+    }
+    .status-strong {
+      font-weight: 700;
+      color: #222222;
+    }
+    .keyword-chip {
+      display: inline-block;
+      background-color: #FFECE4;
+      color: #F54F00;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 2px 4px 2px 0;
+    }
+    .math {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 700;
+    }
+    .disabled-input {
+      background-color: #FAFBFC;
+    }
+    .mini-note {
+      font-size: 12px;
+      color: #767676;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <span class="badge">미적분Ⅰ · 함수의 극한 · 탐구 활동</span>
+    <h1>함수의 극한 개념 탐구 웹활동</h1>
+    <p class="info-text">
+      한 점에서의 함수값과 그 점으로 가까이 갈 때의 함수값의 <span class="status-strong">접근 방식 차이</span>를 탐구해 봅시다.
+      모든 단계가 끝나면 활동 결과가 자동으로 LabLog로 전송됩니다.
+    </p>
+
+    <!-- STEP 1: POE (Prediction/Opinion/Explain) -->
+    <div class="card" id="step1-card">
+      <div class="card-header">
+        <div class="step-title">1단계. 사전 예측(POE)</div>
+        <div class="step-index">Prediction → Observation → Explanation</div>
+      </div>
+      <div class="highlight">
+        어떤 함수에서 <span class="math">x = 2</span>일 때의 함수값과
+        <span class="math">x</span>가 2에 가까워질 때의 <span class="math">함수값의 극한</span>이
+        서로 다를 수도 있을까요? 예측해 보고 이유를 말해 봅시다.
+      </div>
+
+      <div class="question">
+        Q1. 아래 그래프의 성질을 바탕으로 <span class="status-strong">학생 예측</span>을 작성하세요.
+      </div>
+      <div class="highlight">
+        예시 그래프 설정: 함수 \(f(x)\)는<br>
+        · \(x \neq 2\)일 때 \(f(x) = x^2\)<br>
+        · \(x = 2\)일 때 \(f(2) = 5\)<br>
+        이 때, \(\displaystyle \lim_{x \to 2} f(x)\)의 값과 \(f(2)\)의 값을 비교해 봅시다.
+      </div>
+
+      <label class="info-text">Q1-1. 당신의 예측을 간단히 적어 보세요.</label>
+      <textarea id="poePrediction" placeholder="예: 극한값과 실제 함수값이 같다고/다르다고 생각한다. 그 이유는 ..."></textarea>
+
+      <label class="info-text">Q1-2. 아래 보기 중 본인의 예측에 가장 가까운 것을 고르세요.</label>
+      <select id="poeChoice">
+        <option value="">-- 선택하세요 --</option>
+        <option value="same">극한값과 함수값은 항상 같다.</option>
+        <option value="canDifferent">그래프가 끊기면 극한값과 함수값은 다를 수 있다.</option>
+        <option value="alwaysDifferent">극한값과 함수값은 보통 다르다.</option>
+        <option value="dontKnow">잘 모르겠다.</option>
+      </select>
+
+      <div class="button-row">
+        <button id="step1CheckBtn">1단계 예측 확인하기</button>
+      </div>
+
+      <div id="step1Feedback" class="hint-box" style="display:none;">
+        <div class="hint-title">1단계 피드백</div>
+        <div id="step1FeedbackText"></div>
+        <div class="mini-note">
+          · 이 피드백은 개념 이해를 돕기 위한 것이며, 점수에는 직접적인 영향을 주지 않습니다.<br>
+          · 다음 단계에서 실제 값을 계산하며 예측을 검증해 봅시다.
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: 자료·변인 탐색 -->
+    <div class="card" id="step2-card">
+      <div class="card-header">
+        <div class="step-title">2단계. 자료·변인 탐색</div>
+        <div class="step-index">값 대입 · 좌극한/우극한 비교</div>
+      </div>
+      <div class="highlight">
+        이제 실제로 \(x\) 값을 2에 가까이 움직여 보면서, 함수값이 어떤 수에
+        <span class="status-strong">가까워지는지</span> 확인해 봅시다.
+      </div>
+
+      <div class="question">
+        Q2-1. \(x\)를 2의 양쪽에서 점점 가까이 하며 표를 채워 보세요. (필요하면 2~3개만 채워도 됩니다.)
+      </div>
+
+      <div class="input-row">
+        <span>좌극한 쪽 값 (2보다 작은 값):</span>
+        <input type="number" id="left1" class="small-input" placeholder="1.9" step="0.1" />
+        <input type="number" id="left2" class="small-input" placeholder="1.99" step="0.01" />
+        <input type="number" id="left3" class="small-input" placeholder="1.999" step="0.001" />
+      </div>
+      <div class="input-row">
+        <span>우극한 쪽 값 (2보다 큰 값):</span>
+        <input type="number" id="right1" class="small-input" placeholder="2.1" step="0.1" />
+        <input type="number" id="right2" class="small-input" placeholder="2.01" step="0.01" />
+        <input type="number" id="right3" class="small-input" placeholder="2.001" step="0.001" />
+      </div>
+
+      <div class="mini-note">
+        · 각 입력값에 대해 \(f(x) = x^2\)를 계산하여 어떤 값에 가까워지는지 관찰합니다.
+      </div>
+
+      <div class="question" style="margin-top:12px;">
+        Q2-2. 위에서 사용한 값들에 대해 \(f(x) = x^2\)를 계산했을 때, 값이 어느 수에 가까워지는지 적어 보세요.
+      </div>
+      <input type="text" id="approachValue" placeholder="예: 4에 가까워지는 것 같다." style="width: 260px;" />
+
+      <div class="question" style="margin-top:12px;">
+        Q2-3. \(x = 2\)에서의 함수값 \(f(2)\)은 얼마인지 계산해 보세요.
+      </div>
+      <input type="text" id="f2Value" placeholder="예: f(2) = 5" style="width: 180px;" />
+
+      <div class="button-row">
+        <button id="step2CheckBtn">2단계 답안 채점하기</button>
+        <button id="step2Hint1Btn" class="secondary">힌트 1 보기</button>
+        <button id="step2Hint2Btn" class="secondary">힌트 2 보기</button>
+      </div>
+
+      <div id="step2Hint1" class="hint-box" style="display:none;">
+        <div class="hint-title">힌트 1 (최소 성취 도움)</div>
+        <div>
+          · \(f(x) = x^2\)에서, \(x\)가 2에 아주 가까운 값이라면 \(x^2\)는 어떤 값에 가까워질까요?<br>
+          · 예를 들어 \(x = 1.9\)이면 \(f(1.9) = (1.9)^2\), \(x = 2.1\)이면 \(f(2.1) = (2.1)^2\)입니다.<br>
+          · 여러 값의 결과를 비교해, 공통적으로 어떤 한 수 주변에 모이는지 찾아보세요.
+        </div>
+      </div>
+
+      <div id="step2Hint2" class="hint-box" style="display:none;">
+        <div class="hint-title">힌트 2 (최소 성취 추가 도움)</div>
+        <div>
+          · \(\displaystyle \lim_{x \to 2} x^2\)를 계산할 때, 사실상 \(x\)를 2에 <span class="status-strong">점점 더 가깝게</span> 대입하는 과정입니다.<br>
+          · 이 때 얻는 값들이 모두 <span class="status-strong">어떤 한 수 4 근처</span>에 모여 있다면, 극한값은 그 수로 보는 것이 자연스럽습니다.<br>
+          · 하지만 실제 함수값 \(f(2)\)은 <span class="status-strong">정의에서 정해 준 값</span>이므로, 꼭 극한값과 같지 않을 수도 있습니다.
+        </div>
+      </div>
+
+      <div id="step2Feedback" class="hint-box" style="display:none;">
+        <div class="hint-title">2단계 채점 결과</div>
+        <div id="step2FeedbackText"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: 서술형 결론 -->
+    <div class="card" id="step3-card">
+      <div class="card-header">
+        <div class="step-title">3단계. 서술형 결론 정리</div>
+        <div class="step-index">극한과 함수값의 차이 설명</div>
+      </div>
+      <div class="highlight">
+        이제까지의 탐구를 바탕으로, 극한과 함수값이 어떻게 다른 개념인지
+        <span class="status-strong">서술형으로 정리</span>해 봅시다.
+      </div>
+
+      <div class="question">
+        Q3. 아래 틀을 참고하여, 극한과 함수값의 차이를 예시와 함께 설명하는 문장을 완성해 보세요.
+      </div>
+
+      <div class="mini-note">
+        · 학습이 어려운 학생을 위해 문장 시작 틀을 제공했습니다. 필요하면 그대로 이어서 문장을 완성해 보세요.
+      </div>
+
+      <div class="highlight">
+        문장 시작 틀 예시:<br>
+        1) <i>"극한값은 \(x\)가 특정 값에 가까워질 때 \(f(x)\)가"</i> …<br>
+        2) <i>"반면 함수값은 그 점에서 \(f(x)\)가 실제로"</i> …<br>
+        3) <i>"예를 들어 이번 활동에서 \(\displaystyle \lim_{x \to 2} f(x)\)는"</i> …, <i>"하지만 \(f(2)\)는"</i> …
+      </div>
+
+      <textarea id="essay1" placeholder="예: 극한값은 x가 2에 가까워질 때 f(x)가 가까워지는 값으로, 이번 활동에서 4에 가까워졌다. 반면 함수값은 x=2에서 실제로 정의된 값으로, 이번 함수에서 f(2)=5로 정의되었다. 따라서 그래프가 끊기거나 점이 바뀌면 극한값과 함수값이 서로 다를 수 있다."></textarea>
+
+      <div class="button-row">
+        <button id="finalSubmitBtn">탐구 활동 최종 제출하기</button>
+      </div>
+
+      <div id="finalFeedback" class="hint-box" style="display:none;">
+        <div class="hint-title">최종 제출 안내</div>
+        <div id="finalFeedbackText"></div>
+        <div class="mini-note">
+          · 이 활동이 완료되면 LabLog 플랫폼에 탐구 로그가 전송됩니다.<br>
+          · 다시 작성하고 싶다면, 선생님 안내에 따라 새로고침 등으로 재실행할 수 있습니다.
+        </div>
+      </div>
+    </div>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div>
+        <span class="status-item">진행 상태: <span id="completedStatus" class="status-strong">1단계 진행 중</span></span>
+        <span class="status-item">점수 추정: <span id="scoreStatus" class="status-strong">0 / 2</span></span>
+      </div>
+      <div>
+        <span class="status-item">핵심 키워드:</span>
+        <span class="keyword-chip">극한값</span>
+        <span class="keyword-chip">함수값</span>
+        <span class="keyword-chip">좌극한·우극한</span>
+        <span class="keyword-chip">연속성</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // LabLog 관련 설정값 (선생님이 필요에 따라 수정 가능)
+    const moduleId = 'calculus1_limit_step_activity';
+    const moduleTitle = '미적분Ⅰ 함수의 극한 탐구 활동';
+    const standardCode = '고등_수학_미적분1_함수의극한_개념탐구';
+
+    // 상태 관리 변수
+    let score = 0;           // 2단계 정답 기반 간단 점수 (0~2)
+    let completed = false;   // 최종 제출 여부
+    let logs = [];           // 단계별 활동 로그
+
+    function addLog(action, detail) {
+      const timestamp = new Date().toISOString();
+      logs.push({ timestamp, action, detail });
+    }
+
+    // STEP 1: 예측 확인
+    document.getElementById('step1CheckBtn').addEventListener('click', function () {
+      const prediction = document.getElementById('poePrediction').value.trim();
+      const choice = document.getElementById('poeChoice').value;
+      const feedbackBox = document.getElementById('step1Feedback');
+      const feedbackText = document.getElementById('step1FeedbackText');
+
+      if (!prediction || !choice) {
+        feedbackText.innerHTML = '예측 문장과 선택지를 모두 작성/선택해 주세요.';
+        feedbackBox.style.display = 'block';
+        addLog('step1_incomplete', { prediction, choice });
+        return;
+      }
+
+      let message = '';
+      if (choice === 'same') {
+        message = '극한값과 함수값이 항상 같지는 않습니다. 함수가 그 점에서 연속일 때는 같지만, '
+          + '이번 예시처럼 함수값을 일부러 다르게 정의하면 극한값과 함수값이 달라질 수 있습니다. '
+          + '다음 단계에서 실제 수치를 확인해 봅시다.';
+      } else if (choice === 'canDifferent') {
+        message = '좋은 예측입니다. 실제로 그래프가 끊기거나 점이 따로 정의될 경우, '
+          + '극한값과 함수값이 서로 다른 수가 될 수 있습니다. 다음 단계에서 이를 직접 확인해 봅시다.';
+      } else if (choice === 'alwaysDifferent') {
+        message = '극한값과 함수값은 보통 같은 경우가 더 많습니다. 다만, 이번 활동처럼 정의를 바꾸면 '
+          + '서로 다르게 만들 수 있습니다. 다음 단계에서 언제 같은지·다른지 비교해 봅시다.';
+      } else if (choice === 'dontKnow') {
+        message = '괜찮습니다. 모른다고 솔직하게 쓰는 것도 좋은 출발입니다. '
+          + '다음 단계에서 실제 계산을 통해 개념을 차근차근 이해해 봅시다.';
+      }
+
+      feedbackText.innerHTML = message;
+      feedbackBox.style.display = 'block';
+
+      document.getElementById('completedStatus').innerText = '2단계 자료·변인 탐색 중';
+      addLog('step1_completed', { prediction, choice });
+    });
+
+    // STEP 2: 채점
+    document.getElementById('step2CheckBtn').addEventListener('click', function () {
+      const approachValue = document.getElementById('approachValue').value.trim();
+      const f2Value = document.getElementById('f2Value').value.trim();
+      const feedbackBox = document.getElementById('step2Feedback');
+      const feedbackText = document.getElementById('step2FeedbackText');
+
+      let stepScore = 0;
+      let feedback = '';
+
+      // 극한값 파악 여부 (4 언급 여부)
+      const normalizedApproach = approachValue.replace(/\s+/g, '');
+      if (normalizedApproach.includes('4')) {
+        stepScore += 1;
+        feedback += '① 극한값: x가 2에 가까워질 때 x²가 4에 가까워진다고 잘 정리했습니다.<br>';
+      } else {
+        feedback += '① 극한값: x가 2에 가까워질 때 x²가 어느 값에 가까워지는지 다시 한 번 생각해 보세요. '
+          + '힌트 1과 2를 참고하면, 값들이 모두 4 주변에 모이는 것을 알 수 있습니다.<br>';
+      }
+
+      // 함수값 파악 여부 (f(2) = 5 언급 여부)
+      const normalizedF2 = f2Value.replace(/\s+/g, '');
+      if (normalizedF2.includes('5')) {
+        stepScore += 1;
+        feedback += '② 함수값: 이번 활동에서 f(2)=5로 정의된 점을 잘 찾아냈습니다.<br>';
+      } else {
+        feedback += '② 함수값: 이번 함수는 x=2일 때만 f(2)=5로 따로 정의했습니다. '
+          + '그래서 극한값과 실제 함수값이 달라지게 된다는 점을 다시 확인해 보세요.<br>';
+      }
+
+      score = stepScore; // 단순 점수 0~2
+      feedback += `<br>현재 2단계 이해 점수는 <b>${stepScore} / 2</b>입니다. 이 점수는 활동 이해도 확인용이며, 실제 평가점수와는 다를 수 있습니다.`;
+
+      feedbackText.innerHTML = feedback;
+      feedbackBox.style.display = 'block';
+
+      document.getElementById('scoreStatus').innerText = `${score} / 2`;
+      document.getElementById('completedStatus').innerText = '3단계 서술형 결론 작성 중';
+
+      addLog('step2_checked', {
+        approachValue,
+        f2Value,
+        score: stepScore
+      });
+    });
+
+    // STEP 2 힌트 버튼
+    document.getElementById('step2Hint1Btn').addEventListener('click', function () {
+      document.getElementById('step2Hint1').style.display = 'block';
+      addLog('step2_hint1_shown', {});
+    });
+    document.getElementById('step2Hint2Btn').addEventListener('click', function () {
+      document.getElementById('step2Hint2').style.display = 'block';
+      addLog('step2_hint2_shown', {});
+    });
+
+    // 최종 제출 및 LabLog 전송
+    document.getElementById('finalSubmitBtn').addEventListener('click', function () {
+      const essay1 = document.getElementById('essay1').value.trim();
+      const feedbackBox = document.getElementById('finalFeedback');
+      const feedbackText = document.getElementById('finalFeedbackText');
+
+      if (!essay1) {
+        feedbackText.innerHTML = '서술형 결론을 최소 한 문장 이상 작성해 주세요. 문장 시작 틀을 참고하면 더 쉽게 작성할 수 있습니다.';
+        feedbackBox.style.display = 'block';
+        addLog('step3_incomplete', {});
+        return;
+      }
+
+      completed = true;
+      document.getElementById('completedStatus').innerText = '탐구 활동 완료';
+      feedbackText.innerHTML = '탐구 활동을 잘 마쳤습니다. 반영된 개념을 다시 정리해 보고, 다른 예시 함수에도 적용해 보면 좋습니다.';
+      feedbackBox.style.display = 'block';
+
+      // 핵심 키워드 매칭 (간단한 포함 검사)
+      const keywords = ['극한', '함수값', '좌극한', '우극한', '연속', '불연속', 'x=2', '4', '5'];
+      const matchedKeywords = keywords.filter(k => essay1.includes(k));
+
+      addLog('step3_completed', { essay1, matchedKeywords });
+
+      // LabLog로 탐구 로그 전송
+      const summary = {
+        score,
+        completed,
+        essay1,
+        matchedKeywords
+      };
+
+      const message = {
+        type: 'LABLOG_UPDATE',
+        moduleId,
+        moduleTitle,
+        standardCode,
+        isFinalSubmit: true,
+        summary,
+        logs
+      };
+
+      try {
+        window.parent.postMessage(message, '*');
+        addLog('lablog_postMessage_sent', { summary });
+      } catch (e) {
+        addLog('lablog_postMessage_error', { error: e.toString() });
+      }
+
+      // 제출 후 버튼 비활성화(선택)
+      document.getElementById('finalSubmitBtn').classList.add('disabled');
+      document.getElementById('finalSubmitBtn').disabled = true;
+    });
+  </script>
+</body>
+</html>
